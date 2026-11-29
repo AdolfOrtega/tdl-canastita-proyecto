@@ -1,9 +1,9 @@
 repeticion,etapa,configuracion,tiempo_seg,tamano_kb,filas
-1,Scraping + Bronce (12 pags),Antes E1 (html.parser + CSV),2.941974023,2287.5673828125,4846
-1,Scraping + Bronce (12 pags),Despues E3 (lxml + Parquet),2.351856142000031,22.32421875,4846
-1,Medallion I/O (Plata + Oro),Antes E1 (CSV),0.1602721440000323,8345.80078125,16599
-1,Medallion I/O (Plata + Oro),Despues E3 (Parquet),0.021625390999986394,188.6982421875,16599
-2,Scraping + Bronce (12 pags),Antes E1 (html.parser + CSV),2.9453441879999787,2287.5673828125,4846
-2,Scraping + Bronce (12 pags),Despues E3 (lxml + Parquet),2.38620359600003,22.32421875,4846
-2,Medallion I/O (Plata + Oro),Antes E1 (CSV),0.15572980100000677,8345.80078125,16599
-2,Medallion I/O (Plata + Oro),Despues E3 (Parquet),0.12350199899998415,188.6982421875,16599
+1,Scraping + Bronce (12 pags),Antes E1 (html.parser + CSV),2.567954054000012,2287.5673828125,4846
+1,Scraping + Bronce (12 pags),Despues E3 (lxml + Parquet),2.2094462519999922,22.32421875,4846
+1,Medallion I/O (Plata + Oro),Antes E1 (CSV),0.1475165479999987,8345.80078125,16599
+1,Medallion I/O (Plata + Oro),Despues E3 (Parquet),0.025107122999997955,187.9912109375,16599
+2,Scraping + Bronce (12 pags),Antes E1 (html.parser + CSV),2.578793781999991,2287.5673828125,4846
+2,Scraping + Bronce (12 pags),Despues E3 (lxml + Parquet),2.151581515999993,22.32421875,4846
+2,Medallion I/O (Plata + Oro),Antes E1 (CSV),0.14651869700000475,8345.80078125,16599
+2,Medallion I/O (Plata + Oro),Despues E3 (Parquet),0.024277364999989004,187.9912109375,16599
