@@ -373,7 +373,7 @@ if not df_oro.empty:
     st.sidebar.markdown("---")
     st.sidebar.markdown("""
     **Perfil de Usuario:**
-    Cocinas económicas (*Restaurante Luisiana*), fondas, abarroteras y comerciantes de tianguis de Colima.
+    Cocinas económicas, restaurantes, fondas, abarroteras y comerciantes de tianguis de Colima.
     """)
 
 # ----------------- ENCABEZADO PRINCIPAL -----------------
@@ -509,7 +509,7 @@ with pestanas[0]:
                 st.markdown(f"""
                 - **Precio actual observado:** `{prefijo_moneda}{precio_actual:.2f} {sufijo_unidad}` en **{ult['nombre_plaza']}**{nota_pres}.
                 - **Umbrales históricos de referencia ({len(df_filtrado_plaza)} meses):** Percentil 25: `{prefijo_moneda}{q25:.2f}` | Mediana: `{prefijo_moneda}{hist_precios.median():.2f}` | Percentil 75: `{prefijo_moneda}{q75:.2f}`.
-                - **Impacto para cocinas económicas (*Restaurante Luisiana*) y tianguis:**  
+                - **Impacto para cocinas económicas y tianguis:**  
                   Si el semáforo marca Verde, conviene asegurar volumen o pactar precio semanal; si marca Rojo, comprar justo a tiempo para evitar merma.
                 """)
 
@@ -1108,7 +1108,7 @@ with pestanas[5]:
         plt.close(fig_pca)
 
         st.success(
-            "**Interpretación ejecutiva para el cliente (*Restaurante Luisiana* y comercios de Colima):** "
+            "**Interpretación ejecutiva para comercios y cocinas de Colima:** "
             "Hacia la derecha (**PC1 alto**) se agrupan las operaciones de alto flujo y mayor volumen por lote "
             "(**Guadalajara** y **Morelia**, donde predominan presentaciones por caja/arpilla y mayor número de cotizaciones mensuales), "
             "mientras **Colima** se concentra a la izquierda con cotizaciones por kilogramo y menor dispersión intrames (`spread 24.1%` vs `58.9%` en GDL). "
@@ -1147,8 +1147,8 @@ with pestanas[5]:
 with pestanas[6]:
     st.header("🚀 Cierre E4: Tres Preguntas del Cliente, Hallazgos y Modelo de Negocio")
     st.markdown("""
-    Vista ejecutiva de síntesis para el **Demo Day (E4)** dirigida a dueños de cocinas económicas
-    (*Restaurante Luisiana*), abarroteras y comerciantes de tianguis del Occidente de México.
+    Vista ejecutiva de síntesis para el **Demo Day (E4)** dirigida a dueños de cocinas económicas,
+    restaurantes, abarroteras y comerciantes de tianguis del Occidente de México.
     """)
 
     tot_bench_e4 = bench_e3.get("total_end_to_end", {}) if bench_e3 else {}
