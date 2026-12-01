@@ -12,6 +12,7 @@ el portal web interactivo standalone `observatorio/index.html`.
 import json
 import math
 from pathlib import Path
+import random
 import re
 import sys
 from typing import Any, Dict, List, Optional
@@ -237,20 +238,8 @@ def _exportar_geo_denue(raiz: Path) -> Dict[str, Any]:
             teriyaki = grp[grp["nombre_comercial"].str.upper().str.contains("LA BARRA DEL TERIYAKI", na=False)]
             if not teriyaki.empty:
                 sub = pd.concat([teriyaki, sub]).drop_duplicates(subset=["id_denue"]).head(261)
-            info_plaza["cliente_piloto"] = {
-                "nombre": "Restaurante Luisiana (Cliente Piloto)",
-                "referencia": "Planta alta arriba de La Barra del Teriyaki (Col. Lomas Verdes)",
-                "lat": 19.261052,
-                "lon": -103.713049,
-                "km": 4.52,
-                "anillo": "> 4 km (Periferia)",
-                "nota_denue": (
-                    "INEGI DENUE registro el local de planta baja (LA BARRA DEL TERIYAKI); "
-                    "ejemplo real de sesgo de cobertura vertical en censos comerciales."
-                ),
-            }
-        totales_plaza[str(plaza)] = info_plaza
-        muestras[str(plaza)] = [
+
+        lista_muestras = [
             {
                 "nom": str(r["nombre_comercial"])[:48],
                 "cat": str(r["categoria_canastita"]),
@@ -261,6 +250,28 @@ def _exportar_geo_denue(raiz: Path) -> Dict[str, Any]:
             }
             for _, r in sub.iterrows()
         ]
+        # Integrar puntos de referencia con el mismo formato y escala uniforme en las 3 plazas
+        central = info_plaza["central"]
+        lista_muestras.append({
+            "nom": f"CENTRAL DE ABASTO DE {str(plaza).upper()}",
+            "cat": "Fruteria / Mercado",
+            "anillo": "0 km (Origen)",
+            "lat": _num_o_none(central["lat"], 5),
+            "lon": _num_o_none(central["lon"], 5),
+            "km": 0.0,
+        })
+        if str(plaza) == "Colima":
+            lista_muestras.append({
+                "nom": "RESTAURANTE LUISIANA (arriba de La Barra del Teriyaki)",
+                "cat": "Cocina economica / Restaurante",
+                "anillo": "> 4 km (Periferia)",
+                "lat": 19.26105,
+                "lon": -103.71305,
+                "km": 4.52,
+            })
+        random.Random(42).shuffle(lista_muestras)
+        totales_plaza[str(plaza)] = info_plaza
+        muestras[str(plaza)] = lista_muestras
 
     return {"total_comercios": int(len(df_g)), "plazas": totales_plaza, "muestras": muestras}
 

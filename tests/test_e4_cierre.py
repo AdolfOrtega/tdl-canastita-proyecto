@@ -81,7 +81,9 @@ def test_portal_web_observatorio_datos_validos():
     assert {"bronce", "cuarentena", "plata", "oro"}.issubset(objeto["capas"].keys())
     for capa_k in ("bronce", "cuarentena", "plata", "oro"):
         assert len(objeto["capas"][capa_k]["muestras"]) >= 1
-    assert "Luisiana" in objeto["geo"]["plazas"]["Colima"]["cliente_piloto"]["nombre"]
+    assert any("LUISIANA" in p["nom"].upper() for p in objeto["geo"]["muestras"]["Colima"])
+    for plaza_g in ("Colima", "Guadalajara", "Morelia"):
+        assert any("ABASTO" in p["nom"].upper() for p in objeto["geo"]["muestras"][plaza_g])
     assert len(objeto["e3_mv"]["puntos"]) >= 600
     assert objeto["geo"]["total_comercios"] >= 9000
 

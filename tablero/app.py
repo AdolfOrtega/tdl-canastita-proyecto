@@ -373,7 +373,7 @@ if not df_oro.empty:
     st.sidebar.markdown("---")
     st.sidebar.markdown("""
     **Perfil de Usuario:**
-    Cocinas económicas, restaurantes, fondas, abarroteras y comerciantes de tianguis de Colima.
+    Cocinas económicas, restaurantes, fondas, abarroteras y comerciantes de tianguis del Occidente (Colima, Guadalajara y Morelia).
     """)
 
 # ----------------- ENCABEZADO PRINCIPAL -----------------
@@ -392,9 +392,12 @@ st.markdown(
     unsafe_allow_html=True,
 )
 if not df_oro.empty:
+    _ciudad_tk = "Colima" if ciudad_sel == "Todas las Plazas (Comparativo)" else ciudad_sel
     _items_ticker = []
     for _p_tick in PRODUCTOS_BASE_CANASTITA:
-        _sub_tk = df_oro[(df_oro["ciudad"] == "Colima") & (df_oro["producto"] == _p_tick)].sort_values("fecha_dt")
+        _sub_tk = df_oro[(df_oro["ciudad"] == _ciudad_tk) & (df_oro["producto"] == _p_tick)].sort_values("fecha_dt")
+        if _sub_tk.empty:
+            _sub_tk = df_oro[(df_oro["ciudad"] == "Colima") & (df_oro["producto"] == _p_tick)].sort_values("fecha_dt")
         if not _sub_tk.empty:
             _u_tk = _sub_tk.iloc[-1]
             _mm_tk = f" ({_u_tk['variacion_mom_pct']:+.1f}%)" if pd.notna(_u_tk["variacion_mom_pct"]) else ""
@@ -403,7 +406,7 @@ if not df_oro.empty:
     _fix_tk = df_oro["tipo_cambio_fix_promedio"].dropna().iloc[-1] if not df_oro["tipo_cambio_fix_promedio"].dropna().empty else 0.0
     _items_ticker.append(f"Banxico FIX: <b>${_fix_tk:.2f}</b>")
     st.markdown(
-        f'<div class="tdl-ticker"><b>PIZARRA COLIMA ($/kg)</b> &nbsp;|&nbsp; {" &nbsp;|&nbsp; ".join(_items_ticker)}</div>',
+        f'<div class="tdl-ticker"><b>PIZARRA {_ciudad_tk.upper()} ($/kg)</b> &nbsp;|&nbsp; {" &nbsp;|&nbsp; ".join(_items_ticker)}</div>',
         unsafe_allow_html=True,
     )
 
@@ -832,7 +835,7 @@ with pestanas[3]:
         if cat_geo_sel != "Todas las Categorías":
             df_geo_f = df_geo_f[df_geo_f["categoria_canastita"] == cat_geo_sel].copy()
 
-        # KPIs Geoespaciales
+        # KPIs Geoespaciales sobre registros oficiales INEGI DENUE
         total_g = len(df_geo_f)
         dist_med = df_geo_f["distancia_central_abasto_km"].mean() if total_g else 0.0
         pct_nucleo = (df_geo_f["distancia_central_abasto_km"] < 2.0).mean() * 100.0 if total_g else 0.0
@@ -844,92 +847,83 @@ with pestanas[3]:
         g3.metric("Dentro de Polígono INEGI", f"{pct_within:.1f}%")
         g4.metric("Zona Núcleo (< 2 km)", f"{pct_nucleo:.1f}%")
 
-        # Asignar colores RGB segun categoria para pydeck
-        colores_rgb = {
-            "Fruteria / Mercado": [46, 160, 67, 210],
-            "Abarrotes / Miscelanea": [31, 119, 180, 185],
-            "Cocina economica / Restaurante": [255, 127, 14, 175],
+        # Puntos de referencia integrados con estilo uniforme al resto de comercios DENUE
+        centrales_ref = {
+            "Colima": {"latitud": 19.2248, "longitud": -103.7325, "nombre_comercial": "CENTRAL DE ABASTO DE COLIMA", "categoria_canastita": "Fruteria / Mercado", "colonia": "Zona Central de Abasto", "anillo_logistico": "0 km (Origen)", "distancia_central_abasto_km": 0.0},
+            "Guadalajara": {"latitud": 20.6540, "longitud": -103.3830, "nombre_comercial": "MERCADO DE ABASTO DE GUADALAJARA", "categoria_canastita": "Fruteria / Mercado", "colonia": "Mercado de Abastos", "anillo_logistico": "0 km (Origen)", "distancia_central_abasto_km": 0.0},
+            "Morelia": {"latitud": 19.7230, "longitud": -101.1780, "nombre_comercial": "MERCADO DE ABASTO DE MORELIA", "categoria_canastita": "Fruteria / Mercado", "colonia": "Central de Abastos", "anillo_logistico": "0 km (Origen)", "distancia_central_abasto_km": 0.0},
         }
-        df_geo_f["color_rgba"] = df_geo_f["categoria_canastita"].map(
+        central_info = centrales_ref.get(plaza_geo_sel)
+        filas_extra = []
+        if central_info and cat_geo_sel in ("Todas las Categorías", central_info["categoria_canastita"]):
+            filas_extra.append(central_info)
+        if plaza_geo_sel == "Colima" and cat_geo_sel in ("Todas las Categorías", "Cocina economica / Restaurante"):
+            filas_extra.append({
+                "latitud": 19.261052,
+                "longitud": -103.713049,
+                "nombre_comercial": "RESTAURANTE LUISIANA (arriba de La Barra del Teriyaki)",
+                "categoria_canastita": "Cocina economica / Restaurante",
+                "colonia": "Lomas Verdes",
+                "anillo_logistico": "> 4 km (Periferia)",
+                "distancia_central_abasto_km": 4.52,
+            })
+
+        df_mapa = pd.concat([df_geo_f, pd.DataFrame(filas_extra)], ignore_index=True) if filas_extra else df_geo_f.copy()
+
+        # Paleta editorial uniforme; mezclar filas evita que los restaurantes cubran fruterías y abarrotes
+        colores_rgb = {
+            "Fruteria / Mercado": [21, 128, 61, 185],
+            "Abarrotes / Miscelanea": [3, 105, 161, 165],
+            "Cocina economica / Restaurante": [194, 65, 12, 150],
+        }
+        df_mapa["color_rgba"] = df_mapa["categoria_canastita"].map(
             lambda x: colores_rgb.get(x, [120, 120, 120, 160])
         )
-
-        centrales_ref = {
-            "Colima": {"lat": 19.2248, "lon": -103.7325, "nombre_comercial": "CENTRAL DE ABASTO DE COLIMA", "categoria_canastita": "Nodo Mayorista SNIIM", "anillo_logistico": "0 km (Origen)", "distancia_central_abasto_km": 0.0},
-            "Guadalajara": {"lat": 20.6540, "lon": -103.3830, "nombre_comercial": "MERCADO DE ABASTO DE GUADALAJARA", "categoria_canastita": "Nodo Mayorista SNIIM", "anillo_logistico": "0 km (Origen)", "distancia_central_abasto_km": 0.0},
-            "Morelia": {"lat": 19.7230, "lon": -101.1780, "nombre_comercial": "MERCADO DE ABASTO DE MORELIA", "categoria_canastita": "Nodo Mayorista SNIIM", "anillo_logistico": "0 km (Origen)", "distancia_central_abasto_km": 0.0},
-        }
-        central_info = centrales_ref.get(plaza_geo_sel, {"lat": 19.24, "lon": -103.72, "nombre_comercial": plaza_geo_sel, "categoria_canastita": "Central", "anillo_logistico": "0 km", "distancia_central_abasto_km": 0.0})
-        df_central = pd.DataFrame([central_info])
+        if not df_mapa.empty:
+            df_mapa = df_mapa.sample(frac=1, random_state=42).reset_index(drop=True)
 
         capas_pdk = []
-        if geojson_muns:
-            capas_pdk.append(
-                pdk.Layer(
-                    "GeoJsonLayer",
-                    data=geojson_muns,
-                    stroked=True,
-                    filled=True,
-                    get_fill_color=[31, 119, 180, 22],
-                    get_line_color=[31, 119, 180, 140],
-                    line_width_min_pixels=2,
+        if geojson_muns and "features" in geojson_muns:
+            cvegeos_plaza = {
+                "Colima": {"06002", "06010"},
+                "Guadalajara": {"14039"},
+                "Morelia": {"16053"},
+            }.get(plaza_geo_sel, set())
+            feats_filtrados = [
+                ft for ft in geojson_muns["features"]
+                if not cvegeos_plaza or ft.get("properties", {}).get("cvegeo") in cvegeos_plaza
+            ]
+            if feats_filtrados:
+                capas_pdk.append(
+                    pdk.Layer(
+                        "GeoJsonLayer",
+                        data={"type": "FeatureCollection", "features": feats_filtrados},
+                        stroked=True,
+                        filled=True,
+                        get_fill_color=[20, 83, 45, 8],
+                        get_line_color=[20, 83, 45, 70],
+                        line_width_min_pixels=1,
+                    )
                 )
-            )
 
         capas_pdk.append(
             pdk.Layer(
                 "ScatterplotLayer",
-                data=df_geo_f,
+                data=df_mapa,
                 get_position="[longitud, latitud]",
                 get_fill_color="color_rgba",
-                get_radius=38,
-                radius_min_pixels=3,
-                radius_max_pixels=10,
+                get_radius=12,
+                radius_min_pixels=1.8,
+                radius_max_pixels=4.5,
                 pickable=True,
             )
         )
-        capas_pdk.append(
-            pdk.Layer(
-                "ScatterplotLayer",
-                data=df_central,
-                get_position="[lon, lat]",
-                get_fill_color=[214, 39, 40, 255],
-                get_line_color=[255, 255, 255, 255],
-                stroked=True,
-                line_width_min_pixels=2,
-                get_radius=220,
-                radius_min_pixels=9,
-                pickable=True,
-            )
-        )
-        if plaza_geo_sel == "Colima":
-            df_luisiana = pd.DataFrame([{
-                "lat": 19.261052,
-                "lon": -103.713049,
-                "nombre_comercial": "RESTAURANTE LUISIANA (Cliente Piloto · arriba de La Barra del Teriyaki)",
-                "categoria_canastita": "Cliente Piloto Colima (Lomas Verdes)",
-                "anillo_logistico": "> 4 km (Periferia · sesgo vertical DENUE)",
-                "distancia_central_abasto_km": 4.52,
-            }])
-            capas_pdk.append(
-                pdk.Layer(
-                    "ScatterplotLayer",
-                    data=df_luisiana,
-                    get_position="[lon, lat]",
-                    get_fill_color=[234, 179, 8, 255],
-                    get_line_color=[15, 23, 42, 255],
-                    stroked=True,
-                    line_width_min_pixels=2,
-                    get_radius=200,
-                    radius_min_pixels=9,
-                    pickable=True,
-                )
-            )
 
+        zoom_plaza = 12.8 if plaza_geo_sel == "Colima" else 13.4
         vista_inicial = pdk.ViewState(
-            latitude=float(df_geo_f["latitud"].mean()) if total_g else central_info["lat"],
-            longitude=float(df_geo_f["longitud"].mean()) if total_g else central_info["lon"],
-            zoom=12.2,
+            latitude=float(df_mapa["latitud"].mean()) if not df_mapa.empty else (central_info["latitud"] if central_info else 19.24),
+            longitude=float(df_mapa["longitud"].mean()) if not df_mapa.empty else (central_info["longitud"] if central_info else -103.72),
+            zoom=zoom_plaza,
             pitch=0,
         )
         st.pydeck_chart(
@@ -938,11 +932,13 @@ with pestanas[3]:
                 initial_view_state=vista_inicial,
                 layers=capas_pdk,
                 tooltip={"text": "{nombre_comercial}\n{categoria_canastita}\n{anillo_logistico}\nDistancia: {distancia_central_abasto_km} km"},
-            )
+            ),
+            key=f"pdk_denue_{plaza_geo_sel}_{cat_geo_sel}",
         )
         st.caption(
-            "Verde: Fruterías / Mercados | Azul: Abarrotes | Naranja: Cocinas / Restaurantes | "
-            "Rojo: Central de Abasto | Dorado (Colima): Restaurante Luisiana (Cliente Piloto, arriba de La Barra del Teriyaki en Lomas Verdes — nota de sesgo vertical DENUE)."
+            "Verde: Fruterías / Mercados (incluye Central de Abasto) | Azul: Abarrotes / Misceláneas | "
+            "Naranja: Cocinas / Restaurantes (incluye Restaurante Luisiana en Colima). "
+            "Todos los puntos tienen escala uniforme sobre calles reales; el límite exterior corresponde al radio urbano oficial (2.5 a 4 km) de la consulta a la API INEGI DENUE."
         )
 
         col_geo_l, col_geo_r = st.columns(2)
@@ -955,7 +951,7 @@ with pestanas[3]:
 
         with col_geo_r:
             st.subheader("📋 Directorio Público DENUE (Sin Teléfonos · LFPDPPP)")
-            df_dir_view = df_geo_f[["nombre_comercial", "categoria_canastita", "colonia", "distancia_central_abasto_km", "latitud", "longitud"]].head(15).copy()
+            df_dir_view = df_mapa[["nombre_comercial", "categoria_canastita", "colonia", "distancia_central_abasto_km", "latitud", "longitud"]].head(15).copy()
             df_dir_view["google_maps"] = df_dir_view.apply(
                 lambda r: f"https://www.google.com/maps?q={r['latitud']},{r['longitud']}", axis=1
             )
@@ -1108,7 +1104,7 @@ with pestanas[5]:
         plt.close(fig_pca)
 
         st.success(
-            "**Interpretación ejecutiva para comercios y cocinas de Colima:** "
+            "**Interpretación ejecutiva para comercios y cocinas de Occidente (Colima, Guadalajara y Morelia):** "
             "Hacia la derecha (**PC1 alto**) se agrupan las operaciones de alto flujo y mayor volumen por lote "
             "(**Guadalajara** y **Morelia**, donde predominan presentaciones por caja/arpilla y mayor número de cotizaciones mensuales), "
             "mientras **Colima** se concentra a la izquierda con cotizaciones por kilogramo y menor dispersión intrames (`spread 24.1%` vs `58.9%` en GDL). "

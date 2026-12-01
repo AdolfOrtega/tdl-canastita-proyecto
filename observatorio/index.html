@@ -570,8 +570,8 @@
         <div class="view-header">
           <div>
             <div class="eyebrow">E2 Geoespacial (INEGI DENUE · 9,650 Comercios) &amp; E3 Multivariado (PCA + MANOVA)</div>
-            <h1 class="view-title serif">Directorio Público de Comercios, Cliente Piloto y Mapa PCA</h1>
-            <p class="view-sub">Explora los comercios por plaza, busca proveedores cercanos en Google Maps y ubica a Restaurante Luisiana sobre La Barra del Teriyaki.</p>
+            <h1 class="view-title serif">Directorio Público de Comercios (Occidente) y Mapa PCA</h1>
+            <p class="view-sub">Explora los comercios mapeados en Colima, Guadalajara y Morelia con puntos uniformes por giro comercial y enlaces públicos a Google Maps.</p>
           </div>
         </div>
 
@@ -583,7 +583,7 @@
         <div class="grid-2" style="margin-bottom:1rem;">
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
-              <h3>🗺️ Mapa Espacial DENUE &amp; Pin Piloto</h3>
+              <h3>🗺️ Mapa Espacial DENUE (Escala Uniforme)</h3>
               <div class="pill-group" id="geo-plaza-buttons"></div>
             </div>
             <div class="pill-group" id="geo-cat-buttons" style="margin-bottom:0.65rem;"></div>
@@ -1256,18 +1256,10 @@
           (state.geoCat === "Todas" || p.cat === state.geoCat) &&
           (!state.geoQuery || p.nom.toLowerCase().includes(state.geoQuery) || p.cat.toLowerCase().includes(state.geoQuery))
         );
-        const piloto = D.geo.plazas[state.geoPlaza] && D.geo.plazas[state.geoPlaza].cliente_piloto;
-        let rows = pts.slice(0, 40).map(p => `<tr>
+        const rows = pts.slice(0, 40).map(p => `<tr>
           <td><strong>${p.nom}</strong></td><td>${p.cat}</td><td>${p.anillo}</td><td>${p.km} km</td>
           <td><a class="btn" style="padding:0.2rem 0.55rem;font-size:0.75rem;" href="https://www.google.com/maps?q=${p.lat},${p.lon}" target="_blank" rel="noopener">📍 Google Maps</a></td>
         </tr>`);
-        if (piloto && (!state.geoQuery || "restaurante luisiana lomas verdes teriyaki".includes(state.geoQuery))) {
-          rows.unshift(`<tr class="row-win">
-            <td><strong>★ ${piloto.nombre}</strong><br/><small style="color:var(--muted);">${piloto.referencia}</small></td>
-            <td>Cliente Piloto Colima</td><td>${piloto.anillo}</td><td>${piloto.km} km</td>
-            <td><a class="btn btn-maize" style="padding:0.2rem 0.55rem;font-size:0.75rem;" href="https://www.google.com/maps?q=${piloto.lat},${piloto.lon}" target="_blank" rel="noopener">📍 Google Maps</a></td>
-          </tr>`);
-        }
         document.getElementById("denue-dir-body").innerHTML = rows.join("") || "<tr><td colspan='5'>Sin coincidencias en muestra.</td></tr>";
       }
 
@@ -1275,33 +1267,24 @@
         const meta = D.geo.plazas[state.geoPlaza];
         const ptsAll = D.geo.muestras[state.geoPlaza] || [];
         const pts = ptsAll.filter(p => state.geoCat === "Todas" || p.cat === state.geoCat);
-        const central = meta.central, piloto = meta.cliente_piloto || null;
         const catColor = { "Fruteria / Mercado": "#15803d", "Abarrotes / Miscelanea": "#0369a1", "Cocina economica / Restaurante": "#c2410c" };
 
         const svg = document.getElementById("chart-geo");
         const W = 600, H = 300, pad = 28;
-        const lons = [...pts.map(p => p.lon), central.lon, ...(piloto ? [piloto.lon] : [])];
-        const lats = [...pts.map(p => p.lat), central.lat, ...(piloto ? [piloto.lat] : [])];
-        const minLon = Math.min(...lons) - 0.005, maxLon = Math.max(...lons) + 0.005;
-        const minLat = Math.min(...lats) - 0.005, maxLat = Math.max(...lats) + 0.005;
+        const lons = pts.map(p => p.lon);
+        const lats = pts.map(p => p.lat);
+        const minLon = (lons.length ? Math.min(...lons) : meta.central.lon) - 0.004;
+        const maxLon = (lons.length ? Math.max(...lons) : meta.central.lon) + 0.004;
+        const minLat = (lats.length ? Math.min(...lats) : meta.central.lat) - 0.004;
+        const maxLat = (lats.length ? Math.max(...lats) : meta.central.lat) + 0.004;
         const xS = lo => pad + ((lo - minLon) / (maxLon - minLon || 1)) * (W - 2 * pad);
         const yS = la => H - pad - ((la - minLat) / (maxLat - minLat || 1)) * (H - 2 * pad);
 
         let out = `<rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="12" fill="var(--card-soft)" stroke="var(--border)"/>`;
-        const cx0 = xS(central.lon), cy0 = yS(central.lat);
-        out += `<circle cx="${cx0}" cy="${cy0}" r="58" fill="none" stroke="#b91c1c" stroke-opacity="0.35" stroke-dasharray="4 4"/>`;
         pts.forEach(p => {
-          out += `<circle cx="${xS(p.lon)}" cy="${yS(p.lat)}" r="4.2" fill="${catColor[p.cat] || '#64748b'}" fill-opacity="0.78" class="pt-geo"
+          out += `<circle cx="${xS(p.lon)}" cy="${yS(p.lat)}" r="3.2" fill="${catColor[p.cat] || '#64748b'}" fill-opacity="0.78" class="pt-geo"
             data-nom="${p.nom.replace(/"/g, '&quot;')}" data-cat="${p.cat}" data-km="${p.km}" data-an="${p.anillo}"/>`;
         });
-        out += `<circle cx="${cx0}" cy="${cy0}" r="8.5" fill="#b91c1c" stroke="#fff" stroke-width="2"/><text x="${cx0 + 12}" y="${cy0 + 4}" fill="#b91c1c" font-size="11.5" font-weight="700">Central ${state.geoPlaza}</text>`;
-        if (piloto) {
-          const lx = xS(piloto.lon), ly = yS(piloto.lat);
-          out += `<circle cx="${lx}" cy="${ly}" r="14" fill="rgba(202,138,4,0.22)" stroke="#ca8a04" stroke-width="1.4" pointer-events="none"/>`;
-          out += `<polygon points="${lx},${ly - 10} ${lx + 10},${ly} ${lx},${ly + 10} ${lx - 10},${ly}" fill="#ca8a04" stroke="#1c1917" stroke-width="1.8" class="pt-piloto"
-            data-nom="${piloto.nombre}" data-ref="${piloto.referencia}" data-km="${piloto.km}" data-nota="${piloto.nota_denue}"/>`;
-          out += `<text x="${lx - 12}" y="${ly - 13}" text-anchor="end" fill="#a16207" font-size="11.5" font-weight="800">★ Restaurante Luisiana</text>`;
-        }
         svg.innerHTML = out;
         svg.querySelectorAll(".pt-geo").forEach(el => {
           el.addEventListener("mousemove", e => {
@@ -1310,15 +1293,8 @@
           });
           el.addEventListener("mouseleave", hideTip);
         });
-        svg.querySelectorAll(".pt-piloto").forEach(el => {
-          el.addEventListener("mousemove", e => {
-            const d = el.dataset;
-            showTip(e, `<strong>★ ${d.nom}</strong>${d.ref}<br/>Distancia a Central: <b>${d.km} km</b><br/><span style="font-size:0.74rem;opacity:0.85;">${d.nota}</span>`);
-          });
-          el.addEventListener("mouseleave", hideTip);
-        });
         document.getElementById("geo-summary").innerHTML = `<div style="font-size:0.83rem; color:var(--muted);">
-          <strong>${meta.total.toLocaleString("es-MX")} comercios</strong> · Distancia media: <strong>${meta.dist_media_km} km</strong> · Dentro polígono INEGI: <strong>${meta.pct_within}%</strong>
+          <strong>${meta.total.toLocaleString("es-MX")} comercios</strong> · Distancia media: <strong>${meta.dist_media_km} km</strong> · Dentro polígono INEGI: <strong>${meta.pct_within}%</strong> · Fuente: API INEGI DENUE (radio urbano 2.5 a 4 km).
         </div>`;
         renderGeoTable();
       }
