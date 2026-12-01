@@ -715,6 +715,29 @@ with pestanas[3]:
                 pickable=True,
             )
         )
+        if plaza_geo_sel == "Colima":
+            df_luisiana = pd.DataFrame([{
+                "lat": 19.261052,
+                "lon": -103.713049,
+                "nombre_comercial": "RESTAURANTE LUISIANA (Cliente Piloto · arriba de La Barra del Teriyaki)",
+                "categoria_canastita": "Cliente Piloto Colima (Lomas Verdes)",
+                "anillo_logistico": "> 4 km (Periferia · sesgo vertical DENUE)",
+                "distancia_central_abasto_km": 4.52,
+            }])
+            capas_pdk.append(
+                pdk.Layer(
+                    "ScatterplotLayer",
+                    data=df_luisiana,
+                    get_position="[lon, lat]",
+                    get_fill_color=[234, 179, 8, 255],
+                    get_line_color=[15, 23, 42, 255],
+                    stroked=True,
+                    line_width_min_pixels=2,
+                    get_radius=200,
+                    radius_min_pixels=9,
+                    pickable=True,
+                )
+            )
 
         vista_inicial = pdk.ViewState(
             latitude=float(df_geo_f["latitud"].mean()) if total_g else central_info["lat"],
@@ -730,7 +753,10 @@ with pestanas[3]:
                 tooltip={"text": "{nombre_comercial}\n{categoria_canastita}\n{anillo_logistico}\nDistancia: {distancia_central_abasto_km} km"},
             )
         )
-        st.caption("Verde: Fruterías / Mercados | Azul: Abarrotes | Naranja: Cocinas / Restaurantes | Punto Rojo: Central de Abasto.")
+        st.caption(
+            "Verde: Fruterías / Mercados | Azul: Abarrotes | Naranja: Cocinas / Restaurantes | "
+            "Rojo: Central de Abasto | Dorado (Colima): Restaurante Luisiana (Cliente Piloto, arriba de La Barra del Teriyaki en Lomas Verdes — nota de sesgo vertical DENUE)."
+        )
 
         col_geo_l, col_geo_r = st.columns(2)
         with col_geo_l:

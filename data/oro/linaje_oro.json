@@ -1,10 +1,10 @@
 {
   "esquema_linaje": "TDL-Canastita-Lineage-v2.0",
-  "fecha_generacion_utc": "2026-12-01T21:39:39.250147+00:00",
+  "fecha_generacion_utc": "2026-12-01T21:55:24.518112+00:00",
   "destino_oro": {
     "ruta": "data/oro/canasta_occidente_oro.csv",
     "registros": 969,
-    "sha256_artefacto_primario": "9a46e3dabe5ddb6bce773d79d1681e2e21959928e788bdcf84731e70c7b9e66d",
+    "sha256_artefacto_primario": "46b90e08ad40794f37e7499d4252f7f3eea37c9772c7e9addf5c47537f875307",
     "columnas_linaje_fila": [
       "_linaje_fecha_captura_sniim",
       "_linaje_fuente_precios",
@@ -97,14 +97,14 @@
       "existe": true,
       "sha256": "41c03cac58a7416beecd7b59f25b80e9529e27edda0849796b70eef0bfa0213a",
       "tamano_bytes": 8267042,
-      "fecha_procesamiento_utc": "2026-12-01T21:39:39.185147+00:00"
+      "fecha_procesamiento_utc": "2026-12-01T21:55:24.400787+00:00"
     },
     {
       "ruta": "data/plata/denue_occidente_geo.csv",
       "existe": true,
       "sha256": "4cdc015084e1bb13104777ceb738adc60409df0a8b8fcdb9c638c7901be103f2",
       "tamano_bytes": 4084331,
-      "fecha_procesamiento_utc": "2026-12-01T21:39:16.678783+00:00"
+      "fecha_procesamiento_utc": "2026-12-01T21:54:56.962544+00:00"
     }
   ]
 }
