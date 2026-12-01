@@ -25,6 +25,18 @@ El objetivo es darle a los encargados de compras de **cocinas económicas y rest
 
 ---
 
+## Enlaces Rápidos de la Entrega E4 (Cierre Final y Demo Day)
+
+* **Ficha Ejecutiva E4 (Rúbrica Demo Day):** [docs/E4/ENTREGA.md](docs/E4/ENTREGA.md)
+* **Relatoría Final Integrada (E0–E4) y Reflexiones Individuales:** [docs/relatoria-final-E4.md](docs/relatoria-final-E4.md)
+* **Reporte de Inteligencia para el Cliente (2 págs.):** [docs/E4/reporte_inteligencia_cliente.md](docs/E4/reporte_inteligencia_cliente.md)
+* **Reporte Técnico Final Reproducible:** [docs/E4/reporte_tecnico_final.md](docs/E4/reporte_tecnico_final.md)
+* **Modelo de Negocio y Unit Economics:** [docs/E4/modelo_negocio.md](docs/E4/modelo_negocio.md)
+* **Presentación Interactiva Demo Day (7 slides):** [docs/E4/presentacion_demo_day.html](docs/E4/presentacion_demo_day.html)
+* **Guion de Video Portafolio (2 min) y Plan B:** [docs/E4/guion_video_portafolio_2min.md](docs/E4/guion_video_portafolio_2min.md)
+
+---
+
 ## Enlaces Rápidos de la Entrega E3 (Mapa Multivariado, Optimización y Sello TDL)
 
 * **Ficha Ejecutiva E3:** [docs/E3/ENTREGA.md](docs/E3/ENTREGA.md)
@@ -91,7 +103,7 @@ El objetivo es darle a los encargados de compras de **cocinas económicas y rest
    python calidad/auditor_tdl.py . --sello
    ```
 
-6. **Lanzar el tablero interactivo de control (Streamlit — 6 pestañas):**
+6. **Lanzar el tablero interactivo de control (Streamlit — 7 pestañas):**
    ```powershell
    streamlit run tablero/app.py
    ```
@@ -111,10 +123,12 @@ tdl-canastita-proyecto/
 │   ├── E1/                        # Entregables E1 (ENTREGA.md, plan_sqa_ieee730.md)
 │   ├── E2/                        # Entregables E2 (ENTREGA.md, evaluacion_iso, auditoria_cruzada)
 │   ├── E3/                        # Entregables E3 (ENTREGA.md, datasheet, MoProSoft/CMMI, PSP, Sello TDL)
+│   ├── E4/                        # Entregables E4 (ENTREGA.md, reportes cliente/tecnico, negocio, slides)
 │   ├── etica-datos.md             # Declaración ética, licencias y LFPDPPP de las 3 fuentes
 │   ├── relatoria-E1.md            # Relatoría reflexiva de E1
 │   ├── relatoria-E2.md            # Relatoría reflexiva de E2
-│   └── relatoria-E3.md            # Relatoría reflexiva de E3
+│   ├── relatoria-E3.md            # Relatoría reflexiva de E3
+│   └── relatoria-final-E4.md      # Relatoría final integrada E0-E4 con reflexiones individuales
 ├── calidad/                       # Bitácora, evaluador ISO 25010/25012, retrospectiva PSP, auditor TDL
 ├── extractores/                   # Extractores éticos optimizados (lxml + Parquet)
 ├── pipeline/                      # Transformaciones Medallion, union espacial, linaje Oro y benchmark E3
@@ -124,7 +138,7 @@ tdl-canastita-proyecto/
 │   ├── oro/                       # Tabla analítica dimensional, linaje por fila, linaje_oro.json y benchmark E3
 │   └── cuarentena/                # Registros rechazados por Puerta 1 (rechazos_plata.csv)
 ├── laboratorio/                   # Pronósticos (E1) + Experimento 2^3 (E2) + PCA/MANOVA/Mahalanobis (E3)
-├── tablero/                       # Dashboard Streamlit (6 pestañas incluyendo Mapa DENUE y Mapa Multivariado)
-├── tests/                         # Suite automatizada pytest (extractores, pipeline, estadística, E2, E3, E2E)
+├── tablero/                       # Dashboard Streamlit (7 pestañas incluyendo Cierre E4 y Demo en Vivo)
+├── tests/                         # Suite automatizada pytest (extractores, pipeline, estadística, E2, E3, E4, E2E)
 └── .github/workflows/             # Captura programada (cron) e Integración Continua Puerta 2 (push)
 ```
