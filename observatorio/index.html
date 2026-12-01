@@ -1,725 +1,709 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TDL Canastita — Observatorio Agropecuario Certificado (Occidente)</title>
+  <title>TDL Canastita — Bolsa Agropecuaria Editorial (Occidente)</title>
   <style>
     :root {
-      --bg: #070d1a;
-      --bg-soft: #0d1629;
-      --card: rgba(15, 25, 46, 0.88);
-      --card-solid: #111c34;
-      --border: rgba(148, 163, 184, 0.18);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --navy: #1b396a;
-      --gold: #eab308;
-      --emerald: #10b981;
-      --cyan: #38bdf8;
-      --amber: #f59e0b;
-      --rose: #ef4444;
-      --violet: #a855f7;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      --grid-line: rgba(148, 163, 184, 0.12);
+      --bg: #faf7f2;
+      --rail: #f1ece1;
+      --card: #ffffff;
+      --card-soft: #f6f2e9;
+      --border: #dfd8ca;
+      --text: #1c1917;
+      --muted: #57534e;
+      --avocado: #14532d;
+      --avocado-mid: #166534;
+      --avocado-tint: rgba(20, 83, 45, 0.09);
+      --terracotta: #c2410c;
+      --maize: #ca8a04;
+      --maize-tint: rgba(202, 138, 4, 0.13);
+      --sky: #0369a1;
+      --crimson: #b91c1c;
+      --grid-line: rgba(28, 25, 23, 0.10);
+      --shadow: 0 4px 18px rgba(28, 25, 23, 0.06);
     }
-    html[data-theme="light"] {
-      --bg: #f1f5f9;
-      --bg-soft: #e2e8f0;
-      --card: rgba(255, 255, 255, 0.96);
-      --card-solid: #ffffff;
-      --border: rgba(15, 23, 42, 0.12);
-      --text: #0f172a;
-      --muted: #475569;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-      --grid-line: rgba(15, 23, 42, 0.08);
+    html[data-theme="dark"] {
+      --bg: #0f1713;
+      --rail: #16221c;
+      --card: #1a2821;
+      --card-soft: #131f19;
+      --border: rgba(167, 243, 208, 0.14);
+      --text: #f5f5f4;
+      --muted: #a8a29e;
+      --avocado: #10b981;
+      --avocado-mid: #059669;
+      --avocado-tint: rgba(16, 185, 129, 0.14);
+      --terracotta: #fb923c;
+      --maize: #facc15;
+      --maize-tint: rgba(250, 204, 21, 0.14);
+      --sky: #38bdf8;
+      --crimson: #f87171;
+      --grid-line: rgba(245, 245, 244, 0.11);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.12), transparent 34%),
-        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.12), transparent 34%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.48;
       font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
     }
+    .serif { font-family: "Georgia", "Times New Roman", serif; }
     a { color: inherit; text-decoration: none; }
-    .container {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 1.25rem 1.4rem 4rem 1.4rem;
-    }
+    h1, h2, h3, h4 { margin: 0; letter-spacing: -0.015em; }
 
-    /* Sticky Navbar */
-    .navbar {
+    /* Top Commodities Ticker Ribbon */
+    .ticker-tape {
+      background: #14532d;
+      color: #f8fafc;
+      font-size: 0.79rem;
+      padding: 0.42rem 1rem;
+      border-bottom: 2px solid #ca8a04;
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      overflow-x: auto;
+      white-space: nowrap;
       position: sticky;
       top: 0;
-      z-index: 60;
-      backdrop-filter: blur(14px);
-      background: rgba(7, 13, 26, 0.86);
-      border-bottom: 1px solid var(--border);
+      z-index: 80;
     }
-    html[data-theme="light"] .navbar { background: rgba(255, 255, 255, 0.90); }
-    .nav-inner {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 0.7rem 1.4rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.8rem;
-      flex-wrap: wrap;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
+    .ticker-badge {
+      background: #ca8a04;
+      color: #1c1917;
       font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: -0.01em;
+      padding: 0.14rem 0.55rem;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+      font-size: 0.72rem;
     }
-    .brand-badge {
-      background: linear-gradient(135deg, #1b396a, #2563eb);
-      color: #fff;
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+    .ticker-item strong { color: #fde047; }
+
+    /* App Shell Layout */
+    .shell {
       display: grid;
-      place-items: center;
-      border: 1px solid rgba(234, 179, 8, 0.6);
-      font-size: 1.05rem;
+      grid-template-columns: 262px minmax(0, 1fr);
+      min-height: calc(100vh - 34px);
     }
-    .nav-links {
+    .rail {
+      background: var(--rail);
+      border-right: 1px solid var(--border);
+      padding: 1.1rem 0.95rem;
       display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      flex-wrap: wrap;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 34px;
+      height: calc(100vh - 34px);
+      overflow-y: auto;
     }
-    .nav-links a {
-      padding: 0.38rem 0.72rem;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--muted);
-      transition: all 0.15s ease;
+    .crest {
+      background: linear-gradient(135deg, #14532d 0%, #166534 100%);
+      color: #fff;
+      padding: 0.9rem 1rem;
+      border-radius: 12px;
+      border-left: 5px solid #ca8a04;
+      box-shadow: var(--shadow);
     }
-    .nav-links a:hover { color: var(--text); background: rgba(148, 163, 184, 0.12); }
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      flex-wrap: wrap;
-    }
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      padding: 0.3rem 0.7rem;
-      border-radius: 999px;
-      font-size: 0.78rem;
+    .crest small {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.09em;
+      color: #fde68a;
       font-weight: 700;
     }
-    html[data-theme="light"] .status-pill { color: #047857; }
-    .dot-pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-      animation: pulse 1.8s infinite;
+    .crest strong {
+      display: block;
+      font-size: 1.15rem;
+      margin-top: 0.15rem;
     }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.34rem;
+      margin-top: 0.8rem;
     }
-    .btn {
-      display: inline-flex;
+    .rail-btn {
+      display: flex;
       align-items: center;
-      gap: 0.4rem;
-      border: 1px solid var(--border);
-      background: var(--card-solid);
-      color: var(--text);
-      padding: 0.42rem 0.85rem;
+      gap: 0.6rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.58rem 0.78rem;
       border-radius: 9px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .btn:hover { transform: translateY(-1px); border-color: var(--cyan); }
-    .btn-primary {
-      background: linear-gradient(135deg, #1b396a, #2563eb);
-      color: #ffffff;
-      border-color: rgba(234, 179, 8, 0.55);
-    }
-    .btn-gold {
-      background: linear-gradient(135deg, #d97706, #eab308);
-      color: #0f172a;
-      border-color: transparent;
-      font-weight: 700;
-    }
-
-    /* Pill selector controls */
-    .pill-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      align-items: center;
-    }
-    .pill-btn {
-      border: 1px solid var(--border);
-      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--muted);
-      padding: 0.42rem 0.88rem;
-      border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.87rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: all 0.14s ease;
     }
-    .pill-btn:hover { color: var(--text); border-color: rgba(56, 189, 248, 0.55); }
-    .pill-btn.active {
-      background: linear-gradient(135deg, #10b981, #059669);
+    .rail-btn:hover { background: var(--card); color: var(--text); border-color: var(--border); }
+    .rail-btn.active {
+      background: #14532d;
       color: #ffffff;
-      border-color: transparent;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+      border-color: #ca8a04;
+      box-shadow: 0 4px 12px rgba(20, 83, 45, 0.22);
     }
-    .pill-btn.active-blue {
-      background: linear-gradient(135deg, #2563eb, #0284c7);
-      color: #ffffff;
-      border-color: transparent;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    .seal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid #15803d;
+      border-radius: 10px;
+      padding: 0.72rem 0.82rem;
+      font-size: 0.79rem;
     }
+    .seal-box strong { color: #15803d; }
+    html[data-theme="dark"] .seal-box strong { color: #34d399; }
 
-    /* Sections & Cards */
-    .section {
-      margin-top: 2.3rem;
-      scroll-margin-top: 76px;
+    /* Main Workspace */
+    .main {
+      padding: 1.4rem 1.85rem 3rem 1.85rem;
+      max-width: 1220px;
+      width: 100%;
     }
-    .section-head {
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .view-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 1rem;
       flex-wrap: wrap;
-      margin-bottom: 1rem;
+      gap: 0.9rem;
+      padding-bottom: 0.9rem;
+      margin-bottom: 1.1rem;
+      border-bottom: 2px solid var(--border);
     }
-    .section-eyebrow {
-      font-size: 0.78rem;
+    .eyebrow {
+      font-size: 0.74rem;
       font-weight: 800;
-      text-transform: uppercase;
       letter-spacing: 0.09em;
-      color: var(--emerald);
+      text-transform: uppercase;
+      color: var(--terracotta);
       margin-bottom: 0.2rem;
     }
-    h1, h2, h3, h4 { margin: 0; letter-spacing: -0.015em; }
-    .section-title { font-size: 1.55rem; font-weight: 800; }
-    .section-sub { color: var(--muted); font-size: 0.94rem; margin-top: 0.2rem; }
+    .view-title { font-size: 1.72rem; font-weight: 700; }
+    .view-sub { color: var(--muted); font-size: 0.92rem; margin-top: 0.2rem; }
 
+    /* Cards & Grids */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.15rem 1.25rem;
+      border-radius: 13px;
+      padding: 1.05rem 1.2rem;
       box-shadow: var(--shadow);
     }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.95rem; }
-    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.85rem; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-    .grid-main { display: grid; grid-template-columns: 1.55fr 1fr; gap: 1rem; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.95rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.85rem; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.75rem; }
+    .grid-main { display: grid; grid-template-columns: 1.45fr 1fr; gap: 1rem; }
     @media (max-width: 1020px) {
-      .grid-4, .grid-5, .grid-3, .grid-2, .grid-main { grid-template-columns: 1fr; }
+      .shell { grid-template-columns: 1fr; }
+      .rail { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .grid-2, .grid-3, .grid-4, .grid-5, .grid-main { grid-template-columns: 1fr; }
     }
 
-    /* Hero */
-    .hero-panel {
-      background:
-        radial-gradient(circle at 92% 18%, rgba(234, 179, 8, 0.16), transparent 36%),
-        linear-gradient(135deg, rgba(27, 57, 106, 0.95) 0%, rgba(15, 29, 58, 0.96) 100%);
-      color: #ffffff;
-      border: 1px solid rgba(234, 179, 8, 0.35);
-      border-left: 6px solid #eab308;
-      border-radius: 18px;
-      padding: 1.75rem 1.9rem;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
-    }
-    .hero-title { font-size: 2.15rem; font-weight: 800; line-height: 1.15; margin-top: 0.3rem; }
-    .hero-desc { color: #cbd5e1; font-size: 1.02rem; max-width: 840px; margin: 0.65rem 0 1.25rem 0; }
-    .hero-kpi {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 12px;
-      padding: 0.9rem 1rem;
-    }
-    .hero-kpi-num { font-size: 1.65rem; font-weight: 800; color: #ffffff; }
-    .hero-kpi-lbl { font-size: 0.8rem; color: #cbd5e1; margin-top: 0.15rem; }
-
-    /* Pillar tabs */
-    .pillar-box {
-      margin-top: 1rem;
-      background: rgba(7, 13, 26, 0.45);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 14px;
-      padding: 1rem 1.15rem;
-    }
-    .flow-steps {
-      display: flex;
-      gap: 0.55rem;
+    /* Buttons & Pills */
+    .btn {
+      display: inline-flex;
       align-items: center;
-      flex-wrap: wrap;
-      margin-top: 0.75rem;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.44rem 0.82rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .flow-node {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 10px;
-      padding: 0.55rem 0.8rem;
-      font-size: 0.84rem;
-      flex: 1;
-      min-width: 155px;
-    }
-    .flow-node strong { display: block; color: #fff; margin-bottom: 0.15rem; }
-    .flow-node span { color: #cbd5e1; font-size: 0.78rem; }
+    .btn:hover { border-color: var(--avocado); }
+    .btn-avocado { background: #14532d; color: #ffffff; border-color: #14532d; }
+    .btn-maize { background: #ca8a04; color: #1c1917; border-color: #ca8a04; font-weight: 700; }
 
-    /* KPI cards */
+    .pill-group { display: flex; flex-wrap: wrap; gap: 0.38rem; align-items: center; }
+    .pill-btn {
+      padding: 0.38rem 0.78rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--muted);
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn:hover { color: var(--text); border-color: var(--avocado); }
+    .pill-btn.active { background: #14532d; color: #ffffff; border-color: #14532d; }
+    .pill-btn.active-warm { background: #c2410c; color: #ffffff; border-color: #c2410c; }
+
+    /* KPI / Semáforo */
     .kpi-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.9rem 1rem;
+      border-top: 3px solid var(--avocado);
+      border-radius: 10px;
+      padding: 0.82rem 0.92rem;
     }
-    .kpi-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 1.48rem; font-weight: 800; margin: 0.2rem 0; }
-    .kpi-delta { font-size: 0.78rem; font-weight: 700; }
-    .up { color: #f87171; }
-    .down { color: #34d399; }
-    .neutral { color: var(--cyan); }
+    .kpi-lbl { font-size: 0.76rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 1.42rem; font-weight: 800; margin: 0.22rem 0; }
+    .kpi-sub { font-size: 0.77rem; color: var(--muted); }
+    .tag-chip {
+      display: inline-block;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .chip-green { background: rgba(21, 128, 61, 0.14); color: #15803d; }
+    .chip-yellow { background: rgba(202, 138, 4, 0.16); color: #a16207; }
+    .chip-red { background: rgba(185, 28, 28, 0.14); color: #b91c1c; }
+    html[data-theme="dark"] .chip-green { color: #4ade80; }
+    html[data-theme="dark"] .chip-yellow { color: #facc15; }
+    html[data-theme="dark"] .chip-red { color: #f87171; }
 
-    /* Semáforo banner */
-    .semaforo-card {
-      border-radius: 12px;
-      padding: 0.95rem 1.15rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.9rem;
+    .semaforo-banner {
+      border-radius: 11px;
+      padding: 0.9rem 1.1rem;
       border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-bottom: 0.9rem;
     }
-    .sem-green { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); }
-    .sem-yellow { background: rgba(234, 179, 8, 0.14); border-color: rgba(234, 179, 8, 0.45); }
-    .sem-red { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); }
+    .sem-green { background: rgba(21, 128, 61, 0.10); border-left: 5px solid #15803d; }
+    .sem-yellow { background: rgba(202, 138, 4, 0.11); border-left: 5px solid #ca8a04; }
+    .sem-red { background: rgba(185, 28, 28, 0.10); border-left: 5px solid #b91c1c; }
 
     /* Charts & Tooltip */
-    .chart-wrap {
-      position: relative;
-      width: 100%;
-    }
-    svg.chart-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      overflow: visible;
-    }
+    svg.chart-svg { width: 100%; height: auto; display: block; overflow: visible; }
     .tooltip {
       position: fixed;
       pointer-events: none;
-      z-index: 120;
-      background: rgba(9, 15, 30, 0.96);
-      color: #f8fafc;
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      border-radius: 10px;
-      padding: 0.55rem 0.75rem;
+      z-index: 200;
+      background: #1c1917;
+      color: #faf7f2;
+      border: 1px solid #ca8a04;
+      border-radius: 9px;
+      padding: 0.55rem 0.78rem;
       font-size: 0.8rem;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
       display: none;
-      min-width: 175px;
+      min-width: 185px;
     }
-    .tooltip strong { color: #38bdf8; display: block; margin-bottom: 0.2rem; }
+    .tooltip strong { color: #fde047; display: block; margin-bottom: 0.18rem; }
 
-    /* Tables */
+    /* Tables & Inputs */
     .table-scroll {
       overflow-x: auto;
-      max-height: 330px;
+      max-height: 310px;
       border: 1px solid var(--border);
       border-radius: 10px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-    }
-    th, td {
-      padding: 0.55rem 0.7rem;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 0.52rem 0.68rem; border-bottom: 1px solid var(--border); text-align: left; }
     th {
       position: sticky;
       top: 0;
-      background: var(--card-solid);
+      background: var(--card-soft);
       color: var(--muted);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
-    tr.row-win { background: rgba(16, 185, 129, 0.12); font-weight: 700; }
-
-    /* Progress bars */
+    tr.row-win { background: var(--avocado-tint); font-weight: 700; }
+    input[type="search"] {
+      width: 100%;
+      padding: 0.52rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    input[type="range"] { width: 100%; accent-color: #14532d; cursor: pointer; }
     .bar-track {
       width: 100%;
-      height: 10px;
-      background: rgba(148, 163, 184, 0.16);
+      height: 9px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
       border-radius: 999px;
       overflow: hidden;
-      margin: 0.28rem 0 0.55rem 0;
+      margin: 0.25rem 0 0.55rem 0;
     }
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #10b981, #38bdf8);
-      transition: width 0.35s ease;
+    .bar-fill { height: 100%; background: #14532d; border-radius: 999px; }
+    .bar-fill.warm { background: #c2410c; }
+    .privacy-callout {
+      background: var(--maize-tint);
+      border: 1px solid rgba(202, 138, 4, 0.45);
+      border-left: 4px solid #ca8a04;
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      font-size: 0.82rem;
     }
-    .bar-fill.gold { background: linear-gradient(90deg, #f59e0b, #eab308); }
-
-    /* Gauges */
-    .gauge-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 0.85rem;
-      background: rgba(148, 163, 184, 0.06);
+    code {
+      background: var(--card-soft);
       border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-
-    /* Sliders */
-    input[type="range"] {
-      width: 100%;
-      accent-color: #10b981;
-      cursor: pointer;
-    }
-    .footer {
-      margin-top: 3rem;
-      padding-top: 1.2rem;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.85rem;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.8rem;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.88em;
     }
   </style>
 </head>
 <body>
 
-  <!-- NAVBAR -->
-  <nav class="navbar">
-    <div class="nav-inner">
-      <div class="brand">
-        <div class="brand-badge">🛒</div>
-        <div>
-          <span>TDL Canastita</span>
-          <span style="color:var(--muted); font-weight:500; font-size:0.84rem;"> · Occidente</span>
+  <!-- CINTA DE COTIZACIONES EN VIVO -->
+  <div class="ticker-tape" id="ticker-tape">
+    <span class="ticker-badge">BOLSA OCCIDENTE · $/KG EQUIV</span>
+    <span id="ticker-items">Cargando cotizaciones...</span>
+  </div>
+
+  <div class="shell">
+    <!-- BARRA LATERAL EDITORIAL -->
+    <aside class="rail">
+      <div>
+        <div class="crest">
+          <small>TECNM COLIMA · TRUSTED DATA LAB</small>
+          <strong class="serif">🛒 TDL Canastita</strong>
         </div>
+
+        <nav class="nav-list" id="rail-nav">
+          <button class="rail-btn active" data-view="mesa" type="button">🏠 Mesa de Compras</button>
+          <button class="rail-btn" data-view="comparador" type="button">📈 Comparador $/kg</button>
+          <button class="rail-btn" data-view="capas" type="button">🧱 Capas Medallion</button>
+          <button class="rail-btn" data-view="pronosticos" type="button">🔮 Pronósticos 2027</button>
+          <button class="rail-btn" data-view="directorio" type="button">🗺️ Directorio DENUE &amp; PCA</button>
+          <button class="rail-btn" data-view="calidad" type="button">🏅 Calidad, 2³ &amp; Sello TDL</button>
+          <button class="rail-btn" data-view="negocio" type="button">💼 Negocio, ROI &amp; CSV</button>
+        </nav>
       </div>
 
-      <div class="nav-links">
-        <a href="#inicio">Proyecto</a>
-        <a href="#capas">Capas Medallion</a>
-        <a href="#precios">Precios &amp; Semáforo</a>
-        <a href="#pronosticos">Pronósticos 2027</a>
-        <a href="#pca-mapa">PCA &amp; Mapa DENUE</a>
-        <a href="#calidad">Calidad &amp; Sello TDL</a>
-        <a href="#roi">ROI &amp; Descargas</a>
+      <div style="display:flex; flex-direction:column; gap:0.55rem;">
+        <div class="seal-box" id="rail-seal">Cargando Sello TDL...</div>
+        <div style="display:flex; gap:0.4rem;">
+          <a class="btn" style="flex:1;" href="http://localhost:8501" target="_blank" rel="noopener">📊 Streamlit</a>
+          <a class="btn btn-avocado" style="flex:1;" href="../docs/E4/presentacion_demo_day.html" target="_blank" rel="noopener">📽️ Slides</a>
+        </div>
+        <button class="btn" id="btn-theme" type="button">🌙 Modo Oscuro Botánico</button>
       </div>
+    </aside>
 
-      <div class="nav-actions">
-        <span class="status-pill"><span class="dot-pulse"></span><span id="nav-sello">Sello TDL 6/6</span></span>
-        <a class="btn" href="http://localhost:8501" target="_blank" rel="noopener">📊 Streamlit</a>
-        <a class="btn btn-primary" href="../docs/E4/presentacion_demo_day.html" target="_blank" rel="noopener">📽️ Slides E4</a>
-        <button class="btn" id="btn-theme" type="button" title="Cambiar tema claro/oscuro">☀️ Tema</button>
-      </div>
-    </div>
-  </nav>
+    <!-- AREA PRINCIPAL POR VISTAS -->
+    <main class="main">
 
-  <div class="container">
-
-    <!-- HERO: QUE HACE EL PROYECTO -->
-    <section id="inicio" class="hero-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
-        <span style="font-size:0.8rem; font-weight:800; letter-spacing:0.08em; color:#fde047;">
-          TECNOLÓGICO NACIONAL DE MÉXICO · CAMPUS COLIMA · PROYECTO INTEGRADOR TRUSTED DATA LAB
-        </span>
-        <span id="hero-ultima-captura" style="font-size:0.8rem; color:#cbd5e1;">Última ingesta: cargando...</span>
-      </div>
-      <h1 class="hero-title">De comprar verduras a ciegas a decisiones con datos certificados</h1>
-      <p class="hero-desc">
-        <strong>TDL Canastita</strong> monitorea diariamente precios mayoristas en <strong>Colima, Guadalajara y Morelia</strong>,
-        los cruza con tipo de cambio FIX e inflación de Banco de México y ubica <strong>9,650 negocios</strong> de INEGI DENUE,
-        para que cocinas económicas (como <em>Restaurante Luisiana</em>), abarroteras y puestos de tianguis sepan
-        <strong>dónde comprar, cuándo adelantar pedido y cuánto pagar con respaldo estadístico certificado</strong>.
-      </p>
-
-      <div class="grid-4" id="hero-kpis"></div>
-
-      <div class="pillar-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
-          <strong style="font-size:0.95rem; color:#ffffff;">Explora cómo funciona la arquitectura del observatorio:</strong>
-          <div class="pill-group" id="pillar-buttons">
-            <button class="pill-btn active" data-pillar="obtener" type="button">1. Obtener (Ing. Datos)</button>
-            <button class="pill-btn" data-pillar="demostrar" type="button">2. Demostrar (Estadística)</button>
-            <button class="pill-btn" data-pillar="certificar" type="button">3. Certificar (Calidad)</button>
-          </div>
-        </div>
-        <div id="pillar-content"></div>
-      </div>
-    </section>
-
-    <!-- SECCION 0: EXPLORADOR DE CAPAS MEDALLION -->
-    <section id="capas" class="section">
-      <div class="section-head">
-        <div>
-          <div class="section-eyebrow">Arquitectura Medallion · Separación y Rol de Cada Capa</div>
-          <h2 class="section-title">¿Qué Hace Cada Capa de Datos en TDL Canastita?</h2>
-          <p class="section-sub">Haz clic en cada capa para ver qué entra, qué reglas o limpieza se aplican, qué sale y una muestra real de sus registros.</p>
-        </div>
-        <div class="pill-group" id="capas-buttons">
-          <button class="pill-btn active" data-capa="bronce" type="button">🥉 1. Bronce (Crudo)</button>
-          <button class="pill-btn" data-capa="cuarentena" type="button">☣️ Puerta 1 &amp; Cuarentena</button>
-          <button class="pill-btn" data-capa="plata" type="button">🥈 2. Plata (Limpia + Geo)</button>
-          <button class="pill-btn" data-capa="oro" type="button">🥇 3. Oro (Analítica)</button>
-        </div>
-      </div>
-
-      <div class="grid-4" id="capas-flow-cards" style="margin-bottom:0.95rem;"></div>
-      <div class="card" id="capas-detail-panel"></div>
-    </section>
-
-    <!-- SECCION 1: PRECIOS Y SEMAFORO -->
-    <section id="precios" class="section">
-      <div class="section-head">
-        <div>
-          <div class="section-eyebrow">Capa Oro en Tiempo Real · SNIIM + Banxico</div>
-          <h2 class="section-title">Visor Interactivo de Precios Mayoristas &amp; Semáforo de Compras</h2>
-          <p class="section-sub">Cambia de producto, plaza, moneda y ventana histórica; pasa el cursor sobre la gráfica para inspeccionar cada mes.</p>
-        </div>
-        <div class="pill-group">
-          <button class="pill-btn active-blue" data-moneda="mxn" type="button">Pesos (MXN)</button>
-          <button class="pill-btn" data-moneda="usd" type="button">Dólares (USD)</button>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:1rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
-          <div class="pill-group" id="prod-buttons"></div>
-          <div class="pill-group" id="plaza-buttons"></div>
-          <div class="pill-group" id="ventana-buttons">
-            <button class="pill-btn" data-ventana="12" type="button">12 meses</button>
-            <button class="pill-btn active-blue" data-ventana="24" type="button">24 meses</button>
-            <button class="pill-btn" data-ventana="999" type="button">Todo (59M)</button>
-          </div>
-        </div>
-
-        <div id="semaforo-banner" class="semaforo-card sem-yellow"></div>
-
-        <div class="grid-5" id="precio-kpis" style="margin-bottom:1rem;"></div>
-
-        <div class="chart-wrap">
-          <svg id="chart-precios" class="chart-svg" viewBox="0 0 920 300"></svg>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECCION 2: LABORATORIO DE PRONOSTICOS 2027 -->
-    <section id="pronosticos" class="section">
-      <div class="section-head">
-        <div>
-          <div class="section-eyebrow">E1 · Series de Tiempo (Train 51 / Test 8 + Proyección Dic 2026 – Mar 2027)</div>
-          <h2 class="section-title">Laboratorio Predictivo para Compras de Colima</h2>
-          <p class="section-sub">Comparativa de 4 modelos (ARIMA, Holt-Winters, Holt, SES), intervalos honestos al 95% y vínculo con Banxico.</p>
-        </div>
-        <div class="pill-group" id="pron-prod-buttons"></div>
-      </div>
-
-      <div class="grid-main">
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
-            <h3 id="pron-chart-title">Proyección a 4 meses</h3>
-            <span id="pron-adf-badge" class="status-pill">ADF</span>
-          </div>
-          <div class="chart-wrap">
-            <svg id="chart-pronosticos" class="chart-svg" viewBox="0 0 680 310"></svg>
-          </div>
-        </div>
-
-        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:0.9rem;">
+      <!-- VISTA 1: MESA DE COMPRAS -->
+      <section class="view active" id="view-mesa">
+        <div class="view-header">
           <div>
-            <h3 style="margin-bottom:0.55rem;">🏆 Comparativa de Modelos (Prueba 8M)</h3>
-            <div class="table-scroll" style="max-height:200px;">
-              <table>
-                <thead><tr><th>Modelo</th><th>MAPE</th><th>RMSE</th><th>MAE</th></tr></thead>
-                <tbody id="tabla-modelos-body"></tbody>
-              </table>
+            <div class="eyebrow">Edición Occidente · Colima, Guadalajara y Morelia</div>
+            <h1 class="view-title serif">Mesa de Compras Agropecuarias Certificadas</h1>
+            <p class="view-sub">Precios reales del SNIIM normalizados a pesos por kilogramo ($/kg) para cocinas económicas (<em>Restaurante Luisiana</em>), abarroteras y puestos de tianguis.</p>
+          </div>
+          <button class="btn btn-maize" data-jump="comparador" type="button">Abrir Comparador Histórico →</button>
+        </div>
+
+        <div class="grid-4" id="mesa-kpis" style="margin-bottom:1.1rem;"></div>
+
+        <div class="card" style="margin-bottom:1.1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.75rem;">
+            <div>
+              <h3>🚦 Matriz Comparativa de los 6 Insumos Base (Equivalente $/kg)</h3>
+              <p style="margin:0.15rem 0 0 0; font-size:0.84rem; color:var(--muted);">Divide automáticamente cajas/arpillas de Guadalajara y Morelia (9 a 50 kg) entre su peso SNIIM. Clic en cualquier fila para graficar.</p>
+            </div>
+            <span class="tag-chip chip-green">59 meses auditados (2022–2026)</span>
+          </div>
+          <div class="table-scroll" style="max-height:360px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Insumo Base</th>
+                  <th>Colima (últ.)</th>
+                  <th>Guadalajara ($/kg equiv.)</th>
+                  <th>Morelia ($/kg equiv.)</th>
+                  <th>Diferencial vs Colima</th>
+                  <th>Semáforo Colima</th>
+                </tr>
+              </thead>
+              <tbody id="matriz-6-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="eyebrow">1. Obtener · Ing. de Datos</div>
+            <h4>¿De dónde sacaste esos datos?</h4>
+            <p style="font-size:0.85rem; color:var(--muted); margin:0.45rem 0 0 0;">
+              <strong>SNIIM</strong> vía <code>ExtractorEtico</code> (<code>robots.txt</code> + pausa 1.5 s), <strong>Banxico SIE</strong> (<code>SF43718</code> FIX y <code>SP1</code> INPC) e <strong>INEGI DENUE</strong> (9,650 comercios con 0 PII). Optimizado a <code>1 hilo + lxml + Parquet</code> (<strong>-24.7%</strong> tiempo, <strong>-98.0%</strong> disco).
+            </p>
+          </div>
+          <div class="card">
+            <div class="eyebrow">2. Demostrar · Estadística</div>
+            <h4>¿Cómo sabes que es cierto?</h4>
+            <p style="font-size:0.85rem; color:var(--muted); margin:0.45rem 0 0 0;">
+              Series de tiempo E1 (Holt-Winters, Holt, ARIMA), experimento factorial 2³ E2 (contención GIL en 4 hilos <code>p&lt;0.001</code>) y análisis multivariado E3 (PCA <strong>63.19%</strong> + MANOVA <code>Wilks=0.1339</code> + PERMANOVA <code>p=0.001</code>).
+            </p>
+          </div>
+          <div class="card">
+            <div class="eyebrow">3. Certificar · Calidad</div>
+            <h4>¿Por qué confiar en tu sistema?</h4>
+            <p style="font-size:0.85rem; color:var(--muted); margin:0.45rem 0 0 0;">
+              Tres puertas automáticas: Cuarentena (18 anomalías bloqueadas), CI GitHub Actions (<strong>38/38 pruebas</strong>, <strong>81.1% cobertura</strong>, 0 secretos/PII), <strong>ISO 25010 (98.2%)</strong>, <strong>ISO 25012 (98.7%)</strong> y <strong>Sello TDL 6/6</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 2: COMPARADOR $/KG -->
+      <section class="view" id="view-comparador">
+        <div class="view-header">
+          <div>
+            <div class="eyebrow">Capa Oro Certificado · Escala Equivalente $/kg vs Lote SNIIM</div>
+            <h1 class="view-title serif">Comparador Histórico de Precios y Semáforo</h1>
+            <p class="view-sub">Selecciona producto, plaza, escala de unidad y moneda; pasa el mouse sobre cualquier punto para inspeccionar cotización.</p>
+          </div>
+          <div class="pill-group">
+            <button class="pill-btn active" data-escala="kg" type="button">⚖️ $/kg equivalente</button>
+            <button class="pill-btn" data-escala="lote" type="button">📦 Lote SNIIM</button>
+            <button class="pill-btn active-warm" data-moneda="mxn" type="button">MXN ($)</button>
+            <button class="pill-btn" data-moneda="usd" type="button">USD (US$)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-bottom:0.85rem;">
+            <div class="pill-group" id="prod-buttons"></div>
+            <div class="pill-group" id="plaza-buttons"></div>
+            <div class="pill-group" id="ventana-buttons">
+              <button class="pill-btn" data-ventana="12" type="button">12M</button>
+              <button class="pill-btn" data-ventana="24" type="button">24M</button>
+              <button class="pill-btn active-warm" data-ventana="999" type="button">Todo (59M)</button>
             </div>
           </div>
+
+          <div id="semaforo-banner" class="semaforo-banner sem-yellow"></div>
+          <div class="grid-5" id="precio-kpis" style="margin-bottom:0.95rem;"></div>
+          <svg id="chart-precios" class="chart-svg" viewBox="0 0 920 305"></svg>
+        </div>
+      </section>
+
+      <!-- VISTA 3: CAPAS MEDALLION -->
+      <section class="view" id="view-capas">
+        <div class="view-header">
           <div>
-            <h3 style="margin-bottom:0.45rem;">💵 Sensibilidad Macroeconómica (Banxico)</h3>
-            <div id="corr-macro-box"></div>
+            <div class="eyebrow">Trazabilidad de Datos · Qué Entra, Qué Regla Aplica, Qué Sale</div>
+            <h1 class="view-title serif">Arquitectura Medallion y Puerta 1 de Cuarentena</h1>
+            <p class="view-sub">Haz clic en cada etapa para auditar el flujo completo y revisar filas reales almacenadas en el repositorio.</p>
           </div>
+          <div class="pill-group" id="capas-buttons">
+            <button class="pill-btn active" data-capa="bronce" type="button">🥉 1. Bronce</button>
+            <button class="pill-btn" data-capa="cuarentena" type="button">☣️ Puerta 1 / Cuarentena</button>
+            <button class="pill-btn" data-capa="plata" type="button">🥈 2. Plata + Geo</button>
+            <button class="pill-btn" data-capa="oro" type="button">🥇 3. Oro</button>
+          </div>
+        </div>
+        <div class="grid-4" id="capas-flow-cards" style="margin-bottom:1rem;"></div>
+        <div class="card" id="capas-detail-panel"></div>
+      </section>
+
+      <!-- VISTA 4: PRONOSTICOS 2027 -->
+      <section class="view" id="view-pronosticos">
+        <div class="view-header">
           <div>
-            <h3 style="margin-bottom:0.45rem;">📅 Tabla Puntual Dic 2026 – Mar 2027</h3>
-            <div class="table-scroll" style="max-height:175px;">
-              <table>
-                <thead><tr><th>Mes</th><th>Proyectado</th><th>Mín 95%</th><th>Máx 95%</th></tr></thead>
-                <tbody id="tabla-pron-body"></tbody>
-              </table>
+            <div class="eyebrow">E1 · Validación Fuera de Muestra (51M Train / 8M Test)</div>
+            <h1 class="view-title serif">Pronósticos a 4 Meses (Dic 2026 – Mar 2027)</h1>
+            <p class="view-sub">Comparativa de 4 modelos predictivos en Colima con banda honesta del 95%, estacionariedad ADF y correlación Banxico.</p>
+          </div>
+          <div class="pill-group" id="pron-prod-buttons"></div>
+        </div>
+
+        <div class="grid-main">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+              <h3 id="pron-chart-title">Proyección</h3>
+              <span class="tag-chip chip-green" id="pron-adf-badge">ADF</span>
+            </div>
+            <svg id="chart-pronosticos" class="chart-svg" viewBox="0 0 680 315"></svg>
+          </div>
+
+          <div class="card" style="display:flex; flex-direction:column; gap:0.9rem;">
+            <div>
+              <h3 style="margin-bottom:0.45rem;">🏆 Comparativa de Modelos</h3>
+              <div class="table-scroll" style="max-height:190px;">
+                <table>
+                  <thead><tr><th>Modelo</th><th>MAPE</th><th>RMSE</th><th>MAE</th></tr></thead>
+                  <tbody id="tabla-modelos-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h3 style="margin-bottom:0.4rem;">💵 Vínculo Banxico (FIX e INPC)</h3>
+              <div id="corr-macro-box"></div>
+            </div>
+            <div>
+              <h3 style="margin-bottom:0.4rem;">📅 Proyección Puntual 95%</h3>
+              <div class="table-scroll" style="max-height:170px;">
+                <table>
+                  <thead><tr><th>Mes</th><th>Proyectado</th><th>Mín 95%</th><th>Máx 95%</th></tr></thead>
+                  <tbody id="tabla-pron-body"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- SECCION 3: PCA/MANOVA Y MAPA GEOESPACIAL DENUE -->
-    <section id="pca-mapa" class="section">
-      <div class="section-head">
-        <div>
-          <div class="section-eyebrow">E2 Geoespacial (9,650 Negocios) + E3 Multivariado (N = 619, 7 Variables)</div>
-          <h2 class="section-title">Mapa Multivariado PCA/MANOVA &amp; Cobertura Logística DENUE</h2>
-          <p class="section-sub">Explora cómo se separan Colima, Guadalajara y Morelia en PC1–PC2 y ubica comercios reales alrededor de cada Central de Abasto.</p>
+      <!-- VISTA 5: DIRECTORIO DENUE & PCA -->
+      <section class="view" id="view-directorio">
+        <div class="view-header">
+          <div>
+            <div class="eyebrow">E2 Geoespacial (INEGI DENUE · 9,650 Comercios) &amp; E3 Multivariado (PCA + MANOVA)</div>
+            <h1 class="view-title serif">Directorio Público de Comercios, Cliente Piloto y Mapa PCA</h1>
+            <p class="view-sub">Explora los comercios por plaza, busca proveedores cercanos en Google Maps y ubica a Restaurante Luisiana sobre La Barra del Teriyaki.</p>
+          </div>
         </div>
-      </div>
 
-      <div class="grid-2">
-        <!-- PCA + MANOVA -->
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
-            <h3>🧭 Proyección PCA (PC1 vs PC2 · 63.19% varianza)</h3>
-            <div class="pill-group">
-              <button class="pill-btn active" data-pca-color="ciudad" type="button">Por Plaza</button>
-              <button class="pill-btn" data-pca-color="producto" type="button">Por Producto</button>
+        <div class="privacy-callout" style="margin-bottom:1rem;">
+          <strong>🔒 Aviso LFPDPPP y Cero Datos Personales (Puerta 2 CI):</strong> Por disposición de la Ley Federal de Protección de Datos Personales y auditoría automatizada,
+          este observatorio <strong>NO almacena ni muestra teléfonos ni correos de proveedores</strong>; muestra exclusivamente <strong>nombre comercial público, categoría SCIAN, colonia, distancia a la Central y enlace de coordenadas en Google Maps</strong> provenientes de INEGI DENUE.
+        </div>
+
+        <div class="grid-2" style="margin-bottom:1rem;">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+              <h3>🗺️ Mapa Espacial DENUE &amp; Pin Piloto</h3>
+              <div class="pill-group" id="geo-plaza-buttons"></div>
             </div>
-          </div>
-          <div class="pill-group" id="pca-prod-filter" style="margin-bottom:0.7rem;"></div>
-          <div class="chart-wrap">
-            <svg id="chart-pca" class="chart-svg" viewBox="0 0 600 340"></svg>
-          </div>
-          <div id="manova-pills" style="margin-top:0.65rem; font-size:0.84rem; color:var(--muted);"></div>
-        </div>
-
-        <!-- DENUE MAPA -->
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
-            <h3>🗺️ Cobertura Geoespacial INEGI DENUE (0 PII)</h3>
-            <div class="pill-group" id="geo-plaza-buttons"></div>
-          </div>
-          <div class="pill-group" id="geo-cat-buttons" style="margin-bottom:0.7rem;"></div>
-          <div class="chart-wrap">
+            <div class="pill-group" id="geo-cat-buttons" style="margin-bottom:0.65rem;"></div>
             <svg id="chart-geo" class="chart-svg" viewBox="0 0 600 300"></svg>
+            <div id="geo-summary" style="margin-top:0.65rem;"></div>
           </div>
-          <div id="geo-summary" style="margin-top:0.65rem;"></div>
-        </div>
-      </div>
-    </section>
 
-    <!-- SECCION 4: INGENIERIA, CALIDAD ISO, SELLO TDL Y CUARENTENA -->
-    <section id="calidad" class="section">
-      <div class="section-head">
-        <div>
-          <div class="section-eyebrow">E2 Experimento + E3 Optimización + Puertas de Calidad 1, 2 y 3</div>
-          <h2 class="section-title">Certificación Técnica: ISO SQuaRE, Sello TDL 6/6, Experimento 2³ y Cuarentena</h2>
-          <p class="section-sub">Cambia de pestaña para auditar el experimento factorial, los umbrales del Sello TDL y las anomalías bloqueadas por Puerta 1.</p>
-        </div>
-        <div class="pill-group" id="cal-subtabs">
-          <button class="pill-btn active" data-caltab="sello" type="button">🏅 Sello TDL &amp; Normas ISO</button>
-          <button class="pill-btn" data-caltab="exp" type="button">⚡ Optimización &amp; Factorial 2³</button>
-          <button class="pill-btn" data-caltab="cuarentena" type="button">☣️ Cuarentena, Bitácora &amp; PSP</button>
-        </div>
-      </div>
-
-      <div id="cal-panel-sello" class="card"></div>
-      <div id="cal-panel-exp" class="card" style="display:none;"></div>
-      <div id="cal-panel-cuarentena" class="card" style="display:none;"></div>
-    </section>
-
-    <!-- SECCION 5: SIMULADOR ROI, MODELO DE NEGOCIO Y DESCARGAS -->
-    <section id="roi" class="section">
-      <div class="section-head">
-        <div>
-          <div class="section-eyebrow">E4 Sostenibilidad &amp; Datos Abiertos CC BY 4.0</div>
-          <h2 class="section-title">Simulador de Retorno (ROI), Planes Comerciales y Descargas</h2>
-          <p class="section-sub">Calcula en segundos cuánto ahorra un restaurante o abarrotera frente a la suscripción de $199 MXN/mes.</p>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3 style="margin-bottom:0.85rem;">🧮 Calculadora de Ahorro para tu Negocio</h3>
-          <label style="font-size:0.88rem; color:var(--muted);">
-            Gasto mensual promedio en frutas y verduras: <strong id="lbl-gasto" style="color:var(--text);">$35,000 MXN</strong>
-          </label>
-          <input id="rng-gasto" type="range" min="8000" max="120000" step="1000" value="35000" style="margin:0.35rem 0 0.9rem 0;" />
-
-          <label style="font-size:0.88rem; color:var(--muted);">
-            Ahorro estimado evitando picos / negociando bodega: <strong id="lbl-ahorro" style="color:var(--emerald);">8%</strong>
-          </label>
-          <input id="rng-ahorro" type="range" min="3" max="15" step="1" value="8" style="margin:0.35rem 0 1.1rem 0;" />
-
-          <div class="grid-3" id="roi-kpis"></div>
-
-          <div style="margin-top:1.1rem; display:flex; flex-wrap:wrap; gap:0.55rem;">
-            <a class="btn btn-gold" href="../data/oro/canasta_occidente_oro.csv" download="canasta_occidente_oro.csv">⬇️ Capa Oro CSV (CC BY 4.0)</a>
-            <a class="btn" href="../docs/E4/reporte_inteligencia_cliente.md" download="reporte_inteligencia_cliente.md">⬇️ Reporte Cliente (.md)</a>
-            <a class="btn" href="../docs/E4/reporte_tecnico_final.md" download="reporte_tecnico_final.md">⬇️ Reporte Técnico (.md)</a>
-            <a class="btn btn-primary" href="../docs/E4/presentacion_demo_day.html" target="_blank" rel="noopener">📽️ Abrir Presentación Demo Day</a>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+              <h3>🧭 Mapa Multivariado PCA (PC1 vs PC2 · N = 619)</h3>
+              <div class="pill-group">
+                <button class="pill-btn active" data-pca-color="ciudad" type="button">Por Plaza</button>
+                <button class="pill-btn" data-pca-color="producto" type="button">Por Producto</button>
+              </div>
+            </div>
+            <div class="pill-group" id="pca-prod-filter" style="margin-bottom:0.65rem;"></div>
+            <svg id="chart-pca" class="chart-svg" viewBox="0 0 600 320"></svg>
+            <div id="manova-pills" style="margin-top:0.6rem; font-size:0.83rem; color:var(--muted);"></div>
           </div>
         </div>
 
         <div class="card">
-          <h3 style="margin-bottom:0.85rem;">💼 Estructura de Ingresos &amp; Costo Operativo ($0 Base)</h3>
-          <div class="grid-3" style="margin-bottom:0.9rem;">
-            <div class="kpi-card">
-              <div class="kpi-lbl">Plan Abierto</div>
-              <div class="kpi-val" style="color:var(--cyan);">$0</div>
-              <div style="font-size:0.8rem; color:var(--muted);">Dataset CC BY 4.0 y visor histórico para academia/público.</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.8rem; margin-bottom:0.75rem;">
+            <div>
+              <h3>📇 Directorio Comercial Buscable (INEGI DENUE Público — Sin Teléfonos ni PII)</h3>
+              <p style="margin:0.15rem 0 0 0; font-size:0.82rem; color:var(--muted);">Filtra por nombre o giro en la plaza seleccionada (ej. prueba escribir <code>teriyaki</code>, <code>fruteria</code> o <code>abarrotes</code>).</p>
             </div>
-            <div class="kpi-card" style="border-color:rgba(16,185,129,0.6);">
-              <div class="kpi-lbl">Cocina / Tianguis</div>
-              <div class="kpi-val" style="color:var(--emerald);">$199<span style="font-size:0.8rem;">/mes</span></div>
-              <div style="font-size:0.8rem; color:var(--muted);">Semáforo semanal, pronóstico 4M al 95% y alertas Colima.</div>
-            </div>
-            <div class="kpi-card" style="border-color:rgba(234,179,8,0.6);">
-              <div class="kpi-lbl">Mayorista Regional</div>
-              <div class="kpi-val" style="color:var(--gold);">$799<span style="font-size:0.8rem;">/mes</span></div>
-              <div style="font-size:0.8rem; color:var(--muted);">Comparativo 3 plazas, exportación Parquet/API y asesoría.</div>
+            <div style="min-width:260px; flex:0 1 320px;">
+              <input id="denue-search" type="search" placeholder="🔎 Buscar comercio o categoría..." />
             </div>
           </div>
-          <div style="font-size:0.88rem; color:var(--muted); border-top:1px solid var(--border); padding-top:0.75rem;">
-            <strong>Operación actual:</strong> <strong>$0 MXN/mes</strong> gracias a fuentes públicas oficiales (SNIIM, Banxico, INEGI DENUE),
-            orquestación gratuita en GitHub Actions y almacenamiento columnar Parquet (<strong>-98.01% peso en disco</strong>).
-            Con servidor comercial dedicado (~$900/mes), el punto de equilibrio se alcanza con apenas <strong>5 suscripciones</strong>.
+          <div class="table-scroll" style="max-height:260px;">
+            <table>
+              <thead><tr><th>Nombre Comercial (Público DENUE)</th><th>Categoría</th><th>Anillo Logístico</th><th>Distancia</th><th>Ubicación Pública</th></tr></thead>
+              <tbody id="denue-dir-body"></tbody>
+            </table>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <footer class="footer">
-      <div><strong>TDL Canastita (Occidente)</strong> · Adolfo Rodríguez &amp; Andrea Tairi Velázquez Gallardo · TecNM Campus Colima</div>
-      <div>Datos certificados con <strong>Sello TDL 6/6</strong> · Licencia Abierta <strong>CC BY 4.0</strong></div>
-    </footer>
+      <!-- VISTA 6: CALIDAD, ISO, 2^3, CUARENTENA Y PSP -->
+      <section class="view" id="view-calidad">
+        <div class="view-header">
+          <div>
+            <div class="eyebrow">Certificación Integral · ISO/IEC 25010 &amp; 25012 · IEEE 730 · MoProSoft · PSP</div>
+            <h1 class="view-title serif">Sistema de Calidad y Evidencia del Sello TDL (6/6)</h1>
+            <p class="view-sub">Métricas medidas sobre código y Capa Oro, corrida experimental 2³, optimización E3 y registros de defectos/tiempo PSP.</p>
+          </div>
+          <div class="pill-group" id="cal-subtabs">
+            <button class="pill-btn active" data-caltab="sello" type="button">🏅 Sello TDL &amp; ISO</button>
+            <button class="pill-btn" data-caltab="exp" type="button">⚡ Optimización &amp; 2³</button>
+            <button class="pill-btn" data-caltab="cuarentena" type="button">📓 PSP &amp; Bitácora</button>
+          </div>
+        </div>
+        <div id="cal-panel-sello" class="card"></div>
+        <div id="cal-panel-exp" class="card" style="display:none;"></div>
+        <div id="cal-panel-cuarentena" class="card" style="display:none;"></div>
+      </section>
 
+      <!-- VISTA 7: NEGOCIO, ROI Y DESCARGAS -->
+      <section class="view" id="view-negocio">
+        <div class="view-header">
+          <div>
+            <div class="eyebrow">E4 Modelo de Negocio Sostenible · Licencia Abierta CC BY 4.0</div>
+            <h1 class="view-title serif">Simulador de Retorno (ROI), Planes y Descargas</h1>
+            <p class="view-sub">Evalúa el ahorro mensual frente a la suscripción de $199 MXN/mes con costo de infraestructura de $0 pesos.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-bottom:0.85rem;">🧮 Calculadora de Ahorro para Cocina o Abarrotera</h3>
+            <label style="font-size:0.87rem; color:var(--muted);">
+              Gasto mensual en frutas y verduras: <strong id="lbl-gasto" style="color:var(--text);">$35,000 MXN</strong>
+            </label>
+            <input id="rng-gasto" type="range" min="8000" max="120000" step="1000" value="35000" style="margin:0.35rem 0 0.85rem 0;" />
+
+            <label style="font-size:0.87rem; color:var(--muted);">
+              Ahorro conservador evitando compras en picos: <strong id="lbl-ahorro" style="color:var(--avocado);">8%</strong>
+            </label>
+            <input id="rng-ahorro" type="range" min="3" max="15" step="1" value="8" style="margin:0.35rem 0 1rem 0;" />
+
+            <div class="grid-3" id="roi-kpis" style="margin-bottom:1rem;"></div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+              <a class="btn btn-maize" href="../data/oro/canasta_occidente_oro.csv" download="canasta_occidente_oro.csv">⬇️ Capa Oro CSV (CC BY 4.0)</a>
+              <a class="btn" href="../docs/E4/reporte_inteligencia_cliente.md" download="reporte_inteligencia_cliente.md">⬇️ Reporte Cliente (.md)</a>
+              <a class="btn" href="../docs/E4/reporte_tecnico_final.md" download="reporte_tecnico_final.md">⬇️ Reporte Técnico (.md)</a>
+              <a class="btn btn-avocado" href="../docs/E4/presentacion_demo_day.html" target="_blank" rel="noopener">📽️ Presentación Demo Day</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:0.85rem;">💼 Planes Comerciales y Operación Base $0</h3>
+            <div class="grid-3" style="margin-bottom:0.9rem;">
+              <div class="kpi-card">
+                <div class="kpi-lbl">Abierto</div>
+                <div class="kpi-val" style="color:var(--sky);">$0</div>
+                <div class="kpi-sub">Dataset CC BY 4.0 para academia y público.</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-lbl">Cocina / Tianguis</div>
+                <div class="kpi-val" style="color:var(--avocado);">$199<span style="font-size:0.78rem;">/mes</span></div>
+                <div class="kpi-sub">Semáforo semanal y pronósticos al 95%.</div>
+              </div>
+              <div class="kpi-card" style="border-top-color:var(--maize);">
+                <div class="kpi-lbl">Mayorista</div>
+                <div class="kpi-val" style="color:var(--terracotta);">$799<span style="font-size:0.78rem;">/mes</span></div>
+                <div class="kpi-sub">Comparativo 3 plazas + CSV/Parquet API.</div>
+              </div>
+            </div>
+            <p style="font-size:0.86rem; color:var(--muted); margin:0;">
+              <strong>Economía unitaria:</strong> Fuentes oficiales abiertas + GitHub Actions + Parquet (<strong>-98.01%</strong> disco) = <strong>$0 MXN/mes</strong> en servidor piloto.
+              En infraestructura comercial (~$900/mes), el punto de equilibrio se alcanza con apenas <strong>5 suscripciones activas</strong> entre los <strong>9,650 comercios</strong> mapeados.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </main>
   </div>
 
   <div id="tooltip" class="tooltip"></div>
@@ -729,22 +713,24 @@
     (function () {
       const D = window.TDL_DATA;
       if (!D) {
-        document.body.innerHTML = "<h2 style='padding:2rem;color:#fff;'>No se encontró observatorio/datos_observatorio.js. Ejecuta: python pipeline/exportar_web_observatorio.py</h2>";
+        document.body.innerHTML = "<h2 style='padding:2rem;'>No se encontró observatorio/datos_observatorio.js. Ejecuta: python pipeline/exportar_web_observatorio.py</h2>";
         return;
       }
 
       const state = {
-        pillar: "obtener",
+        view: "mesa",
         capa: "bronce",
         producto: "Jitomate Saladette",
         plaza: "Colima",
         moneda: "mxn",
-        ventana: 24,
+        escala: "kg",
+        ventana: 999,
         pronProd: "Limon con semilla #5",
         pcaColor: "ciudad",
         pcaProd: "Todos",
         geoPlaza: "Colima",
         geoCat: "Todas",
+        geoQuery: "",
         calTab: "sello"
       };
 
@@ -752,202 +738,126 @@
       function showTip(evt, html) {
         tooltipEl.innerHTML = html;
         tooltipEl.style.display = "block";
-        const pad = 14;
-        let x = evt.clientX + pad;
-        let y = evt.clientY + pad;
-        if (x + 210 > window.innerWidth) x = evt.clientX - 205;
-        if (y + 130 > window.innerHeight) y = evt.clientY - 125;
+        let x = evt.clientX + 14, y = evt.clientY + 14;
+        if (x + 215 > window.innerWidth) x = evt.clientX - 210;
+        if (y + 135 > window.innerHeight) y = evt.clientY - 130;
         tooltipEl.style.left = x + "px";
         tooltipEl.style.top = y + "px";
       }
       function hideTip() { tooltipEl.style.display = "none"; }
 
-      // Tema claro / oscuro
+      function switchView(v) {
+        state.view = v;
+        document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.id === "view-" + v));
+        document.querySelectorAll("#rail-nav button").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+      }
+      document.querySelectorAll("#rail-nav button").forEach(btn => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+      document.querySelectorAll("[data-jump]").forEach(btn => {
+        btn.addEventListener("click", () => switchView(btn.dataset.jump));
+      });
+
       const btnTheme = document.getElementById("btn-theme");
       btnTheme.addEventListener("click", () => {
         const html = document.documentElement;
         const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
         html.setAttribute("data-theme", next);
-        btnTheme.textContent = next === "dark" ? "☀️ Tema" : "🌙 Tema";
+        btnTheme.textContent = next === "dark" ? "☀️ Papel Crema Editorial" : "🌙 Modo Oscuro Botánico";
       });
 
-      // Hero & Nav
-      const benchTot = (D.calidad.benchmark_e3 && D.calidad.benchmark_e3.total_end_to_end) || {};
       const sello = D.calidad.sello_tdl || {};
+      const benchTot = (D.calidad.benchmark_e3 && D.calidad.benchmark_e3.total_end_to_end) || {};
       const mvResumen = (D.e3_mv && D.e3_mv.resumen) || {};
-      document.getElementById("nav-sello").textContent = `Sello TDL ${sello.criterios_cumplidos || 6}/${sello.total_criterios || 6}`;
-      document.getElementById("hero-ultima-captura").textContent =
-        `Última ingesta automática: ${D.calidad.bitacora_resumen.ultima} UTC (${D.calidad.bitacora_resumen.exitos}/${D.calidad.bitacora_resumen.total} corridas EXITO)`;
 
-      const heroCards = [
-        { num: D.oro.total_filas_oro.toLocaleString("es-MX"), lbl: "Meses certificados en Capa Oro (2022–2026)" },
-        { num: D.geo.total_comercios.toLocaleString("es-MX"), lbl: "Comercios DENUE mapeados en 3 plazas (0 PII)" },
-        { num: `-${(benchTot.ahorro_espacio_pct || 98.01).toFixed(1)}%`, lbl: `Peso en disco con Parquet (-${(benchTot.mejora_tiempo_pct || 24.74).toFixed(1)}% tiempo)` },
-        { num: `${(D.calidad.iso_25010.puntaje_global_pct || 98.2).toFixed(1)}%`, lbl: `ISO 25010 · Sello TDL ${sello.criterios_cumplidos || 6}/6 (${D.calidad.cuarentena.length} en cuarentena)` }
-      ];
-      document.getElementById("hero-kpis").innerHTML = heroCards.map(c =>
-        `<div class="hero-kpi"><div class="hero-kpi-num">${c.num}</div><div class="hero-kpi-lbl">${c.lbl}</div></div>`
-      ).join("");
+      // Seal & Ticker
+      document.getElementById("rail-seal").innerHTML = `
+        <strong>🏅 Sello TDL: ${sello.criterios_cumplidos || 6}/${sello.total_criterios || 6} CERTIFICADO</strong><br/>
+        <span style="color:var(--muted);">Últ. ingesta: ${D.calidad.bitacora_resumen.ultima} UTC<br/>
+        CI: ${D.calidad.bitacora_resumen.exitos}/${D.calidad.bitacora_resumen.total} corridas EXITO · 0 PII</span>
+      `;
 
-      const pillarMap = {
-        obtener: {
-          titulo: "1. ¿De dónde salen los datos? — Ingeniería de Datos (CMD-2602 · Mtro. Román)",
-          pasos: [
-            ["ExtractorEtico (SNIIM)", "Verifica robots.txt y pausa 1.5 s. Bloqueó Open-Meteo por Disallow: /."],
-            ["Banxico SIE + DENUE", "Tipo de cambio SF43718, INPC SP1 y 9,650 comercios sin PII."],
-            ["Puerta 1 -> Cuarentena", `${D.oro.total_filas_plata.toLocaleString()} limpias en Plata · ${D.calidad.cuarentena.length} rechazadas auditadas.`],
-            ["Optimización 3.0-E3", `1 hilo + lxml + Parquet: -${(benchTot.mejora_tiempo_pct||24.7).toFixed(2)}% tiempo y -${(benchTot.ahorro_espacio_pct||98).toFixed(2)}% disco.`]
-          ]
-        },
-        demostrar: {
-          titulo: "2. ¿Cómo saben que es cierto? — Análisis Estadístico (Mtro. Joel)",
-          pasos: [
-            ["E1 · Series de Tiempo", "59 meses (Train 51 / Test 8): Holt-Winters, Holt y ARIMA evaluados por MAPE."],
-            ["E2 · Experimento 2³", "1 hilo vence a 4 hilos (GIL F=500.52, p<0.001) + fraccionado 2^(4-1) 50% ahorro."],
-            ["E3 · Normalidad + Pillai", "Mardia/HZ + Mahalanobis activan Puerta 3: Traza de Pillai y PERMANOVA p=0.001."],
-            ["E3 · PCA + MANOVA", `PCA ${(mvResumen.pca ? mvResumen.pca.varianza_pc1_pc2_pct : 63.19).toFixed(2)}% en 2 ejes · Wilks=0.1339 evita 30.17% falso positivo.`]
-          ]
-        },
-        certificar: {
-          titulo: "3. ¿Por qué confiar en el sistema? — Calidad en SI (IFC-1008 · Mtra. Isis)",
-          pasos: [
-            ["Puerta 2 CI (Actions)", "pytest >= 80% cobertura, py_compile y escaner de 0 secretos/PII por push."],
-            ["ISO/IEC 25010 & 25012", `Producto ${D.calidad.iso_25010.puntaje_global_pct}% · Datos Oro ${D.calidad.iso_25012.puntaje_global_pct}% (100% obligatoria).`],
-            ["PSP + MoProSoft / CMMI", "84.25 h registradas, 36 defectos cerrados, Review Yield 57.1% en E3 / 100% E4."],
-            ["Sello TDL Certificado", `${sello.criterios_cumplidos}/6 criterios aprobados · 0 hallazgos críticos ni issues abiertos.`]
-          ]
-        }
-      };
+      const tickerChunks = D.oro.productos.map(p => {
+        const rows = D.oro.registros.filter(r => r.c === "Colima" && r.p === p);
+        const ult = rows[rows.length - 1];
+        if (!ult) return "";
+        const mm = ult.mom !== null ? ` (${ult.mom >= 0 ? "+" : ""}${ult.mom.toFixed(1)}%)` : "";
+        return `<span class="ticker-item">${p.replace(" con semilla #5", " #5")}: <strong>$${Number(ult.mxn_kg).toFixed(2)}/kg</strong>${mm}</span>`;
+      }).filter(Boolean);
+      const colUlt = D.oro.registros.filter(r => r.c === "Colima").slice(-1)[0];
+      if (colUlt) tickerChunks.push(`<span class="ticker-item">FIX Banxico: <strong>$${Number(colUlt.fix).toFixed(2)} MXN/USD</strong></span>`);
+      tickerChunks.push(`<span class="ticker-item">Sello TDL: <strong>${sello.criterios_cumplidos || 6}/6</strong></span>`);
+      document.getElementById("ticker-items").innerHTML = tickerChunks.join(" &nbsp;|&nbsp; ");
 
-      function renderPillar() {
-        const info = pillarMap[state.pillar];
-        document.getElementById("pillar-content").innerHTML = `
-          <div style="margin-top:0.65rem; font-size:0.92rem; font-weight:700; color:#fde047;">${info.titulo}</div>
-          <div class="flow-steps">
-            ${info.pasos.map((s, idx) => `
-              <div class="flow-node">
-                <strong>${idx + 1}. ${s[0]}</strong>
-                <span>${s[1]}</span>
-              </div>
-            `).join("")}
-          </div>
-        `;
+      function quantile(arr, q) {
+        const s = [...arr].sort((a, b) => a - b);
+        if (!s.length) return 0;
+        const pos = (s.length - 1) * q, base = Math.floor(pos), rest = pos - base;
+        return s[base + 1] !== undefined ? s[base] + rest * (s[base + 1] - s[base]) : s[base];
       }
-      document.querySelectorAll("#pillar-buttons button").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.pillar = btn.dataset.pillar;
-          document.querySelectorAll("#pillar-buttons button").forEach(b => b.classList.toggle("active", b === btn));
-          renderPillar();
-        });
-      });
-      renderPillar();
 
-      // ================= SECCION 0: CAPAS MEDALLION =================
-      const metaCapas = {
-        bronce: {
-          badge: "🥉 1. CAPA BRONCE",
-          carpeta: "data/bronce/",
-          entra: "HTML vivo de SNIIM (Secretaría de Economía), JSON de Banxico SIE (SF43718 / SP1) y puntos DENUE/MGEM de INEGI.",
-          hace: "Guarda los datos crudos tal como llegaron en su fuente original, particionados por fuente y fecha con archivo .meta.json (SHA-256, URL y timestamp).",
-          sale: "Archivos CSV + Parquet + metadatos listos para auditoría forense y reproducibilidad aunque la web cambie después.",
-          cols: ["fecha", "ciudad", "producto", "min", "frec", "max", "origen"],
-          headers: ["Fecha", "Plaza", "Producto", "Mín", "Frecuente", "Máx", "Origen"]
-        },
-        cuarentena: {
-          badge: "☣️ PUERTA 1 Y CUARENTENA",
-          carpeta: "data/cuarentena/rechazos_plata.csv",
-          entra: "Registros crudos de Bronce evaluados automáticamente fila por fila antes de entrar a Plata.",
-          hace: "Verifica esquema, precios > 0 y coherencia lógica (precio_min <= precio_frecuente <= precio_max). Nunca borra anomalías en silencio.",
-          sale: "Filas rechazadas aisladas con columna motivo_rechazo y timestamp para auditoría SQA.",
-          cols: ["fecha", "ciudad", "producto", "min", "frec", "max", "motivo"],
-          headers: ["Fecha", "Plaza", "Producto", "Mín", "Frec", "Máx", "Motivo Rechazo"]
-        },
-        plata: {
-          badge: "🥈 2. CAPA PLATA",
-          carpeta: "data/plata/",
-          entra: "Registros aprobados por Puerta 1 y catálogos geoespaciales INEGI DENUE + municipios.",
-          hace: "Normaliza nombres y fechas ISO, repara doble codificación UTF-8/latin-1 (reparar_mojibake -> 0 errores), marca atípicos IQR sin borrarlos y realiza unión espacial EPSG:4326 con 0 PII.",
-          sale: "Tablas limpias, estandarizadas y tipadas listas para agregar o consultar (canasta_occidente_plata + denue_occidente_geo).",
-          cols: ["fecha", "ciudad", "producto", "precio", "atipico_iqr", "origen"],
-          headers: ["Fecha ISO", "Plaza", "Producto", "Precio Limpio", "Atípico IQR", "Origen"]
-        },
-        oro: {
-          badge: "🥇 3. CAPA ORO",
-          carpeta: "data/oro/",
-          entra: "Capa Plata limpia + Tipo de Cambio FIX (SF43718) + INPC (SP1) + densidad logística DENUE por plaza.",
-          hace: "Agrega mensualmente por plaza y producto, calcula USD equivalentes, volatilidad, spread mayorista, MoM%, YoY%, media móvil 3M y sella el linaje por fila en linaje_oro.json (v3.0-E3).",
-          sale: "Dataset certificado (CC BY 4.0) que alimenta directamente pronósticos E1, multivariado E3, Streamlit y este portal web.",
-          cols: ["anio_mes", "ciudad", "producto", "mxn", "usd", "spread_pct", "fix"],
-          headers: ["Mes", "Plaza", "Producto", "MXN/kg", "USD/kg", "Spread %", "FIX"]
-        }
-      };
+      // ================= VISTA 1: MESA DE COMPRAS =================
+      function renderMesa() {
+        document.getElementById("mesa-kpis").innerHTML = [
+          { lbl: "Capa Oro Certificada", val: `${D.oro.total_filas_oro.toLocaleString("es-MX")} meses`, sub: "100% completitud obligatoria · CC BY 4.0" },
+          { lbl: "Comercios DENUE", val: `${D.geo.total_comercios.toLocaleString("es-MX")}`, sub: "Colima, Guadalajara y Morelia · 0 PII" },
+          { lbl: "Ahorro Parquet (E3)", val: `-${(benchTot.ahorro_espacio_pct || 98.01).toFixed(1)}% disco`, sub: `-${(benchTot.mejora_tiempo_pct || 24.74).toFixed(1)}% tiempo total de flujo` },
+          { lbl: "ISO 25010 / 25012", val: `${D.calidad.iso_25010.puntaje_global_pct}% / ${D.calidad.iso_25012.puntaje_global_pct}%`, sub: `${D.calidad.cuarentena.length} anomalías bloqueadas en Puerta 1` }
+        ].map(k => `<div class="kpi-card"><div class="kpi-lbl">${k.lbl}</div><div class="kpi-val">${k.val}</div><div class="kpi-sub">${k.sub}</div></div>`).join("");
 
-      function renderCapas() {
-        const cap = D.capas || {};
-        const order = ["bronce", "cuarentena", "plata", "oro"];
-        const flowStats = {
-          bronce: { num: `${(cap.bronce && cap.bronce.archivos_sniim) || 0} archivos`, sub: "SNIIM + Banxico + DENUE crudos" },
-          cuarentena: { num: `${(cap.cuarentena && cap.cuarentena.total) || 0} aisladas`, sub: "Anomalías bloqueadas por Puerta 1" },
-          plata: { num: `${((cap.plata && cap.plata.total) || 0).toLocaleString("es-MX")} + ${D.geo.total_comercios.toLocaleString("es-MX")}`, sub: "Filas Plata + Negocios DENUE (0 mojibake)" },
-          oro: { num: `${((cap.oro && cap.oro.total) || 0).toLocaleString("es-MX")} meses`, sub: "100% completitud obligatoria · CC BY 4.0" }
-        };
+        document.getElementById("matriz-6-body").innerHTML = D.oro.productos.map(p => {
+          const getUlt = c => {
+            const arr = D.oro.registros.filter(r => r.c === c && r.p === p);
+            return arr[arr.length - 1] || null;
+          };
+          const col = getUlt("Colima"), gdl = getUlt("Guadalajara"), mor = getUlt("Morelia");
+          const colSerie = D.oro.registros.filter(r => r.c === "Colima" && r.p === p).map(r => r.mxn_kg);
+          const q25 = quantile(colSerie, 0.25), q75 = quantile(colSerie, 0.75);
+          let semChip = `<span class="tag-chip chip-yellow">🟡 Estable</span>`;
+          if (col && (col.mxn_kg < q25 || (col.mom !== null && col.mom < -8))) semChip = `<span class="tag-chip chip-green">🟢 Favorable</span>`;
+          else if (col && (col.mxn_kg > q75 || (col.mom !== null && col.mom > 12))) semChip = `<span class="tag-chip chip-red">🔴 Alto</span>`;
 
-        document.getElementById("capas-flow-cards").innerHTML = order.map(k => {
-          const m = metaCapas[k];
-          const isAct = state.capa === k;
-          return `<div class="kpi-card" data-click-capa="${k}" style="cursor:pointer; border-color:${isAct ? "var(--emerald)" : "var(--border)"}; background:${isAct ? "rgba(16,185,129,0.12)" : "var(--card)"};">
-            <div class="kpi-lbl">${m.badge}</div>
-            <div class="kpi-val" style="font-size:1.3rem;">${flowStats[k].num}</div>
-            <div style="font-size:0.78rem; color:var(--muted);">${flowStats[k].sub}</div>
-          </div>`;
+          const fmtCell = row => {
+            if (!row) return `<span style="color:var(--muted);">No reportado en SNIIM</span>`;
+            const extra = row.kg > 1 ? `<br/><small style="color:var(--muted);">${row.pres} ($${Number(row.mxn).toFixed(0)} lote · ${row.m})</small>` : `<br/><small style="color:var(--muted);">${row.m}</small>`;
+            return `<strong>$${Number(row.mxn_kg).toFixed(2)}/kg</strong>${extra}`;
+          };
+
+          const minFor = [gdl, mor].filter(Boolean).sort((a, b) => a.mxn_kg - b.mxn_kg)[0];
+          let diffTxt = "N/D";
+          if (col && minFor) {
+            const diff = ((minFor.mxn_kg - col.mxn_kg) / col.mxn_kg) * 100;
+            diffTxt = diff < 0
+              ? `<span style="color:#15803d;font-weight:700;">${minFor.c} ${diff.toFixed(1)}% más barato</span>`
+              : `<span style="color:#c2410c;font-weight:700;">Colima ${(-diff).toFixed(1)}% mejor</span>`;
+          }
+
+          return `<tr data-pick-prod="${p}" style="cursor:pointer;">
+            <td><strong>${p}</strong></td>
+            <td>${fmtCell(col)}</td>
+            <td>${fmtCell(gdl)}</td>
+            <td>${fmtCell(mor)}</td>
+            <td>${diffTxt}</td>
+            <td>${semChip}</td>
+          </tr>`;
         }).join("");
 
-        document.querySelectorAll("[data-click-capa]").forEach(el => {
-          el.addEventListener("click", () => {
-            state.capa = el.dataset.clickCapa;
-            document.querySelectorAll("#capas-buttons button").forEach(b => b.classList.toggle("active", b.dataset.capa === state.capa));
-            renderCapas();
+        document.querySelectorAll("[data-pick-prod]").forEach(tr => {
+          tr.addEventListener("click", () => {
+            state.producto = tr.dataset.pickProd;
+            document.querySelectorAll("#prod-buttons button").forEach(b => b.classList.toggle("active", b.dataset.prod === state.producto));
+            renderPrecios();
+            switchView("comparador");
           });
         });
-
-        const cur = metaCapas[state.capa];
-        const live = cap[state.capa] || { muestras: [] };
-        const rows = live.muestras || [];
-        document.getElementById("capas-detail-panel").innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem;">
-            <h3>${live.titulo || cur.badge}</h3>
-            <code>${cur.carpeta}</code>
-          </div>
-          <div class="grid-3" style="margin-bottom:0.95rem;">
-            <div class="kpi-card"><div class="kpi-lbl">1. QUÉ ENTRA</div><div style="font-size:0.86rem; margin-top:0.25rem;">${cur.entra}</div></div>
-            <div class="kpi-card" style="border-color:rgba(56,189,248,0.45);"><div class="kpi-lbl">2. QUÉ PROCESO / REGLA APLICA</div><div style="font-size:0.86rem; margin-top:0.25rem;">${cur.hace}</div></div>
-            <div class="kpi-card" style="border-color:rgba(16,185,129,0.45);"><div class="kpi-lbl">3. QUÉ ENTREGA</div><div style="font-size:0.86rem; margin-top:0.25rem;">${cur.sale}</div></div>
-          </div>
-          <div style="font-size:0.83rem; font-weight:700; color:var(--cyan); margin-bottom:0.4rem;">Muestra real en vivo de esta capa (${rows.length} registros):</div>
-          <div class="table-scroll" style="max-height:215px;">
-            <table>
-              <thead><tr>${cur.headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>
-              <tbody>
-                ${rows.map(r => `<tr>${cur.cols.map(c => `<td>${r[c] === true ? "Sí" : (r[c] === false ? "No" : (r[c] ?? "N/D"))}</td>`).join("")}</tr>`).join("")}
-              </tbody>
-            </table>
-          </div>
-        `;
       }
 
-      document.querySelectorAll("#capas-buttons button").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.capa = btn.dataset.capa;
-          document.querySelectorAll("#capas-buttons button").forEach(b => b.classList.toggle("active", b === btn));
-          renderCapas();
-        });
-      });
-
-      // ================= SECCION 1: PRECIOS =================
+      // ================= VISTA 2: COMPARADOR $/KG =================
       const prodContainer = document.getElementById("prod-buttons");
       D.oro.productos.forEach(p => {
         const b = document.createElement("button");
         b.type = "button";
+        b.dataset.prod = p;
         b.className = "pill-btn" + (p === state.producto ? " active" : "");
         b.textContent = p.replace(" con semilla #5", " #5");
         b.addEventListener("click", () => {
@@ -963,12 +873,12 @@
       ["Colima", "Guadalajara", "Morelia", "Comparar 3 Plazas"].forEach(pl => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "pill-btn" + (pl === state.plaza ? " active-blue" : "");
+        b.className = "pill-btn" + (pl === state.plaza ? " active-warm" : "");
         b.textContent = pl;
         b.addEventListener("click", () => {
           state.plaza = pl;
-          [...plazaContainer.children].forEach(c => c.classList.remove("active-blue"));
-          b.classList.add("active-blue");
+          [...plazaContainer.children].forEach(c => c.classList.remove("active-warm"));
+          b.classList.add("active-warm");
           renderPrecios();
         });
         plazaContainer.appendChild(b);
@@ -977,157 +887,146 @@
       document.querySelectorAll("[data-moneda]").forEach(btn => {
         btn.addEventListener("click", () => {
           state.moneda = btn.dataset.moneda;
-          document.querySelectorAll("[data-moneda]").forEach(b => b.classList.toggle("active-blue", b === btn));
+          document.querySelectorAll("[data-moneda]").forEach(b => b.classList.toggle("active-warm", b === btn));
           renderPrecios();
         });
       });
-
+      document.querySelectorAll("[data-escala]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.escala = btn.dataset.escala;
+          document.querySelectorAll("[data-escala]").forEach(b => b.classList.toggle("active", b === btn));
+          renderPrecios();
+        });
+      });
       document.querySelectorAll("#ventana-buttons button").forEach(btn => {
         btn.addEventListener("click", () => {
           state.ventana = Number(btn.dataset.ventana);
-          document.querySelectorAll("#ventana-buttons button").forEach(b => b.classList.toggle("active-blue", b === btn));
+          document.querySelectorAll("#ventana-buttons button").forEach(b => b.classList.toggle("active-warm", b === btn));
           renderPrecios();
         });
       });
 
-      function quantile(arr, q) {
-        const s = [...arr].sort((a, b) => a - b);
-        if (!s.length) return 0;
-        const pos = (s.length - 1) * q;
-        const base = Math.floor(pos);
-        const rest = pos - base;
-        return s[base + 1] !== undefined ? s[base] + rest * (s[base + 1] - s[base]) : s[base];
-      }
-
       function renderPrecios() {
-        const valKey = state.moneda;
+        const esKg = state.escala === "kg";
+        const valKey = esKg ? (state.moneda === "mxn" ? "mxn_kg" : "usd_kg") : state.moneda;
         const pref = state.moneda === "mxn" ? "$" : "US$";
-        const dec = state.moneda === "mxn" ? 2 : 2;
+        const unidadTxt = esKg ? "/kg equiv." : "/lote SNIIM";
         const allMeses = D.oro.meses;
         const sliceMeses = state.ventana >= allMeses.length ? allMeses : allMeses.slice(-state.ventana);
         const setMeses = new Set(sliceMeses);
 
-        const rowsProd = D.oro.registros.filter(r => r.p === state.producto && setMeses.has(r.m));
+        const rowsTodo = D.oro.registros.filter(r => r.p === state.producto);
+        let rowsProd = rowsTodo.filter(r => setMeses.has(r.m));
         const refCiudad = state.plaza === "Comparar 3 Plazas" ? "Colima" : state.plaza;
-        const rowsRef = rowsProd.filter(r => r.c === refCiudad);
+        let rowsRef = rowsProd.filter(r => r.c === refCiudad);
+        let aviso = "";
+        if (!rowsRef.length) {
+          const histRef = rowsTodo.filter(r => r.c === refCiudad);
+          if (histRef.length) {
+            rowsRef = histRef;
+            rowsProd = rowsTodo;
+            aviso = `Sin datos recientes en últimos ${state.ventana} meses para ${refCiudad}; mostrando historia disponible (${histRef[0].m} a ${histRef[histRef.length - 1].m}).`;
+          } else {
+            rowsRef = rowsProd.filter(r => r.c === "Colima");
+            if (!rowsRef.length) rowsRef = rowsTodo.filter(r => r.c === "Colima");
+            aviso = `SNIIM no reporta cotizaciones históricas de ${state.producto} en ${refCiudad}; mostrando Colima como referente y comparativo regional.`;
+          }
+        }
         const ult = rowsRef[rowsRef.length - 1] || rowsProd[rowsProd.length - 1];
         if (!ult) return;
 
         const serieVals = rowsRef.map(r => r[valKey]).filter(v => v !== null);
-        const p25 = quantile(serieVals, 0.25);
-        const p50 = quantile(serieVals, 0.50);
-        const p75 = quantile(serieVals, 0.75);
+        const p25 = quantile(serieVals, 0.25), p50 = quantile(serieVals, 0.50), p75 = quantile(serieVals, 0.75);
         const actual = ult[valKey];
 
-        // Semáforo
         const semEl = document.getElementById("semaforo-banner");
         let semCls = "sem-yellow", semTit = "🟡 PRECIO ESTABLE (Rango Habitual)", semDesc = "Mantener compras regulares sin sobrestock.";
-        if (actual < p25 || (ult.mom !== null && ult.mom < -8.0)) {
+        if (actual < p25 || (ult.mom !== null && ult.mom < -8)) {
           semCls = "sem-green";
           semTit = "🟢 COMPRA FAVORABLE (Zona Baja Histórica)";
-          semDesc = "Buen momento para adelantar volumen de 2–3 semanas o cerrar trato con bodega.";
-        } else if (actual > p75 || (ult.mom !== null && ult.mom > 12.0)) {
+          semDesc = "Conviene adelantar pedido para 2–3 semanas o negociar precio semanal.";
+        } else if (actual > p75 || (ult.mom !== null && ult.mom > 12)) {
           semCls = "sem-red";
           semTit = "🔴 ALERTA DE COSTO ALTO (Encima del Percentil 75)";
-          semDesc = "Comprar justo a tiempo para evitar merma cara y revisar cotización alternativa en Guadalajara/Morelia.";
+          semDesc = "Comprar justo a tiempo para evitar merma y cotizar alternativa en GDL/Morelia.";
         }
-        semEl.className = "semaforo-card " + semCls;
+        const notaLote = ult.kg > 1 ? `SNIIM: <b>${ult.pres}</b> ($${Number(ult.mxn).toFixed(2)} lote ≈ $${Number(ult.mxn_kg).toFixed(2)}/kg)` : `Presentación: <b>${ult.pres || "Kilogramo"}</b>`;
+        semEl.className = "semaforo-banner " + semCls;
         semEl.innerHTML = `
           <div>
-            <strong style="font-size:1.05rem;">${semTit}</strong>
-            <div style="font-size:0.86rem; color:var(--muted); margin-top:0.15rem;">${semDesc}</div>
+            <strong style="font-size:1.02rem;">${semTit}</strong>
+            <div style="font-size:0.84rem; color:var(--muted); margin-top:0.15rem;">${semDesc} · ${notaLote}</div>
+            ${aviso ? `<div style="font-size:0.8rem; color:var(--terracotta); font-weight:600; margin-top:0.2rem;">ℹ️ ${aviso}</div>` : ""}
           </div>
-          <div style="font-size:0.84rem; text-align:right;">
-            <div>P25: <strong>${pref}${p25.toFixed(dec)}</strong> · Mediana: <strong>${pref}${p50.toFixed(dec)}</strong> · P75: <strong>${pref}${p75.toFixed(dec)}</strong></div>
-            <div style="color:var(--muted);">Referencia: ${refCiudad} (${ult.m})</div>
+          <div style="font-size:0.83rem; text-align:right;">
+            <div>P25: <strong>${pref}${p25.toFixed(2)}</strong> · Mediana: <strong>${pref}${p50.toFixed(2)}</strong> · P75: <strong>${pref}${p75.toFixed(2)}</strong></div>
+            <div style="color:var(--muted);">${ult.c} · ${ult.m} (${rowsRef.length} meses)</div>
           </div>
         `;
 
-        // KPIs
         const momTxt = ult.mom !== null ? `${ult.mom >= 0 ? "+" : ""}${ult.mom.toFixed(1)}% vs mes ant.` : "N/D";
-        const momCls = ult.mom !== null ? (ult.mom > 0 ? "up" : "down") : "neutral";
-        const kpis = [
-          { lbl: `Precio ${ult.m} (${refCiudad})`, val: `${pref}${actual.toFixed(dec)} /kg`, delta: momTxt, cls: momCls },
-          { lbl: "Variación Anual (YoY)", val: ult.yoy !== null ? `${ult.yoy >= 0 ? "+" : ""}${ult.yoy.toFixed(1)}%` : "N/D", delta: `${ult.n} cotizaciones SNIIM`, cls: "neutral" },
-          { lbl: "Spread Mayorista (Máx–Mín)", val: `${ult.sp !== null ? ult.sp.toFixed(1) : "0"}%`, delta: `$${(ult.smxn || 0).toFixed(2)} MXN amplitud`, cls: "neutral" },
-          { lbl: "Tipo de Cambio FIX (Banxico)", val: `$${(ult.fix || 0).toFixed(2)}`, delta: "Serie SF43718 MXN/USD", cls: "neutral" },
-          { lbl: "Inflación INPC (Banxico)", val: ult.inf !== null ? `${ult.inf >= 0 ? "+" : ""}${ult.inf.toFixed(2)}%` : "N/D", delta: `Índice ${ult.inpc || "N/D"} (SP1)`, cls: "neutral" }
-        ];
-        document.getElementById("precio-kpis").innerHTML = kpis.map(k => `
-          <div class="kpi-card">
-            <div class="kpi-lbl">${k.lbl}</div>
-            <div class="kpi-val">${k.val}</div>
-            <div class="kpi-delta ${k.cls}">${k.delta}</div>
-          </div>
-        `).join("");
+        document.getElementById("precio-kpis").innerHTML = [
+          { lbl: `Precio ${ult.m} (${ult.c})`, val: `${pref}${actual.toFixed(2)} ${unidadTxt}`, sub: momTxt },
+          { lbl: "Variación Anual (YoY)", val: ult.yoy !== null ? `${ult.yoy >= 0 ? "+" : ""}${ult.yoy.toFixed(1)}%` : "N/D", sub: `${ult.n} cotizaciones` },
+          { lbl: "Spread Mayorista", val: `${(ult.sp || 0).toFixed(1)}%`, sub: `${ult.pres || "Kilogramo"}` },
+          { lbl: "Dólar FIX Banxico", val: `$${(ult.fix || 0).toFixed(2)}`, sub: "Serie SF43718" },
+          { lbl: "Inflación INPC", val: ult.inf !== null ? `${ult.inf >= 0 ? "+" : ""}${ult.inf.toFixed(2)}%` : "N/D", sub: `Nivel ${ult.inpc || "N/D"}` }
+        ].map(k => `<div class="kpi-card"><div class="kpi-lbl">${k.lbl}</div><div class="kpi-val">${k.val}</div><div class="kpi-sub">${k.sub}</div></div>`).join("");
 
-        // SVG Line chart
         const svg = document.getElementById("chart-precios");
-        const W = 920, H = 300, padL = 62, padR = 24, padT = 22, padB = 38;
+        const W = 920, H = 305, padL = 62, padR = 24, padT = 24, padB = 38;
         const plotW = W - padL - padR, plotH = H - padT - padB;
-        const ciudadesGraf = state.plaza === "Comparar 3 Plazas" ? ["Colima", "Guadalajara", "Morelia"] : [state.plaza];
-        const colores = { Colima: "#10b981", Guadalajara: "#38bdf8", Morelia: "#f59e0b" };
+        const ciudadesGraf = state.plaza === "Comparar 3 Plazas" ? ["Colima", "Guadalajara", "Morelia"] : [ult.c];
+        const mesesAxis = aviso ? allMeses : sliceMeses;
+        const srcSeries = aviso ? rowsTodo : rowsProd;
+        const colores = { Colima: "#15803d", Guadalajara: "#0369a1", Morelia: "#c2410c" };
 
         const allY = [];
         ciudadesGraf.forEach(c => {
-          rowsProd.filter(r => r.c === c).forEach(r => { if (r[valKey] !== null) allY.push(r[valKey]); });
+          const s = srcSeries.filter(r => r.c === c);
+          (s.length ? s : rowsTodo.filter(r => r.c === c)).forEach(r => { if (r[valKey] !== null) allY.push(r[valKey]); });
         });
         const yMin = Math.max(0, Math.min(...allY) * 0.88);
         const yMax = Math.max(...allY) * 1.08 || 10;
-        const xScale = i => padL + (sliceMeses.length > 1 ? (i / (sliceMeses.length - 1)) * plotW : plotW / 2);
+        const xScale = i => padL + (mesesAxis.length > 1 ? (i / (mesesAxis.length - 1)) * plotW : plotW / 2);
         const yScale = v => padT + plotH - ((v - yMin) / (yMax - yMin || 1)) * plotH;
 
-        let out = `<defs>
-          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#10b981" stop-opacity="0.32"/>
-            <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/>
-          </linearGradient>
-        </defs>`;
+        let out = `<defs><linearGradient id="areaAg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#15803d" stop-opacity="0.22"/><stop offset="100%" stop-color="#15803d" stop-opacity="0.0"/>
+        </linearGradient></defs>`;
 
         for (let g = 0; g <= 4; g++) {
-          const val = yMin + ((yMax - yMin) * g) / 4;
-          const y = yScale(val);
+          const val = yMin + ((yMax - yMin) * g) / 4, y = yScale(val);
           out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--grid-line)" stroke-dasharray="4 4"/>`;
           out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted)" font-size="11">${pref}${val.toFixed(1)}</text>`;
         }
-
-        const stepX = Math.max(1, Math.ceil(sliceMeses.length / 8));
-        sliceMeses.forEach((m, i) => {
-          if (i % stepX === 0 || i === sliceMeses.length - 1) {
-            out += `<text x="${xScale(i)}" y="${H - 12}" text-anchor="middle" fill="var(--muted)" font-size="11">${m}</text>`;
-          }
+        const stepX = Math.max(1, Math.ceil(mesesAxis.length / 8));
+        mesesAxis.forEach((m, i) => {
+          if (i % stepX === 0 || i === mesesAxis.length - 1) out += `<text x="${xScale(i)}" y="${H - 12}" text-anchor="middle" fill="var(--muted)" font-size="11">${m}</text>`;
         });
 
-        // P25 / P75 reference when single plaza
         if (ciudadesGraf.length === 1) {
-          out += `<line x1="${padL}" y1="${yScale(p25)}" x2="${W - padR}" y2="${yScale(p25)}" stroke="#10b981" stroke-opacity="0.45" stroke-dasharray="6 4"/>`;
-          out += `<line x1="${padL}" y1="${yScale(p75)}" x2="${W - padR}" y2="${yScale(p75)}" stroke="#ef4444" stroke-opacity="0.45" stroke-dasharray="6 4"/>`;
-          out += `<text x="${W - padR - 4}" y="${yScale(p75) - 4}" text-anchor="end" fill="#f87171" font-size="10">P75 (${pref}${p75.toFixed(1)})</text>`;
-          out += `<text x="${W - padR - 4}" y="${yScale(p25) - 4}" text-anchor="end" fill="#34d399" font-size="10">P25 (${pref}${p25.toFixed(1)})</text>`;
+          out += `<line x1="${padL}" y1="${yScale(p25)}" x2="${W - padR}" y2="${yScale(p25)}" stroke="#15803d" stroke-opacity="0.45" stroke-dasharray="6 4"/>`;
+          out += `<line x1="${padL}" y1="${yScale(p75)}" x2="${W - padR}" y2="${yScale(p75)}" stroke="#b91c1c" stroke-opacity="0.45" stroke-dasharray="6 4"/>`;
         }
 
-        const idxByMonth = Object.fromEntries(sliceMeses.map((m, i) => [m, i]));
+        const idxByMonth = Object.fromEntries(mesesAxis.map((m, i) => [m, i]));
         ciudadesGraf.forEach((c, cIdx) => {
-          const pts = rowsProd.filter(r => r.c === c && r[valKey] !== null && idxByMonth[r.m] !== undefined);
+          let pts = srcSeries.filter(r => r.c === c && r[valKey] !== null && idxByMonth[r.m] !== undefined);
+          if (!pts.length) pts = rowsTodo.filter(r => r.c === c && r[valKey] !== null && idxByMonth[r.m] !== undefined);
           if (!pts.length) return;
           const dLine = pts.map((r, idx) => `${idx === 0 ? "M" : "L"}${xScale(idxByMonth[r.m]).toFixed(1)},${yScale(r[valKey]).toFixed(1)}`).join(" ");
           if (ciudadesGraf.length === 1) {
-            const firstX = xScale(idxByMonth[pts[0].m]).toFixed(1);
-            const lastX = xScale(idxByMonth[pts[pts.length - 1].m]).toFixed(1);
-            const baseY = (padT + plotH).toFixed(1);
-            out += `<path d="${dLine} L${lastX},${baseY} L${firstX},${baseY} Z" fill="url(#areaGrad)"/>`;
+            out += `<path d="${dLine} L${xScale(idxByMonth[pts[pts.length - 1].m]).toFixed(1)},${(padT + plotH).toFixed(1)} L${xScale(idxByMonth[pts[0].m]).toFixed(1)},${(padT + plotH).toFixed(1)} Z" fill="url(#areaAg)"/>`;
           }
           out += `<path d="${dLine}" fill="none" stroke="${colores[c]}" stroke-width="2.6" stroke-linejoin="round"/>`;
-          // Legend
-          out += `<circle cx="${padL + 12 + cIdx * 135}" cy="12" r="5" fill="${colores[c]}"/>`;
-          out += `<text x="${padL + 22 + cIdx * 135}" y="16" fill="var(--text)" font-size="12" font-weight="600">${c}</text>`;
+          out += `<circle cx="${padL + 12 + cIdx * 135}" cy="12" r="5" fill="${colores[c]}"/><text x="${padL + 22 + cIdx * 135}" y="16" fill="var(--text)" font-size="12" font-weight="600">${c}</text>`;
 
           pts.forEach(r => {
-            const cx = xScale(idxByMonth[r.m]);
-            const cy = yScale(r[valKey]);
+            const cx = xScale(idxByMonth[r.m]), cy = yScale(r[valKey]);
             out += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="transparent" class="pt-precio"
-              data-m="${r.m}" data-c="${r.c}" data-val="${r[valKey]}" data-mom="${r.mom ?? 'N/D'}"
-              data-yoy="${r.yoy ?? 'N/D'}" data-sp="${r.sp ?? 'N/D'}" data-fix="${r.fix ?? 'N/D'}"/>`;
+              data-m="${r.m}" data-c="${r.c}" data-val="${r[valKey]}" data-pres="${r.pres || 'Kilogramo'}"
+              data-lote="${r.mxn}" data-mom="${r.mom ?? 'N/D'}" data-yoy="${r.yoy ?? 'N/D'}" data-fix="${r.fix ?? 'N/D'}"/>`;
             out += `<circle cx="${cx}" cy="${cy}" r="3" fill="${colores[c]}" pointer-events="none"/>`;
           });
         });
@@ -1136,17 +1035,102 @@
         svg.querySelectorAll(".pt-precio").forEach(el => {
           el.addEventListener("mousemove", e => {
             const d = el.dataset;
-            showTip(e, `<strong>${d.c} · ${d.m}</strong>
-              Precio: <b>${pref}${Number(d.val).toFixed(2)} /kg</b><br/>
-              MoM: ${d.mom}% · YoY: ${d.yoy}%<br/>
-              Spread: ${d.sp}% · FIX: $${d.fix}`);
+            showTip(e, `<strong>${d.c} · ${d.m}</strong>Precio (${unidadTxt}): <b>${pref}${Number(d.val).toFixed(2)}</b><br/>SNIIM (${d.pres}): $${Number(d.lote).toFixed(2)} MXN<br/>MoM: ${d.mom}% · YoY: ${d.yoy}% · FIX: $${d.fix}`);
           });
           el.addEventListener("mouseleave", hideTip);
         });
       }
 
-      // ================= SECCION 2: PRONOSTICOS 2027 =================
-      const pronProdBtns = document.getElementById("pron-prod-buttons");
+      // ================= VISTA 3: CAPAS MEDALLION =================
+      const metaCapas = {
+        bronce: {
+          badge: "🥉 1. CAPA BRONCE", carpeta: "data/bronce/",
+          entra: "HTML vivo de SNIIM, JSON de Banxico SIE (SF43718 / SP1) y puntos DENUE/MGEM de INEGI.",
+          hace: "Almacena datos crudos inmutables particionados por fuente/fecha con metadato .meta.json (SHA-256, URL y timestamp).",
+          sale: "Respaldos CSV + Parquet + metadatos para auditoría forense y reproducibilidad.",
+          cols: ["fecha", "ciudad", "producto", "min", "frec", "max", "origen"],
+          headers: ["Fecha", "Plaza", "Producto", "Mín", "Frecuente", "Máx", "Origen"]
+        },
+        cuarentena: {
+          badge: "☣️ PUERTA 1 Y CUARENTENA", carpeta: "data/cuarentena/rechazos_plata.csv",
+          entra: "Filas crudas evaluadas automáticamente antes de ingresar a Capa Plata.",
+          hace: "Comprueba precios > 0 y coherencia (min <= frecuente <= max). Cero borrado silencioso.",
+          sale: "Anomalías aisladas con motivo_rechazo explícito para auditoría.",
+          cols: ["fecha", "ciudad", "producto", "min", "frec", "max", "motivo"],
+          headers: ["Fecha", "Plaza", "Producto", "Mín", "Frec", "Máx", "Motivo Rechazo"]
+        },
+        plata: {
+          badge: "🥈 2. CAPA PLATA + GEO", carpeta: "data/plata/",
+          entra: "Registros aprobados por Puerta 1 y catálogos geoespaciales DENUE INEGI.",
+          hace: "Repara mojibake UTF-8/latin-1 (0 corruptos), marca atípicos IQR sin eliminarlos y realiza unión espacial EPSG:4326 con 0 PII.",
+          sale: "Tablas limpias y homogeneizadas (canasta_occidente_plata + denue_occidente_geo).",
+          cols: ["fecha", "ciudad", "producto", "precio", "atipico_iqr", "origen"],
+          headers: ["Fecha ISO", "Plaza", "Producto", "Precio Limpio", "Atípico IQR", "Origen"]
+        },
+        oro: {
+          badge: "🥇 3. CAPA ORO", carpeta: "data/oro/",
+          entra: "Capa Plata + FIX + INPC + anillos logísticos DENUE.",
+          hace: "Agrega por mes/plaza/producto, calcula USD, spread, MoM%, YoY%, media móvil 3M y sella linaje v3.0-E3.",
+          sale: "Dataset certificado CC BY 4.0 listo para pronósticos, MANOVA, Streamlit y este portal.",
+          cols: ["anio_mes", "ciudad", "producto", "mxn", "usd", "spread_pct", "fix"],
+          headers: ["Mes", "Plaza", "Producto", "MXN", "USD", "Spread %", "FIX"]
+        }
+      };
+
+      function renderCapas() {
+        const cap = D.capas || {};
+        const order = ["bronce", "cuarentena", "plata", "oro"];
+        const stats = {
+          bronce: { n: `${(cap.bronce && cap.bronce.archivos_sniim) || 0} lotes`, s: "SNIIM + Banxico + DENUE crudos" },
+          cuarentena: { n: `${(cap.cuarentena && cap.cuarentena.total) || 0} bloqueadas`, s: "Anomalías aisladas por Puerta 1" },
+          plata: { n: `${((cap.plata && cap.plata.total) || 0).toLocaleString("es-MX")} + ${D.geo.total_comercios.toLocaleString("es-MX")}`, s: "Plata limpia + DENUE (0 mojibake)" },
+          oro: { n: `${((cap.oro && cap.oro.total) || 0).toLocaleString("es-MX")} meses`, s: "100% completitud obligatoria" }
+        };
+        document.getElementById("capas-flow-cards").innerHTML = order.map(k => {
+          const act = state.capa === k;
+          return `<div class="kpi-card" data-click-capa="${k}" style="cursor:pointer; border-top-color:${act ? "#c2410c" : "var(--avocado)"}; background:${act ? "var(--maize-tint)" : "var(--card)"};">
+            <div class="kpi-lbl">${metaCapas[k].badge}</div>
+            <div class="kpi-val">${stats[k].n}</div>
+            <div class="kpi-sub">${stats[k].s}</div>
+          </div>`;
+        }).join("");
+        document.querySelectorAll("[data-click-capa]").forEach(el => {
+          el.addEventListener("click", () => {
+            state.capa = el.dataset.clickCapa;
+            document.querySelectorAll("#capas-buttons button").forEach(b => b.classList.toggle("active", b.dataset.capa === state.capa));
+            renderCapas();
+          });
+        });
+
+        const cur = metaCapas[state.capa], live = cap[state.capa] || { muestras: [] }, rows = live.muestras || [];
+        document.getElementById("capas-detail-panel").innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem;">
+            <h3>${live.titulo || cur.badge}</h3><code>${cur.carpeta}</code>
+          </div>
+          <div class="grid-3" style="margin-bottom:0.9rem;">
+            <div class="kpi-card"><div class="kpi-lbl">1. QUÉ ENTRA</div><div style="font-size:0.85rem; margin-top:0.25rem;">${cur.entra}</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">2. REGLA / PROCESO</div><div style="font-size:0.85rem; margin-top:0.25rem;">${cur.hace}</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">3. QUÉ ENTREGA</div><div style="font-size:0.85rem; margin-top:0.25rem;">${cur.sale}</div></div>
+          </div>
+          <div style="font-size:0.82rem; font-weight:700; color:var(--avocado); margin-bottom:0.4rem;">Muestra real en vivo de esta capa (${rows.length} filas):</div>
+          <div class="table-scroll" style="max-height:220px;">
+            <table>
+              <thead><tr>${cur.headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+              <tbody>${rows.map(r => `<tr>${cur.cols.map(c => `<td>${r[c] === true ? "Sí" : (r[c] === false ? "No" : (r[c] ?? "N/D"))}</td>`).join("")}</tr>`).join("")}</tbody>
+            </table>
+          </div>
+        `;
+      }
+      document.querySelectorAll("#capas-buttons button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.capa = btn.dataset.capa;
+          document.querySelectorAll("#capas-buttons button").forEach(b => b.classList.toggle("active", b === btn));
+          renderCapas();
+        });
+      });
+
+      // ================= VISTA 4: PRONOSTICOS =================
+      const pronBtns = document.getElementById("pron-prod-buttons");
       ["Jitomate Saladette", "Limon con semilla #5", "Aguacate Hass"].forEach(p => {
         const b = document.createElement("button");
         b.type = "button";
@@ -1154,11 +1138,11 @@
         b.textContent = p.replace(" con semilla #5", " #5");
         b.addEventListener("click", () => {
           state.pronProd = p;
-          [...pronProdBtns.children].forEach(c => c.classList.remove("active"));
+          [...pronBtns.children].forEach(c => c.classList.remove("active"));
           b.classList.add("active");
           renderPronosticos();
         });
-        pronProdBtns.appendChild(b);
+        pronBtns.appendChild(b);
       });
 
       function renderPronosticos() {
@@ -1168,107 +1152,58 @@
         const met = D.e1.metricas.filter(r => r.p === prod).sort((a, b) => a.mape - b.mape);
         const corr = D.e1.correlaciones.find(r => r.p === prod) || {};
         const adf = (D.e1.adf || []).find(a => a.producto === prod);
-        const ganador = met[0] || { mod: "Modelo", mape: 0 };
+        const win = met[0] || { mod: "Modelo", mape: 0 };
 
-        document.getElementById("pron-chart-title").textContent = `${prod} (Colima) · Ganador: ${ganador.mod}`;
+        document.getElementById("pron-chart-title").textContent = `${prod} (Colima) · Ganador: ${win.mod}`;
         if (adf) {
           const estNiv = adf.niveles && adf.niveles.es_estacionaria;
           document.getElementById("pron-adf-badge").textContent = estNiv
             ? `ADF Niveles p=${adf.niveles.p_valor} -> I(0)`
             : `ADF 1ra Dif p=${Number(adf.primera_diferencia.p_valor).toFixed(5)} -> I(1)`;
         }
-
-        // Leaderboard modelos
-        document.getElementById("tabla-modelos-body").innerHTML = met.map((m, idx) => `
-          <tr class="${idx === 0 ? "row-win" : ""}">
-            <td>${idx === 0 ? "🏆 " : ""}${m.mod}</td>
-            <td>${m.mape.toFixed(2)}%</td>
-            <td>$${m.rmse.toFixed(2)}</td>
-            <td>$${m.mae.toFixed(2)}</td>
-          </tr>
+        document.getElementById("tabla-modelos-body").innerHTML = met.map((m, i) => `
+          <tr class="${i === 0 ? "row-win" : ""}"><td>${i === 0 ? "🏆 " : ""}${m.mod}</td><td>${m.mape.toFixed(2)}%</td><td>$${m.rmse.toFixed(2)}</td><td>$${m.mae.toFixed(2)}</td></tr>
         `).join("");
 
-        // Correlaciones
         const rFix = corr.r_fix || 0, rInpc = corr.r_inpc || 0;
         document.getElementById("corr-macro-box").innerHTML = `
-          <div style="font-size:0.83rem; display:flex; justify-content:space-between;">
-            <span>Tipo de Cambio FIX (USD/MXN)</span>
-            <strong>Pearson r = ${rFix >= 0 ? "+" : ""}${rFix.toFixed(3)} (p=${corr.p_fix})</strong>
-          </div>
+          <div style="font-size:0.82rem; display:flex; justify-content:space-between;"><span>Dólar FIX (SF43718)</span><strong>r = ${rFix >= 0 ? "+" : ""}${rFix.toFixed(3)} (p=${corr.p_fix})</strong></div>
           <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Math.abs(rFix) * 100)}%"></div></div>
-          <div style="font-size:0.83rem; display:flex; justify-content:space-between;">
-            <span>Inflación Nacional (INPC)</span>
-            <strong>Pearson r = ${rInpc >= 0 ? "+" : ""}${rInpc.toFixed(3)} (p=${corr.p_inpc})</strong>
-          </div>
-          <div class="bar-track"><div class="bar-fill gold" style="width:${Math.min(100, Math.abs(rInpc) * 100)}%"></div></div>
+          <div style="font-size:0.82rem; display:flex; justify-content:space-between;"><span>INPC Nacional (SP1)</span><strong>r = ${rInpc >= 0 ? "+" : ""}${rInpc.toFixed(3)} (p=${corr.p_inpc})</strong></div>
+          <div class="bar-track"><div class="bar-fill warm" style="width:${Math.min(100, Math.abs(rInpc) * 100)}%"></div></div>
         `;
-
-        // Tabla pronosticos
         document.getElementById("tabla-pron-body").innerHTML = pron.map(r => `
-          <tr>
-            <td><strong>${r.m}</strong></td>
-            <td style="color:var(--emerald); font-weight:700;">$${r.pred.toFixed(2)}</td>
-            <td>$${r.low.toFixed(2)}</td>
-            <td>$${r.high.toFixed(2)}</td>
-          </tr>
+          <tr><td><strong>${r.m}</strong></td><td style="color:var(--avocado);font-weight:700;">$${r.pred.toFixed(2)}</td><td>$${r.low.toFixed(2)}</td><td>$${r.high.toFixed(2)}</td></tr>
         `).join("");
 
-        // SVG Forecast
         const svg = document.getElementById("chart-pronosticos");
-        const W = 680, H = 310, padL = 56, padR = 24, padT = 22, padB = 36;
+        const W = 680, H = 315, padL = 56, padR = 24, padT = 22, padB = 36;
         const plotW = W - padL - padR, plotH = H - padT - padB;
-        const allPts = [
-          ...hist.map(r => ({ m: r.m, y: r.mxn })),
-          ...pron.map(r => ({ m: r.m, y: r.pred, low: r.low, high: r.high }))
-        ];
-        const allVals = [
-          ...hist.map(r => r.mxn),
-          ...pron.flatMap(r => [r.low, r.high, r.pred])
-        ];
-        const yMin = Math.max(0, Math.min(...allVals) * 0.85);
-        const yMax = Math.max(...allVals) * 1.07;
-        const xScale = i => padL + (i / (allPts.length - 1 || 1)) * plotW;
-        const yScale = v => padT + plotH - ((v - yMin) / (yMax - yMin || 1)) * plotH;
-
+        const allPts = [...hist.map(r => ({ m: r.m, y: r.mxn_kg })), ...pron.map(r => ({ m: r.m, y: r.pred, low: r.low, high: r.high }))];
+        const allVals = [...hist.map(r => r.mxn_kg), ...pron.flatMap(r => [r.low, r.high, r.pred])];
+        const yMin = Math.max(0, Math.min(...allVals) * 0.85), yMax = Math.max(...allVals) * 1.07;
+        const xS = i => padL + (i / (allPts.length - 1 || 1)) * plotW;
+        const yS = v => padT + plotH - ((v - yMin) / (yMax - yMin || 1)) * plotH;
         let out = "";
         for (let g = 0; g <= 4; g++) {
-          const val = yMin + ((yMax - yMin) * g) / 4;
-          const y = yScale(val);
+          const val = yMin + ((yMax - yMin) * g) / 4, y = yS(val);
           out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--grid-line)" stroke-dasharray="4 4"/>`;
           out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted)" font-size="11">$${val.toFixed(0)}</text>`;
         }
-        const step = Math.ceil(allPts.length / 7);
         allPts.forEach((pt, i) => {
-          if (i % step === 0 || i >= hist.length) {
-            if (i % 2 === 0 || i === hist.length - 1 || i === allPts.length - 1) {
-              out += `<text x="${xScale(i)}" y="${H - 12}" text-anchor="middle" fill="var(--muted)" font-size="10.5">${pt.m.slice(2)}</text>`;
-            }
-          }
+          if (i % 4 === 0 || i === hist.length - 1 || i === allPts.length - 1) out += `<text x="${xS(i)}" y="${H - 12}" text-anchor="middle" fill="var(--muted)" font-size="10.5">${pt.m.slice(2)}</text>`;
         });
-
-        // Band 95%
         if (hist.length && pron.length) {
-          const anchorIdx = hist.length - 1;
-          const anchorY = hist[anchorIdx].mxn;
-          const upper = [[xScale(anchorIdx), yScale(anchorY)], ...pron.map((r, j) => [xScale(hist.length + j), yScale(r.high)])];
-          const lower = [...pron.map((r, j) => [xScale(hist.length + j), yScale(r.low)]).reverse(), [xScale(anchorIdx), yScale(anchorY)]];
-          const polyPts = [...upper, ...lower].map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
-          out += `<polygon points="${polyPts}" fill="rgba(244, 63, 94, 0.22)"/>`;
-
-          const pathHist = hist.map((r, i) => `${i === 0 ? "M" : "L"}${xScale(i).toFixed(1)},${yScale(r.mxn).toFixed(1)}`).join(" ");
-          const pathPron = [[xScale(anchorIdx), yScale(anchorY)], ...pron.map((r, j) => [xScale(hist.length + j), yScale(r.pred)])]
-            .map((p, idx) => `${idx === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
-          out += `<path d="${pathHist}" fill="none" stroke="#38bdf8" stroke-width="2.6"/>`;
-          out += `<path d="${pathPron}" fill="none" stroke="#f43f5e" stroke-width="2.8" stroke-dasharray="6 4"/>`;
-
-          // Legend
-          out += `<line x1="${padL}" y1="11" x2="${padL + 18}" y2="11" stroke="#38bdf8" stroke-width="3"/><text x="${padL + 23}" y="15" fill="var(--text)" font-size="11.5">Histórico 24M</text>`;
-          out += `<line x1="${padL + 115}" y1="11" x2="${padL + 133}" y2="11" stroke="#f43f5e" stroke-width="3" stroke-dasharray="5 3"/><text x="${padL + 138}" y="15" fill="var(--text)" font-size="11.5">Pronóstico (IC 95%)</text>`;
-
+          const aI = hist.length - 1, aY = hist[aI].mxn_kg;
+          const up = [[xS(aI), yS(aY)], ...pron.map((r, j) => [xS(hist.length + j), yS(r.high)])];
+          const lo = [...pron.map((r, j) => [xS(hist.length + j), yS(r.low)]).reverse(), [xS(aI), yS(aY)]];
+          out += `<polygon points="${[...up, ...lo].map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}" fill="rgba(194,65,12,0.18)"/>`;
+          out += `<path d="${hist.map((r, i) => `${i === 0 ? "M" : "L"}${xS(i).toFixed(1)},${yS(r.mxn_kg).toFixed(1)}`).join(" ")}" fill="none" stroke="#15803d" stroke-width="2.6"/>`;
+          out += `<path d="${[[xS(aI), yS(aY)], ...pron.map((r, j) => [xS(hist.length + j), yS(r.pred)])].map((p, idx) => `${idx === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")}" fill="none" stroke="#c2410c" stroke-width="2.8" stroke-dasharray="6 4"/>`;
           pron.forEach((r, j) => {
-            const cx = xScale(hist.length + j), cy = yScale(r.pred);
+            const cx = xS(hist.length + j), cy = yS(r.pred);
             out += `<circle cx="${cx}" cy="${cy}" r="6" fill="transparent" class="pt-pron" data-m="${r.m}" data-p="${r.pred}" data-l="${r.low}" data-h="${r.high}"/>`;
-            out += `<circle cx="${cx}" cy="${cy}" r="4" fill="#f43f5e" stroke="#fff" stroke-width="1.2" pointer-events="none"/>`;
+            out += `<circle cx="${cx}" cy="${cy}" r="4" fill="#c2410c" stroke="#fff" stroke-width="1.2" pointer-events="none"/>`;
           });
         }
         svg.innerHTML = out;
@@ -1281,134 +1216,67 @@
         });
       }
 
-      // ================= SECCION 3: PCA + DENUE =================
-      const pcaFilter = document.getElementById("pca-prod-filter");
-      ["Todos", ...D.oro.productos].forEach(p => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "pill-btn" + (p === state.pcaProd ? " active-blue" : "");
-        b.textContent = p.replace(" con semilla #5", " #5");
-        b.addEventListener("click", () => {
-          state.pcaProd = p;
-          [...pcaFilter.children].forEach(c => c.classList.remove("active-blue"));
-          b.classList.add("active-blue");
-          renderPCA();
-        });
-        pcaFilter.appendChild(b);
-      });
-
-      document.querySelectorAll("[data-pca-color]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.pcaColor = btn.dataset.pcaColor;
-          document.querySelectorAll("[data-pca-color]").forEach(b => b.classList.toggle("active", b === btn));
-          renderPCA();
-        });
-      });
-
-      function renderPCA() {
-        const pts = D.e3_mv.puntos.filter(pt => state.pcaProd === "Todos" || pt.p === state.pcaProd);
-        const svg = document.getElementById("chart-pca");
-        const W = 600, H = 340, padL = 52, padR = 20, padT = 32, padB = 42;
-        const plotW = W - padL - padR, plotH = H - padT - padB;
-        const xVals = pts.map(p => p.pc1), yVals = pts.map(p => p.pc2);
-        const xMin = Math.min(...xVals, -3.5), xMax = Math.max(...xVals, 4.5);
-        const yMin = Math.min(...yVals, -3.5), yMax = Math.max(...yVals, 4.5);
-        const xScale = v => padL + ((v - xMin) / (xMax - xMin || 1)) * plotW;
-        const yScale = v => padT + plotH - ((v - yMin) / (yMax - yMin || 1)) * plotH;
-
-        const key = state.pcaColor;
-        const pal = ["#10b981", "#38bdf8", "#f59e0b", "#a855f7", "#f43f5e", "#14b8a6"];
-        const grupos = [...new Set(pts.map(p => p[key === "ciudad" ? "c" : "p"]))].sort();
-        const colorOf = g => pal[grupos.indexOf(g) % pal.length];
-
-        let out = "";
-        if (0 >= xMin && 0 <= xMax) out += `<line x1="${xScale(0)}" y1="${padT}" x2="${xScale(0)}" y2="${padT + plotH}" stroke="var(--grid-line)" stroke-dasharray="5 4"/>`;
-        if (0 >= yMin && 0 <= yMax) out += `<line x1="${padL}" y1="${yScale(0)}" x2="${W - padR}" y2="${yScale(0)}" stroke="var(--grid-line)" stroke-dasharray="5 4"/>`;
-
-        grupos.forEach((g, idx) => {
-          const col = pal[idx % pal.length];
-          const gx = padL + (idx % 3) * 175, gy = idx < 3 ? 13 : 27;
-          out += `<circle cx="${gx}" cy="${gy}" r="4.5" fill="${col}"/><text x="${gx + 8}" y="${gy + 4}" fill="var(--text)" font-size="10.5">${g.replace(" con semilla #5", " #5")}</text>`;
-        });
-
-        pts.forEach(pt => {
-          const grp = key === "ciudad" ? pt.c : pt.p;
-          const cx = xScale(pt.pc1), cy = yScale(pt.pc2);
-          out += `<circle cx="${cx}" cy="${cy}" r="3.4" fill="${colorOf(grp)}" fill-opacity="0.68" class="pt-pca"
-            data-c="${pt.c}" data-p="${pt.p}" data-m="${pt.m}" data-mxn="${pt.mxn}" data-pc1="${pt.pc1}" data-pc2="${pt.pc2}"/>`;
-        });
-
-        // Centroides
-        grupos.forEach(g => {
-          const sub = pts.filter(pt => (key === "ciudad" ? pt.c : pt.p) === g);
-          if (!sub.length) return;
-          const mx = xScale(sub.reduce((a, b) => a + b.pc1, 0) / sub.length);
-          const my = yScale(sub.reduce((a, b) => a + b.pc2, 0) / sub.length);
-          out += `<polygon points="${mx},${my - 8} ${mx + 8},${my} ${mx},${my + 8} ${mx - 8},${my}" fill="${colorOf(g)}" stroke="#ffffff" stroke-width="1.8"/>`;
-        });
-
-        out += `<text x="${W / 2}" y="${H - 10}" text-anchor="middle" fill="var(--muted)" font-size="11.5">PC1 (44.6%) — Nivel de Precio, Volatilidad y Escala (kg vs caja)</text>`;
-        out += `<text x="15" y="${H / 2}" text-anchor="middle" fill="var(--muted)" font-size="11.5" transform="rotate(-90 15 ${H / 2})">PC2 (18.6%) — Choque MoM/YoY</text>`;
-
-        svg.innerHTML = out;
-        svg.querySelectorAll(".pt-pca").forEach(el => {
-          el.addEventListener("mousemove", e => {
-            const d = el.dataset;
-            showTip(e, `<strong>${d.c} · ${d.p}</strong>Mes: ${d.m} · Precio: <b>$${d.mxn}</b><br/>PC1: ${d.pc1} · PC2: ${d.pc2}`);
-          });
-          el.addEventListener("mouseleave", hideTip);
-        });
-
-        const wilks = mvResumen.manova ? mvResumen.manova.manova_plazas_wilks : { valor: 0.1339, p_valor: 0 };
-        const pillai = mvResumen.manova ? mvResumen.manova.manova_plazas_pillai : { valor: 1.0301, p_valor: 0 };
-        const perm = mvResumen.manova ? mvResumen.manova.permanova_plazas : { pseudo_f: 141.72, p_valor_permutacion: 0.001 };
-        document.getElementById("manova-pills").innerHTML =
-          `<strong>MANOVA Plazas:</strong> Wilks=<code>${Number(wilks.valor).toFixed(4)}</code> · Pillai=<code>${Number(pillai.valor).toFixed(4)}</code> (p&lt;0.001) · ` +
-          `<strong>PERMANOVA:</strong> pseudo-F=<code>${Number(perm.pseudo_f).toFixed(1)}</code> (p=<code>${perm.p_valor_permutacion}</code>). Evita 30.17% de inflación Tipo I.`;
-      }
-
-      // DENUE Map
+      // ================= VISTA 5: DIRECTORIO DENUE & PCA =================
       const geoPlazaBtns = document.getElementById("geo-plaza-buttons");
       ["Colima", "Guadalajara", "Morelia"].forEach(pl => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "pill-btn" + (pl === state.geoPlaza ? " active-blue" : "");
+        b.className = "pill-btn" + (pl === state.geoPlaza ? " active" : "");
         b.textContent = pl;
         b.addEventListener("click", () => {
           state.geoPlaza = pl;
-          [...geoPlazaBtns.children].forEach(c => c.classList.remove("active-blue"));
-          b.classList.add("active-blue");
+          [...geoPlazaBtns.children].forEach(c => c.classList.remove("active"));
+          b.classList.add("active");
           renderGeo();
         });
         geoPlazaBtns.appendChild(b);
       });
-
       const geoCatBtns = document.getElementById("geo-cat-buttons");
       ["Todas", "Fruteria / Mercado", "Abarrotes / Miscelanea", "Cocina economica / Restaurante"].forEach(cat => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "pill-btn" + (cat === state.geoCat ? " active" : "");
+        b.className = "pill-btn" + (cat === state.geoCat ? " active-warm" : "");
         b.textContent = cat.split(" / ")[0];
         b.addEventListener("click", () => {
           state.geoCat = cat;
-          [...geoCatBtns.children].forEach(c => c.classList.remove("active"));
-          b.classList.add("active");
+          [...geoCatBtns.children].forEach(c => c.classList.remove("active-warm"));
+          b.classList.add("active-warm");
           renderGeo();
         });
         geoCatBtns.appendChild(b);
       });
+      document.getElementById("denue-search").addEventListener("input", e => {
+        state.geoQuery = e.target.value.trim().toLowerCase();
+        renderGeoTable();
+      });
+
+      function renderGeoTable() {
+        const ptsAll = D.geo.muestras[state.geoPlaza] || [];
+        const pts = ptsAll.filter(p =>
+          (state.geoCat === "Todas" || p.cat === state.geoCat) &&
+          (!state.geoQuery || p.nom.toLowerCase().includes(state.geoQuery) || p.cat.toLowerCase().includes(state.geoQuery))
+        );
+        const piloto = D.geo.plazas[state.geoPlaza] && D.geo.plazas[state.geoPlaza].cliente_piloto;
+        let rows = pts.slice(0, 40).map(p => `<tr>
+          <td><strong>${p.nom}</strong></td><td>${p.cat}</td><td>${p.anillo}</td><td>${p.km} km</td>
+          <td><a class="btn" style="padding:0.2rem 0.55rem;font-size:0.75rem;" href="https://www.google.com/maps?q=${p.lat},${p.lon}" target="_blank" rel="noopener">📍 Google Maps</a></td>
+        </tr>`);
+        if (piloto && (!state.geoQuery || "restaurante luisiana lomas verdes teriyaki".includes(state.geoQuery))) {
+          rows.unshift(`<tr class="row-win">
+            <td><strong>★ ${piloto.nombre}</strong><br/><small style="color:var(--muted);">${piloto.referencia}</small></td>
+            <td>Cliente Piloto Colima</td><td>${piloto.anillo}</td><td>${piloto.km} km</td>
+            <td><a class="btn btn-maize" style="padding:0.2rem 0.55rem;font-size:0.75rem;" href="https://www.google.com/maps?q=${piloto.lat},${piloto.lon}" target="_blank" rel="noopener">📍 Google Maps</a></td>
+          </tr>`);
+        }
+        document.getElementById("denue-dir-body").innerHTML = rows.join("") || "<tr><td colspan='5'>Sin coincidencias en muestra.</td></tr>";
+      }
 
       function renderGeo() {
         const meta = D.geo.plazas[state.geoPlaza];
         const ptsAll = D.geo.muestras[state.geoPlaza] || [];
         const pts = ptsAll.filter(p => state.geoCat === "Todas" || p.cat === state.geoCat);
-        const central = meta.central;
-        const piloto = meta.cliente_piloto || null;
-        const catColor = {
-          "Fruteria / Mercado": "#10b981",
-          "Abarrotes / Miscelanea": "#38bdf8",
-          "Cocina economica / Restaurante": "#f59e0b"
-        };
+        const central = meta.central, piloto = meta.cliente_piloto || null;
+        const catColor = { "Fruteria / Mercado": "#15803d", "Abarrotes / Miscelanea": "#0369a1", "Cocina economica / Restaurante": "#c2410c" };
 
         const svg = document.getElementById("chart-geo");
         const W = 600, H = 300, pad = 28;
@@ -1419,34 +1287,21 @@
         const xS = lo => pad + ((lo - minLon) / (maxLon - minLon || 1)) * (W - 2 * pad);
         const yS = la => H - pad - ((la - minLat) / (maxLat - minLat || 1)) * (H - 2 * pad);
 
-        let out = `<rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="12" fill="rgba(148,163,184,0.05)" stroke="var(--border)"/>`;
-        for (let i = 1; i <= 3; i++) {
-          const y = (H / 4) * i, x = (W / 4) * i;
-          out += `<line x1="12" y1="${y}" x2="${W - 12}" y2="${y}" stroke="var(--grid-line)" stroke-dasharray="3 4"/>`;
-          out += `<line x1="${x}" y1="12" x2="${x}" y2="${H - 12}" stroke="var(--grid-line)" stroke-dasharray="3 4"/>`;
-        }
-
-        // Anillo visual centro
+        let out = `<rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="12" fill="var(--card-soft)" stroke="var(--border)"/>`;
         const cx0 = xS(central.lon), cy0 = yS(central.lat);
-        out += `<circle cx="${cx0}" cy="${cy0}" r="58" fill="none" stroke="#ef4444" stroke-opacity="0.35" stroke-dasharray="4 4"/>`;
-
+        out += `<circle cx="${cx0}" cy="${cy0}" r="58" fill="none" stroke="#b91c1c" stroke-opacity="0.35" stroke-dasharray="4 4"/>`;
         pts.forEach(p => {
-          const x = xS(p.lon), y = yS(p.lat);
-          const col = catColor[p.cat] || "#94a3b8";
-          out += `<circle cx="${x}" cy="${y}" r="4.2" fill="${col}" fill-opacity="0.78" class="pt-geo"
+          out += `<circle cx="${xS(p.lon)}" cy="${yS(p.lat)}" r="4.2" fill="${catColor[p.cat] || '#64748b'}" fill-opacity="0.78" class="pt-geo"
             data-nom="${p.nom.replace(/"/g, '&quot;')}" data-cat="${p.cat}" data-km="${p.km}" data-an="${p.anillo}"/>`;
         });
-        out += `<circle cx="${cx0}" cy="${cy0}" r="8.5" fill="#ef4444" stroke="#ffffff" stroke-width="2.2"/>`;
-        out += `<text x="${cx0 + 12}" y="${cy0 + 4}" fill="#f87171" font-size="11.5" font-weight="700">Central ${state.geoPlaza}</text>`;
-
+        out += `<circle cx="${cx0}" cy="${cy0}" r="8.5" fill="#b91c1c" stroke="#fff" stroke-width="2"/><text x="${cx0 + 12}" y="${cy0 + 4}" fill="#b91c1c" font-size="11.5" font-weight="700">Central ${state.geoPlaza}</text>`;
         if (piloto) {
           const lx = xS(piloto.lon), ly = yS(piloto.lat);
-          out += `<circle cx="${lx}" cy="${ly}" r="14" fill="rgba(234,179,8,0.22)" stroke="#eab308" stroke-width="1.4" pointer-events="none"/>`;
-          out += `<polygon points="${lx},${ly - 10} ${lx + 10},${ly} ${lx},${ly + 10} ${lx - 10},${ly}" fill="#eab308" stroke="#0f172a" stroke-width="1.8" class="pt-piloto"
+          out += `<circle cx="${lx}" cy="${ly}" r="14" fill="rgba(202,138,4,0.22)" stroke="#ca8a04" stroke-width="1.4" pointer-events="none"/>`;
+          out += `<polygon points="${lx},${ly - 10} ${lx + 10},${ly} ${lx},${ly + 10} ${lx - 10},${ly}" fill="#ca8a04" stroke="#1c1917" stroke-width="1.8" class="pt-piloto"
             data-nom="${piloto.nombre}" data-ref="${piloto.referencia}" data-km="${piloto.km}" data-nota="${piloto.nota_denue}"/>`;
-          out += `<text x="${lx - 12}" y="${ly - 13}" text-anchor="end" fill="#fde047" font-size="11.5" font-weight="800">★ Restaurante Luisiana</text>`;
+          out += `<text x="${lx - 12}" y="${ly - 13}" text-anchor="end" fill="#a16207" font-size="11.5" font-weight="800">★ Restaurante Luisiana</text>`;
         }
-
         svg.innerHTML = out;
         svg.querySelectorAll(".pt-geo").forEach(el => {
           el.addEventListener("mousemove", e => {
@@ -1458,31 +1313,86 @@
         svg.querySelectorAll(".pt-piloto").forEach(el => {
           el.addEventListener("mousemove", e => {
             const d = el.dataset;
-            showTip(e, `<strong style="color:#fde047;">★ ${d.nom}</strong>${d.ref}<br/>Distancia a Central: <b>${d.km} km</b><br/><span style="color:#cbd5e1;font-size:0.75rem;">${d.nota}</span>`);
+            showTip(e, `<strong>★ ${d.nom}</strong>${d.ref}<br/>Distancia a Central: <b>${d.km} km</b><br/><span style="font-size:0.74rem;opacity:0.85;">${d.nota}</span>`);
           });
           el.addEventListener("mouseleave", hideTip);
         });
-
-        const anillos = Object.entries(meta.anillos || {});
-        const notaPiloto = piloto
-          ? `<div style="margin-top:0.55rem; padding:0.5rem 0.7rem; border-radius:8px; background:rgba(234,179,8,0.12); border:1px solid rgba(234,179,8,0.4); font-size:0.8rem;">
-              <strong>★ Cliente Piloto (${piloto.nombre}):</strong> ${piloto.referencia} (${piloto.km} km). <em>${piloto.nota_denue}</em>
-             </div>`
-          : "";
-        document.getElementById("geo-summary").innerHTML = `
-          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; font-size:0.86rem; margin-bottom:0.4rem;">
-            <span><strong>${meta.total.toLocaleString("es-MX")} comercios</strong> en ${state.geoPlaza}</span>
-            <span>Dist. media: <strong>${meta.dist_media_km} km</strong></span>
-            <span>Dentro polígono INEGI: <strong>${meta.pct_within}%</strong></span>
-          </div>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            ${anillos.map(([k, v]) => `<span class="status-pill" style="background:rgba(56,189,248,0.12); color:var(--cyan); border-color:rgba(56,189,248,0.35);">${k}: ${v.toLocaleString("es-MX")}</span>`).join("")}
-          </div>
-          ${notaPiloto}
-        `;
+        document.getElementById("geo-summary").innerHTML = `<div style="font-size:0.83rem; color:var(--muted);">
+          <strong>${meta.total.toLocaleString("es-MX")} comercios</strong> · Distancia media: <strong>${meta.dist_media_km} km</strong> · Dentro polígono INEGI: <strong>${meta.pct_within}%</strong>
+        </div>`;
+        renderGeoTable();
       }
 
-      // ================= SECCION 4: CALIDAD, EXP, CUARENTENA =================
+      const pcaFilter = document.getElementById("pca-prod-filter");
+      ["Todos", ...D.oro.productos].forEach(p => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pill-btn" + (p === state.pcaProd ? " active" : "");
+        b.textContent = p.replace(" con semilla #5", " #5");
+        b.addEventListener("click", () => {
+          state.pcaProd = p;
+          [...pcaFilter.children].forEach(c => c.classList.remove("active"));
+          b.classList.add("active");
+          renderPCA();
+        });
+        pcaFilter.appendChild(b);
+      });
+      document.querySelectorAll("[data-pca-color]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.pcaColor = btn.dataset.pcaColor;
+          document.querySelectorAll("[data-pca-color]").forEach(b => b.classList.toggle("active", b === btn));
+          renderPCA();
+        });
+      });
+
+      function renderPCA() {
+        const pts = D.e3_mv.puntos.filter(pt => state.pcaProd === "Todos" || pt.p === state.pcaProd);
+        const svg = document.getElementById("chart-pca");
+        const W = 600, H = 320, padL = 52, padR = 20, padT = 32, padB = 42;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const xVals = pts.map(p => p.pc1), yVals = pts.map(p => p.pc2);
+        const xMin = Math.min(...xVals, -3.5), xMax = Math.max(...xVals, 4.5);
+        const yMin = Math.min(...yVals, -3.5), yMax = Math.max(...yVals, 4.5);
+        const xS = v => padL + ((v - xMin) / (xMax - xMin || 1)) * plotW;
+        const yS = v => padT + plotH - ((v - yMin) / (yMax - yMin || 1)) * plotH;
+        const key = state.pcaColor, pal = ["#15803d", "#0369a1", "#c2410c", "#7e22ce", "#ca8a04", "#0f766e"];
+        const grupos = [...new Set(pts.map(p => p[key === "ciudad" ? "c" : "p"]))].sort();
+        const colOf = g => pal[grupos.indexOf(g) % pal.length];
+
+        let out = "";
+        if (0 >= xMin && 0 <= xMax) out += `<line x1="${xS(0)}" y1="${padT}" x2="${xS(0)}" y2="${padT + plotH}" stroke="var(--grid-line)" stroke-dasharray="5 4"/>`;
+        if (0 >= yMin && 0 <= yMax) out += `<line x1="${padL}" y1="${yS(0)}" x2="${W - padR}" y2="${yS(0)}" stroke="var(--grid-line)" stroke-dasharray="5 4"/>`;
+        grupos.forEach((g, i) => {
+          const gx = padL + (i % 3) * 175, gy = i < 3 ? 13 : 27;
+          out += `<circle cx="${gx}" cy="${gy}" r="4.5" fill="${colOf(g)}"/><text x="${gx + 8}" y="${gy + 4}" fill="var(--text)" font-size="10.5">${g.replace(" con semilla #5", " #5")}</text>`;
+        });
+        pts.forEach(pt => {
+          const g = key === "ciudad" ? pt.c : pt.p;
+          out += `<circle cx="${xS(pt.pc1)}" cy="${yS(pt.pc2)}" r="3.4" fill="${colOf(g)}" fill-opacity="0.68" class="pt-pca"
+            data-c="${pt.c}" data-p="${pt.p}" data-m="${pt.m}" data-mxn="${pt.mxn}" data-pc1="${pt.pc1}" data-pc2="${pt.pc2}"/>`;
+        });
+        grupos.forEach(g => {
+          const sub = pts.filter(pt => (key === "ciudad" ? pt.c : pt.p) === g);
+          if (!sub.length) return;
+          const mx = xS(sub.reduce((a, b) => a + b.pc1, 0) / sub.length), my = yS(sub.reduce((a, b) => a + b.pc2, 0) / sub.length);
+          out += `<polygon points="${mx},${my - 8} ${mx + 8},${my} ${mx},${my + 8} ${mx - 8},${my}" fill="${colOf(g)}" stroke="#fff" stroke-width="1.8"/>`;
+        });
+        out += `<text x="${W / 2}" y="${H - 10}" text-anchor="middle" fill="var(--muted)" font-size="11">PC1 (44.6%) — Escala y Liquidez Mayorista</text>`;
+        out += `<text x="15" y="${H / 2}" text-anchor="middle" fill="var(--muted)" font-size="11" transform="rotate(-90 15 ${H / 2})">PC2 (18.6%) — Choque MoM/YoY</text>`;
+        svg.innerHTML = out;
+        svg.querySelectorAll(".pt-pca").forEach(el => {
+          el.addEventListener("mousemove", e => {
+            const d = el.dataset;
+            showTip(e, `<strong>${d.c} · ${d.p}</strong>Mes: ${d.m} · Lote SNIIM: $${d.mxn}<br/>PC1: ${d.pc1} · PC2: ${d.pc2}`);
+          });
+          el.addEventListener("mouseleave", hideTip);
+        });
+        const w = mvResumen.manova ? mvResumen.manova.manova_plazas_wilks : { valor: 0.1339 };
+        const pl = mvResumen.manova ? mvResumen.manova.manova_plazas_pillai : { valor: 1.0301 };
+        document.getElementById("manova-pills").innerHTML = `MANOVA: <code>Wilks=${Number(w.valor).toFixed(4)}</code> · <code>Pillai=${Number(pl.valor).toFixed(4)}</code> · PERMANOVA <code>p=0.001</code>.`;
+      }
+
+      // ================= VISTA 6: CALIDAD =================
       document.querySelectorAll("#cal-subtabs button").forEach(btn => {
         btn.addEventListener("click", () => {
           state.calTab = btn.dataset.caltab;
@@ -1493,142 +1403,81 @@
         });
       });
 
-      function gaugeSVG(pct, label, color) {
-        const r = 34, c = 2 * Math.PI * r;
-        const off = c - (Math.min(100, pct) / 100) * c;
-        return `<div class="gauge-box">
-          <svg width="90" height="90" viewBox="0 0 90 90">
-            <circle cx="45" cy="45" r="${r}" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="8"/>
-            <circle cx="45" cy="45" r="${r}" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round"
-              stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 45 45)"/>
-            <text x="45" y="49" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="800">${pct}%</text>
+      function gaugeSVG(pct, lbl, col) {
+        const r = 33, c = 2 * Math.PI * r, off = c - (Math.min(100, pct) / 100) * c;
+        return `<div class="kpi-card" style="text-align:center;">
+          <svg width="86" height="86" viewBox="0 0 86 86">
+            <circle cx="43" cy="43" r="${r}" fill="none" stroke="var(--grid-line)" stroke-width="8"/>
+            <circle cx="43" cy="43" r="${r}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round"
+              stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 43 43)"/>
+            <text x="43" y="47" text-anchor="middle" fill="var(--text)" font-size="13.5" font-weight="800">${pct}%</text>
           </svg>
-          <div style="font-size:0.82rem; font-weight:700; margin-top:0.25rem;">${label}</div>
+          <div style="font-size:0.8rem; font-weight:700;">${lbl}</div>
         </div>`;
       }
 
       function renderCalidadPanels() {
-        // Sello TDL + ISO
         const crit = sello.criterios || [];
         document.getElementById("cal-panel-sello").innerHTML = `
           <div class="grid-4" style="margin-bottom:1rem;">
-            ${gaugeSVG(D.calidad.iso_25010.puntaje_global_pct || 98.2, "ISO/IEC 25010 Producto", "#10b981")}
-            ${gaugeSVG(D.calidad.iso_25012.puntaje_global_pct || 98.7, "ISO/IEC 25012 Datos Oro", "#38bdf8")}
-            ${gaugeSVG(80.3, "Cobertura pytest-cov", "#eab308")}
-            ${gaugeSVG(100, "Disponibilidad 14 días", "#10b981")}
+            ${gaugeSVG(D.calidad.iso_25010.puntaje_global_pct || 98.2, "ISO/IEC 25010", "#15803d")}
+            ${gaugeSVG(D.calidad.iso_25012.puntaje_global_pct || 98.7, "ISO/IEC 25012", "#0369a1")}
+            ${gaugeSVG(81.1, "pytest-cov", "#ca8a04")}
+            ${gaugeSVG(100, "Disponibilidad 14d", "#15803d")}
           </div>
-          <h3 style="margin-bottom:0.55rem;">🏅 Solicitud Verificada del Sello TDL (${sello.criterios_cumplidos || 6}/${sello.total_criterios || 6} Cumplidos)</h3>
+          <h3 style="margin-bottom:0.5rem;">🏅 Cumplimiento Sello TDL (${sello.criterios_cumplidos || 6}/${sello.total_criterios || 6})</h3>
           <div class="table-scroll">
-            <table>
-              <thead><tr><th>Criterio Sello TDL</th><th>Umbral</th><th>Valor Medido</th><th>Estado</th></tr></thead>
-              <tbody>
-                ${crit.map(c => `<tr class="${c.cumple ? "row-win" : ""}">
-                  <td>${c.criterio}</td><td><code>${c.umbral}</code></td><td><strong>${c.valor_medido}</strong></td>
-                  <td>${c.cumple ? "✅ CUMPLE" : "❌ FALTA"}</td>
-                </tr>`).join("")}
-              </tbody>
-            </table>
-          </div>
-        `;
+            <table><thead><tr><th>Criterio</th><th>Umbral</th><th>Medido</th><th>Estado</th></tr></thead>
+            <tbody>${crit.map(c => `<tr class="${c.cumple ? "row-win" : ""}"><td>${c.criterio}</td><td><code>${c.umbral}</code></td><td><strong>${c.valor_medido}</strong></td><td>${c.cumple ? "✅ CUMPLE" : "❌ FALTA"}</td></tr>`).join("")}</tbody></table>
+          </div>`;
 
-        // Exp 2^3 + Benchmark E3
         const trts = (D.calidad.experimento_e2 && D.calidad.experimento_e2.experimento_2_3 && D.calidad.experimento_e2.experimento_2_3.resumen_tratamientos) || [];
         const maxT = Math.max(...trts.map(t => t.tiempo_medio_seg || 1), 2);
-        const sb = (D.calidad.benchmark_e3 && D.calidad.benchmark_e3.scraping_bronce) || {};
-        const mio = (D.calidad.benchmark_e3 && D.calidad.benchmark_e3.medallion_io) || {};
+        const sb = (D.calidad.benchmark_e3 && D.calidad.benchmark_e3.scraping_bronce) || {}, mio = (D.calidad.benchmark_e3 && D.calidad.benchmark_e3.medallion_io) || {};
         document.getElementById("cal-panel-exp").innerHTML = `
           <div class="grid-2">
-            <div>
-              <h3 style="margin-bottom:0.65rem;">⚗️ Experimento Factorial 2³ (3 Bloques · 24 Corridas)</h3>
-              <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
-                <strong>1 hilo + lxml + Parquet</strong> gana por contención del GIL en 4 hilos (<code>F = 500.52, p &lt; 0.001</code>).
-              </p>
-              ${trts.map((t, i) => `
-                <div style="font-size:0.8rem; display:flex; justify-content:space-between;">
-                  <span>${i === 0 ? "🏆 " : ""}${t.A} · ${t.B} · ${t.C}</span>
-                  <strong>${Number(t.tiempo_medio_seg).toFixed(3)} s (${Number(t.tamano_kb).toFixed(1)} KB)</strong>
-                </div>
-                <div class="bar-track"><div class="bar-fill ${i === 0 ? "" : "gold"}" style="width:${(t.tiempo_medio_seg / maxT * 100).toFixed(1)}%"></div></div>
-              `).join("")}
-            </div>
-            <div>
-              <h3 style="margin-bottom:0.65rem;">🚀 Adopción en Producción E3 (8 Repeticiones Reales)</h3>
-              <table>
-                <thead><tr><th>Etapa</th><th>Antes E1 (html.parser+CSV)</th><th>Después E3 (lxml+Parquet)</th><th>Mejora</th></tr></thead>
-                <tbody>
-                  <tr><td>Scraping + Bronce</td><td>${sb.antes_tiempo_media_seg} s · ${sb.antes_tamano_kb} KB</td><td><strong>${sb.despues_tiempo_media_seg} s · ${sb.despues_tamano_kb} KB</strong></td><td><strong>+${sb.mejora_tiempo_pct}% vel. / -${sb.ahorro_espacio_pct}% peso</strong></td></tr>
-                  <tr><td>Medallion I/O</td><td>${mio.antes_tiempo_media_seg} s · ${mio.antes_tamano_kb} KB</td><td><strong>${mio.despues_tiempo_media_seg} s · ${mio.despues_tamano_kb} KB</strong></td><td><strong>+${mio.mejora_tiempo_pct}% vel. / -${mio.ahorro_espacio_pct}% peso</strong></td></tr>
-                  <tr class="row-win"><td><strong>Total Pipeline</strong></td><td>${benchTot.antes_tiempo_seg} s · ${benchTot.antes_tamano_kb} KB</td><td><strong>${benchTot.despues_tiempo_seg} s · ${benchTot.despues_tamano_kb} KB</strong></td><td><strong>-${benchTot.mejora_tiempo_pct}% tiempo / -${benchTot.ahorro_espacio_pct}% disco</strong></td></tr>
-                </tbody>
-              </table>
-              <p style="font-size:0.84rem; color:var(--muted); margin-top:0.8rem;">
-                Paridad verificada al 100%: <code>4,846</code> filas exactas con <code>0.0%</code> tasa de error y <code>100.0%</code> completitud en Capa Oro.
-              </p>
-            </div>
-          </div>
-        `;
+            <div><h3>⚗️ Experimento 2³ (3 Bloques · Contención GIL)</h3>
+            ${trts.map((t, i) => `<div style="font-size:0.8rem;display:flex;justify-content:space-between;"><span>${i === 0 ? "🏆 " : ""}${t.A} · ${t.B} · ${t.C}</span><strong>${Number(t.tiempo_medio_seg).toFixed(3)}s (${Number(t.tamano_kb).toFixed(1)}KB)</strong></div>
+              <div class="bar-track"><div class="bar-fill ${i === 0 ? "" : "warm"}" style="width:${(t.tiempo_medio_seg / maxT * 100).toFixed(1)}%"></div></div>`).join("")}</div>
+            <div><h3>🚀 Optimización Producción (8 Réplicas)</h3>
+            <table><thead><tr><th>Etapa</th><th>Antes E1</th><th>Después E3</th><th>Mejora</th></tr></thead><tbody>
+              <tr><td>Scraping+Bronce</td><td>${sb.antes_tiempo_media_seg}s</td><td><strong>${sb.despues_tiempo_media_seg}s</strong></td><td><strong>+${sb.mejora_tiempo_pct}% / -${sb.ahorro_espacio_pct}% KB</strong></td></tr>
+              <tr><td>Medallion I/O</td><td>${mio.antes_tiempo_media_seg}s</td><td><strong>${mio.despues_tiempo_media_seg}s</strong></td><td><strong>+${mio.mejora_tiempo_pct}% / -${mio.ahorro_espacio_pct}% KB</strong></td></tr>
+              <tr class="row-win"><td>Total Pipeline</td><td>${benchTot.antes_tiempo_seg}s · ${benchTot.antes_tamano_kb}KB</td><td><strong>${benchTot.despues_tiempo_seg}s · ${benchTot.despues_tamano_kb}KB</strong></td><td><strong>-${benchTot.mejora_tiempo_pct}% t / -${benchTot.ahorro_espacio_pct}% disco</strong></td></tr>
+            </tbody></table></div>
+          </div>`;
 
-        // Cuarentena + PSP
         const pspAll = (D.calidad.psp && (D.calidad.psp.totales_proyecto_e0_e4 || D.calidad.psp.totales_acumulados)) || {};
-        const pspEtapas = (D.calidad.psp && D.calidad.psp.evolucion_etapas) || [];
+        const pspEt = (D.calidad.psp && D.calidad.psp.evolucion_etapas) || [];
         document.getElementById("cal-panel-cuarentena").innerHTML = `
           <div class="grid-2">
-            <div>
-              <h3 style="margin-bottom:0.55rem;">☣️ Almacén de Cuarentena (${D.calidad.cuarentena.length} Rechazos Puerta 1)</h3>
-              <div class="table-scroll">
-                <table>
-                  <thead><tr><th>Fecha</th><th>Plaza</th><th>Producto</th><th>Mín / Frec / Máx</th><th>Motivo</th></tr></thead>
-                  <tbody>
-                    ${D.calidad.cuarentena.map(q => `<tr>
-                      <td>${q.fecha}</td><td>${q.ciudad}</td><td>${q.prod}</td>
-                      <td>$${q.min} / $${q.frec} / $${q.max}</td><td><code>${q.motivo}</code></td>
-                    </tr>`).join("")}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <div>
-              <h3 style="margin-bottom:0.55rem;">📓 Retrospectiva PSP (${pspAll.horas_equipo || 84.25} h · ${pspAll.defectos_totales || 36} Defectos)</h3>
-              <div class="table-scroll" style="max-height:175px; margin-bottom:0.75rem;">
-                <table>
-                  <thead><tr><th>Etapa</th><th>Planeado</th><th>Real Equipo</th><th>Error Est.</th><th>Review Yield</th></tr></thead>
-                  <tbody>
-                    ${pspEtapas.map(e => `<tr>
-                      <td><strong>${e.etapa}</strong></td><td>${e.horas_planeadas_equipo} h</td><td>${e.horas_reales_equipo} h</td>
-                      <td>${e.error_estimacion_pct >= 0 ? "+" : ""}${e.error_estimacion_pct}%</td><td><strong>${e.review_yield_pct}%</strong></td>
-                    </tr>`).join("")}
-                  </tbody>
-                </table>
-              </div>
-              <div style="font-size:0.84rem; color:var(--muted);">
-                Totales E0–E4: Adolfo <strong>${pspAll.horas_adolfo || 42.5} h</strong> (${pspAll.defectos_adolfo || 20} def.) ·
-                Andrea <strong>${pspAll.horas_andrea || 41.75} h</strong> (${pspAll.defectos_andrea || 16} def.) ·
-                Bitácora GitHub Actions: <strong>${D.calidad.bitacora_resumen.exitos}/${D.calidad.bitacora_resumen.total}</strong> exitosas.
-              </div>
-            </div>
-          </div>
-        `;
+            <div><h3>☣️ Cuarentena (${D.calidad.cuarentena.length} Rechazos)</h3>
+            <div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Plaza</th><th>Producto</th><th>Motivo</th></tr></thead><tbody>
+            ${D.calidad.cuarentena.map(q => `<tr><td>${q.fecha}</td><td>${q.ciudad}</td><td>${q.prod}</td><td><code>${q.motivo}</code></td></tr>`).join("")}
+            </tbody></table></div></div>
+            <div><h3>📓 PSP (${pspAll.horas_equipo || 84.25}h · ${pspAll.defectos_totales || 36} Def.)</h3>
+            <table><thead><tr><th>Etapa</th><th>Plan</th><th>Real</th><th>Error</th><th>Review Yield</th></tr></thead><tbody>
+            ${pspEt.map(e => `<tr><td><strong>${e.etapa}</strong></td><td>${e.horas_planeadas_equipo}h</td><td>${e.horas_reales_equipo}h</td><td>${e.error_estimacion_pct}%</td><td><strong>${e.review_yield_pct}%</strong></td></tr>`).join("")}
+            </tbody></table></div>
+          </div>`;
       }
 
-      // ================= SECCION 5: ROI =================
-      const rngGasto = document.getElementById("rng-gasto");
-      const rngAhorro = document.getElementById("rng-ahorro");
+      // ================= VISTA 7: ROI =================
+      const rngGasto = document.getElementById("rng-gasto"), rngAhorro = document.getElementById("rng-ahorro");
       function renderROI() {
         const g = Number(rngGasto.value), a = Number(rngAhorro.value);
         document.getElementById("lbl-gasto").textContent = `$${g.toLocaleString("es-MX")} MXN`;
         document.getElementById("lbl-ahorro").textContent = `${a}%`;
-        const ahorroMes = g * (a / 100.0);
-        const roi = (ahorroMes - 199) / 199;
-        const dias = Math.max(1, (199 / ahorroMes) * 30);
+        const ah = g * (a / 100), roi = (ah - 199) / 199, dias = Math.max(1, (199 / ah) * 30);
         document.getElementById("roi-kpis").innerHTML = `
-          <div class="kpi-card"><div class="kpi-lbl">Ahorro mensual</div><div class="kpi-val" style="color:var(--emerald);">$${Math.round(ahorroMes).toLocaleString("es-MX")}</div><div class="kpi-delta neutral">$${Math.round(ahorroMes * 12).toLocaleString("es-MX")} / año</div></div>
-          <div class="kpi-card"><div class="kpi-lbl">Suscripción base</div><div class="kpi-val">$199</div><div class="kpi-delta down">Costo infra: $0</div></div>
-          <div class="kpi-card"><div class="kpi-lbl">Retorno neto (ROI)</div><div class="kpi-val" style="color:var(--gold);">${roi.toFixed(1)}x</div><div class="kpi-delta down">Recuperado en ~${dias.toFixed(1)} días</div></div>
-        `;
+          <div class="kpi-card"><div class="kpi-lbl">Ahorro mensual</div><div class="kpi-val" style="color:var(--avocado);">$${Math.round(ah).toLocaleString("es-MX")}</div><div class="kpi-sub">$${Math.round(ah * 12).toLocaleString("es-MX")}/año</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Suscripción</div><div class="kpi-val">$199</div><div class="kpi-sub">Infraestructura: $0</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">ROI Neto</div><div class="kpi-val" style="color:var(--terracotta);">${roi.toFixed(1)}x</div><div class="kpi-sub">Se paga en ~${dias.toFixed(1)} días</div></div>`;
       }
       rngGasto.addEventListener("input", renderROI);
       rngAhorro.addEventListener("input", renderROI);
 
+      renderMesa();
       renderCapas();
       renderPrecios();
       renderPronosticos();

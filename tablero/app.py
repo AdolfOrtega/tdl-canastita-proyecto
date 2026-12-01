@@ -11,11 +11,14 @@ semáforo de compras y métricas de calidad SQA (IEEE 730).
 
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
 import numpy as np
 import pandas as pd
 import pydeck as pdk
@@ -28,6 +31,14 @@ DIR_CUARENTENA = RAIZ / "data" / "cuarentena"
 DIR_LAB = RAIZ / "laboratorio"
 DIR_CALIDAD = RAIZ / "calidad"
 DIR_DOCS_E4 = RAIZ / "docs" / "E4"
+PRODUCTOS_BASE_CANASTITA = [
+    "Aguacate Hass",
+    "Cebolla Bola",
+    "Chile Serrano",
+    "Jitomate Saladette",
+    "Limon con semilla #5",
+    "Papa Alpha",
+]
 
 # Configuración de página
 st.set_page_config(
@@ -37,36 +48,37 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Estilos institucionales limpios compatibles con tema claro y oscuro
+# Estilos editoriales Bolsa Agropecuaria (Marfil + Verde Aguacate + Terracota)
 st.markdown(
     """
     <style>
     .tdl-hero {
-        background: linear-gradient(125deg, #1b396a 0%, #244b85 65%, #2b5a9e 100%);
+        background: linear-gradient(125deg, #14532d 0%, #166534 62%, #15803d 100%);
         color: #ffffff;
-        padding: 1.15rem 1.4rem;
-        border-radius: 12px;
-        border-left: 6px solid #d4af37;
-        margin-bottom: 0.9rem;
-        box-shadow: 0 4px 14px rgba(27, 57, 106, 0.16);
+        padding: 1.2rem 1.45rem;
+        border-radius: 14px;
+        border-left: 7px solid #ca8a04;
+        margin-bottom: 0.65rem;
+        box-shadow: 0 6px 20px rgba(20, 83, 45, 0.16);
     }
     .tdl-hero h1 {
         margin: 0;
-        font-size: 1.72rem;
-        font-weight: 800;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.78rem;
+        font-weight: 700;
         color: #ffffff;
         letter-spacing: -0.01em;
     }
     .tdl-hero p {
         margin: 0.35rem 0 0 0;
-        font-size: 0.95rem;
-        color: #e6eef8;
+        font-size: 0.94rem;
+        color: #ecfdf5;
     }
     .tdl-pill {
         display: inline-block;
-        background: rgba(212, 175, 55, 0.22);
-        border: 1px solid rgba(212, 175, 55, 0.65);
-        color: #fff6d6;
+        background: rgba(202, 138, 4, 0.24);
+        border: 1px solid rgba(253, 224, 71, 0.65);
+        color: #fef9c3;
         font-size: 0.78rem;
         font-weight: 700;
         padding: 0.18rem 0.65rem;
@@ -74,21 +86,35 @@ st.markdown(
         margin-right: 0.4rem;
         margin-top: 0.45rem;
     }
+    .tdl-ticker {
+        background: #1c1917;
+        color: #faf7f2;
+        border-radius: 9px;
+        border-bottom: 2px solid #ca8a04;
+        padding: 0.48rem 0.95rem;
+        font-size: 0.82rem;
+        margin-bottom: 0.85rem;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+    .tdl-ticker b { color: #fde047; }
     .tdl-card {
-        background: rgba(27, 57, 106, 0.06);
-        border: 1px solid rgba(27, 57, 106, 0.20);
-        border-left: 4px solid #1b396a;
+        background: #ffffff;
+        border: 1px solid #dfd8ca;
+        border-left: 4px solid #14532d;
         border-radius: 10px;
         padding: 0.95rem 1.05rem;
         margin-bottom: 0.75rem;
+        color: #1c1917;
     }
     .tdl-card-gold {
-        background: rgba(212, 175, 55, 0.09);
-        border: 1px solid rgba(212, 175, 55, 0.35);
-        border-left: 4px solid #d4af37;
+        background: #fefce8;
+        border: 1px solid #e5d599;
+        border-left: 4px solid #ca8a04;
         border-radius: 10px;
         padding: 0.95rem 1.05rem;
         margin-bottom: 0.75rem;
+        color: #1c1917;
     }
     </style>
     """,
@@ -96,15 +122,74 @@ st.markdown(
 )
 
 
+def _extraer_peso_kg(presentacion: str) -> float:
+    """Extrae kilogramos de una presentacion SNIIM (ej. 'Caja de 14 kg.' -> 14.0)."""
+    m = re.search(r"(\d+(?:\.\d+)?)\s*kg", str(presentacion or "").lower())
+    if m:
+        val = float(m.group(1))
+        if val > 0:
+            return val
+    return 1.0
+
+
+def _estilizar_figura(fig, ax) -> None:
+    """Aplica estilo editorial claro (Marfil + Tinta) limpio a graficas Matplotlib."""
+    fig.patch.set_facecolor("#ffffff")
+    ax.set_facecolor("#faf7f2")
+    ax.tick_params(colors="#1c1917", labelsize=9)
+    ax.xaxis.label.set_color("#1c1917")
+    ax.yaxis.label.set_color("#1c1917")
+    ax.title.set_color("#14532d")
+    for spine in ax.spines.values():
+        spine.set_color("#d6d0c4")
+    ax.grid(True, linestyle=":", color="#d6d0c4", alpha=0.9)
+
+
+def _formatear_eje_fechas(ax) -> None:
+    """Evita encimamiento de etiquetas de fechas sin emitir Future/UserWarnings."""
+    ax.xaxis.set_major_locator(mticker.MaxNLocator(6))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
+    ax.tick_params(axis="x", rotation=22)
+
+
 @st.cache_data
 def cargar_datos_oro():
-    """Carga la tabla dimensional mensual analitica de Capa Oro."""
+    """Carga la tabla dimensional mensual de Capa Oro enriquecida con precio equivalente/kg."""
     ruta_csv = DIR_ORO / "canasta_occidente_oro.csv"
     if not ruta_csv.exists():
         st.error("No se encontró el archivo de Capa Oro. Ejecuta primero `python pipeline/construir_oro.py`.")
         return pd.DataFrame()
     df = pd.read_csv(ruta_csv)
     df["fecha_dt"] = pd.to_datetime(df["anio_mes"] + "-01")
+    df["presentacion_dominante"] = "Kilogramo"
+    df["peso_presentacion_kg"] = 1.0
+
+    ruta_plata = DIR_PLATA / "canasta_occidente_plata.csv"
+    if ruta_plata.exists():
+        df_p = pd.read_csv(
+            ruta_plata,
+            usecols=["anio_mes", "ciudad", "producto", "presentacion"],
+            low_memory=False,
+        )
+        df_p["peso_kg"] = df_p["presentacion"].map(_extraer_peso_kg)
+        grp_pres = (
+            df_p.groupby(["anio_mes", "ciudad", "producto"], as_index=False)
+            .agg(
+                presentacion_dominante=("presentacion", lambda s: str(s.mode().iloc[0]) if not s.dropna().empty else "Kilogramo"),
+                peso_presentacion_kg=("peso_kg", "median"),
+            )
+        )
+        df = df.drop(columns=["presentacion_dominante", "peso_presentacion_kg"]).merge(
+            grp_pres, on=["anio_mes", "ciudad", "producto"], how="left"
+        )
+        df["presentacion_dominante"] = df["presentacion_dominante"].fillna("Kilogramo")
+        df["peso_presentacion_kg"] = pd.to_numeric(df["peso_presentacion_kg"], errors="coerce").fillna(1.0)
+        df.loc[df["peso_presentacion_kg"] <= 0, "peso_presentacion_kg"] = 1.0
+
+    df["precio_equiv_kg_mxn"] = df["precio_promedio_mxn"] / df["peso_presentacion_kg"]
+    df["precio_equiv_kg_usd"] = df["precio_usd"] / df["peso_presentacion_kg"]
+    if "media_movil_3m" in df.columns:
+        df["media_movil_3m_kg"] = df["media_movil_3m"] / df["peso_presentacion_kg"]
     return df
 
 
@@ -198,9 +283,9 @@ mv_e3, df_pca_proj, df_pca_meta, bench_e3, sello_tdl, psp_e3 = cargar_resultados
 # ----------------- BARRA LATERAL (SIDEBAR) -----------------
 st.sidebar.markdown(
     """
-    <div style="background: linear-gradient(135deg, #1b396a 0%, #2c5282 100%);
-                color: #ffffff; padding: 12px 14px; border-radius: 8px;
-                margin-bottom: 10px; border-left: 5px solid #d4af37;">
+    <div style="background: linear-gradient(135deg, #14532d 0%, #166534 100%);
+                color: #ffffff; padding: 12px 14px; border-radius: 10px;
+                margin-bottom: 10px; border-left: 5px solid #ca8a04;">
         <div style="font-size: 0.78rem; letter-spacing: 0.08em; opacity: 0.9;">
             TECNOLOGICO NACIONAL DE MEXICO
         </div>
@@ -239,19 +324,51 @@ if not df_oro.empty:
     ciudades_disponibles = ["Todas las Plazas (Comparativo)"] + sorted(df_oro["ciudad"].unique().tolist())
     ciudad_sel = st.sidebar.selectbox("📍 Plaza / Mercado:", ciudades_disponibles, index=1 if "Colima" in ciudades_disponibles else 0)
 
-    productos_disponibles = sorted(df_oro["producto"].unique().tolist())
-    producto_sel = st.sidebar.selectbox("🍅 Producto agropecuario:", productos_disponibles, index=productos_disponibles.index("Jitomate Saladette") if "Jitomate Saladette" in productos_disponibles else 0)
+    productos_unicos = sorted(df_oro["producto"].unique().tolist())
+    mostrar_secundarios = st.sidebar.checkbox(
+        "Incluir catálogo diario secundario SNIIM (+53)",
+        value=False,
+        help="La captura diaria automática de SNIIM también ingesta otros productos de nov–dic 2026; por defecto mostramos los 6 insumos históricos base (59 meses).",
+    )
+    productos_base = [p for p in PRODUCTOS_BASE_CANASTITA if p in productos_unicos]
+    if mostrar_secundarios:
+        productos_secundarios = [p for p in productos_unicos if p not in PRODUCTOS_BASE_CANASTITA]
+        productos_disponibles = productos_base + productos_secundarios
+    else:
+        productos_disponibles = productos_base or productos_unicos
+    producto_sel = st.sidebar.selectbox(
+        "🍅 Producto agropecuario:",
+        productos_disponibles,
+        index=productos_disponibles.index("Jitomate Saladette") if "Jitomate Saladette" in productos_disponibles else 0,
+    )
 
     meses = sorted(df_oro["anio_mes"].unique().tolist())
     rango_meses = st.sidebar.select_slider(
         "📅 Ventana temporal de análisis:",
         options=meses,
-        value=(meses[max(0, len(meses) - 24)], meses[-1]),
+        value=(meses[0], meses[-1]),
     )
 
     moneda = st.sidebar.radio("💵 Moneda de visualización:", ["Pesos Mexicanos (MXN)", "Dólares Americanos (USD)"], index=0)
-    col_precio = "precio_promedio_mxn" if moneda.startswith("Pesos") else "precio_usd"
-    prefijo_moneda = "$" if moneda.startswith("Pesos") else "US$"
+    escala_precio = st.sidebar.radio(
+        "⚖️ Escala de comparación entre plazas:",
+        ["Equivalente por Kilogramo ($/kg)", "Nominal SNIIM (por caja / arpilla / kg)"],
+        index=0,
+        help="Guadalajara y Morelia suelen cotizar en SNIIM por caja o arpilla (9 a 50 kg). El modo equivalente divide entre el peso de cada presentación para comparar $/kg justo.",
+    )
+    codigo_moneda = "MXN" if moneda.startswith("Pesos") else "USD"
+    usar_equiv_kg = escala_precio.startswith("Equivalente")
+    if usar_equiv_kg:
+        col_precio = "precio_equiv_kg_mxn" if codigo_moneda == "MXN" else "precio_equiv_kg_usd"
+        col_mm3 = "media_movil_3m_kg"
+        sufijo_unidad = "/ kg"
+        etiqueta_eje = f"Precio ({codigo_moneda} / kg equiv.)"
+    else:
+        col_precio = "precio_promedio_mxn" if codigo_moneda == "MXN" else "precio_usd"
+        col_mm3 = "media_movil_3m"
+        sufijo_unidad = "/ lote SNIIM"
+        etiqueta_eje = f"Precio nominal ({codigo_moneda} / lote)"
+    prefijo_moneda = "$" if codigo_moneda == "MXN" else "US$"
 
     st.sidebar.markdown("---")
     st.sidebar.markdown("""
@@ -263,8 +380,8 @@ if not df_oro.empty:
 st.markdown(
     f"""
     <div class="tdl-hero">
-        <h1>🛒 Observatorio de Precios y Pronósticos Mayoristas — TDL Canastita</h1>
-        <p>Inteligencia agropecuaria certificada para Colima, Guadalajara y Morelia ·
+        <h1>🛒 TDL Canastita — Bolsa Agropecuaria Editorial (Occidente)</h1>
+        <p>Inteligencia de abasto certificada para Colima, Guadalajara y Morelia ·
         <strong>Adolfo Rodríguez</strong> (Ing. de Datos) &amp; <strong>Andrea Tairi Velázquez Gallardo</strong> (Análisis Estadístico)</p>
         <span class="tdl-pill">🏅 Sello TDL {_sello_cnt_sb}</span>
         <span class="tdl-pill">📊 {len(df_oro):,} meses certificados en Oro</span>
@@ -274,15 +391,30 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+if not df_oro.empty:
+    _items_ticker = []
+    for _p_tick in PRODUCTOS_BASE_CANASTITA:
+        _sub_tk = df_oro[(df_oro["ciudad"] == "Colima") & (df_oro["producto"] == _p_tick)].sort_values("fecha_dt")
+        if not _sub_tk.empty:
+            _u_tk = _sub_tk.iloc[-1]
+            _mm_tk = f" ({_u_tk['variacion_mom_pct']:+.1f}%)" if pd.notna(_u_tk["variacion_mom_pct"]) else ""
+            _nom_c = _p_tick.replace(" con semilla #5", " #5")
+            _items_ticker.append(f"{_nom_c}: <b>${_u_tk['precio_equiv_kg_mxn']:.2f}/kg</b>{_mm_tk}")
+    _fix_tk = df_oro["tipo_cambio_fix_promedio"].dropna().iloc[-1] if not df_oro["tipo_cambio_fix_promedio"].dropna().empty else 0.0
+    _items_ticker.append(f"Banxico FIX: <b>${_fix_tk:.2f}</b>")
+    st.markdown(
+        f'<div class="tdl-ticker"><b>PIZARRA COLIMA ($/kg)</b> &nbsp;|&nbsp; {" &nbsp;|&nbsp; ".join(_items_ticker)}</div>',
+        unsafe_allow_html=True,
+    )
 
 pestanas = st.tabs([
-    "📈 Visor de Precios y Mercado",
-    "🔬 Laboratorio de Pronósticos 2027",
-    "🛡️ Calidad de Datos, Cuarentena & SQA",
-    "🗺️ Mapa Geoespacial DENUE",
-    "⚗️ Experimento 2³ & Normas ISO",
-    "🧭 Mapa Multivariado & Sello TDL",
-    "🚀 Cierre E4: Hallazgos, Negocio & Demo Day",
+    "📈 Precios",
+    "🔬 Pronósticos",
+    "🛡️ Calidad & Demo",
+    "🗺️ Mapa DENUE",
+    "⚗️ Experimento & ISO",
+    "🧭 PCA & Sello TDL",
+    "🚀 Resumen E4 & ROI",
 ])
 
 # ================= PESTAÑA 1: VISOR DE PRECIOS =================
@@ -290,27 +422,44 @@ with pestanas[0]:
     if df_oro.empty:
         st.warning("No hay datos en Capa Oro.")
     else:
-        # Filtrar datos
-        mask_rango = (df_oro["anio_mes"] >= rango_meses[0]) & (df_oro["anio_mes"] <= rango_meses[1])
-        df_filtrado = df_oro[mask_rango & (df_oro["producto"] == producto_sel)].copy()
+        df_prod_todo = df_oro[df_oro["producto"] == producto_sel].copy()
+        mask_rango = (df_prod_todo["anio_mes"] >= rango_meses[0]) & (df_prod_todo["anio_mes"] <= rango_meses[1])
+        df_filtrado = df_prod_todo[mask_rango].copy()
 
-        if ciudad_sel != "Todas las Plazas (Comparativo)":
-            df_filtrado_plaza = df_filtrado[df_filtrado["ciudad"] == ciudad_sel].sort_values("fecha_dt")
-        else:
-            df_filtrado_plaza = df_filtrado[df_filtrado["ciudad"] == "Colima"].sort_values("fecha_dt")
+        plaza_objetivo = "Colima" if ciudad_sel == "Todas las Plazas (Comparativo)" else ciudad_sel
+        df_filtrado_plaza = df_filtrado[df_filtrado["ciudad"] == plaza_objetivo].sort_values("fecha_dt")
 
         if df_filtrado_plaza.empty:
-            st.warning(f"No se encontraron registros para {producto_sel} en el rango seleccionado.")
+            df_hist_plaza = df_prod_todo[df_prod_todo["ciudad"] == plaza_objetivo].sort_values("fecha_dt")
+            if not df_hist_plaza.empty:
+                st.info(
+                    f"ℹ️ En el rango seleccionado (`{rango_meses[0]}` a `{rango_meses[1]}`) no hubo registros nuevos de "
+                    f"**{producto_sel}** en **{plaza_objetivo}**. Se muestra su serie histórica disponible "
+                    f"(`{df_hist_plaza['anio_mes'].min()}` a `{df_hist_plaza['anio_mes'].max()}`)."
+                )
+                df_filtrado_plaza = df_hist_plaza
+            else:
+                st.info(
+                    f"ℹ️ El portal SNIIM no reporta cotizaciones históricas de **{producto_sel}** en **{plaza_objetivo}**. "
+                    "Se muestra **Colima** como referente principal y el comparativo regional disponible."
+                )
+                df_filtrado_plaza = df_filtrado[df_filtrado["ciudad"] == "Colima"].sort_values("fecha_dt")
+                if df_filtrado_plaza.empty:
+                    df_filtrado_plaza = df_prod_todo[df_prod_todo["ciudad"] == "Colima"].sort_values("fecha_dt")
+
+        if df_filtrado_plaza.empty:
+            st.warning(f"No se encontraron registros para {producto_sel}.")
         else:
             ult = df_filtrado_plaza.iloc[-1]
-            ant = df_filtrado_plaza.iloc[-2] if len(df_filtrado_plaza) > 1 else ult
+            pres_ult = str(ult.get("presentacion_dominante", "Kilogramo"))
+            peso_ult = float(ult.get("peso_presentacion_kg", 1.0))
 
             # Tarjetas de Métricas (KPIs)
             c1, c2, c3, c4, c5 = st.columns(5)
             c1.metric(
-                label=f"Precio Actual ({ult['ciudad']})",
-                value=f"{prefijo_moneda}{ult[col_precio]:.2f} / kg",
-                delta=f"{ult['variacion_mom_pct']:+.1f}% vs mes ant." if pd.notna(ult["variacion_mom_pct"]) else None,
+                label=f"Precio {ult['anio_mes']} ({ult['ciudad']})",
+                value=f"{prefijo_moneda}{ult[col_precio]:.2f} {sufijo_unidad}",
+                delta=f"{ult['variacion_mom_pct']:+.1f}% vs mes ant." if pd.notna(ult["variacion_mom_pct"]) else pres_ult,
             )
             c2.metric(
                 label="Variación Anual (YoY)",
@@ -320,7 +469,7 @@ with pestanas[0]:
             c3.metric(
                 label="Spread Mayorista (Máx - Mín)",
                 value=f"${ult['spread_mensual_mxn']:.2f} MXN",
-                delta=f"{ult['spread_pct']:.1f}% de amplitud",
+                delta=f"{ult['spread_pct']:.1f}% · {pres_ult}",
             )
             c4.metric(
                 label="Tipo de Cambio FIX",
@@ -352,11 +501,16 @@ with pestanas[0]:
                     st.warning("### 🟡 PRECIO ESTABLE\nPrecio en rango habitual de mercado.")
 
             with col_sem2:
+                nota_pres = (
+                    f" (`{pres_ult}`: `${ult['precio_promedio_mxn']:.2f}` lote -> `${ult['precio_equiv_kg_mxn']:.2f}/kg`)"
+                    if peso_ult > 1.0
+                    else f" (`{pres_ult}`)"
+                )
                 st.markdown(f"""
-                - **Precio actual observado:** `{prefijo_moneda}{precio_actual:.2f} / kg` en **{ult['nombre_plaza']}**.
-                - **Umbrales históricos de referencia:** Percentil 25: `{prefijo_moneda}{q25:.2f}` | Mediana: `{prefijo_moneda}{hist_precios.median():.2f}` | Percentil 75: `{prefijo_moneda}{q75:.2f}`.
-                - **Impacto para cocinas económicas (Luisiana) y tianguis:**  
-                  Revisar si conviene abastecer volumen para 3-4 semanas o adquirir únicamente inventario justo a tiempo para mitigar merma por perecibilidad.
+                - **Precio actual observado:** `{prefijo_moneda}{precio_actual:.2f} {sufijo_unidad}` en **{ult['nombre_plaza']}**{nota_pres}.
+                - **Umbrales históricos de referencia ({len(df_filtrado_plaza)} meses):** Percentil 25: `{prefijo_moneda}{q25:.2f}` | Mediana: `{prefijo_moneda}{hist_precios.median():.2f}` | Percentil 75: `{prefijo_moneda}{q75:.2f}`.
+                - **Impacto para cocinas económicas (*Restaurante Luisiana*) y tianguis:**  
+                  Si el semáforo marca Verde, conviene asegurar volumen o pactar precio semanal; si marca Rojo, comprar justo a tiempo para evitar merma.
                 """)
 
             st.markdown("---")
@@ -365,34 +519,65 @@ with pestanas[0]:
             col_g1, col_g2 = st.columns(2)
 
             with col_g1:
-                st.subheader(f"📊 Evolución Histórica: {producto_sel}")
-                fig1, ax1 = plt.subplots(figsize=(8, 4.5))
-                ax1.plot(df_filtrado_plaza["fecha_dt"], df_filtrado_plaza[col_precio], label="Precio Mensual", color="#1f77b4", lw=2, marker=".")
-                if "media_movil_3m" in df_filtrado_plaza.columns and moneda.startswith("Pesos"):
-                    ax1.plot(df_filtrado_plaza["fecha_dt"], df_filtrado_plaza["media_movil_3m"], label="Media Móvil 3M", color="#ff7f0e", linestyle="--")
-                ax1.set_ylabel(f"Precio ({moneda[:3]} / kg)")
-                ax1.grid(True, linestyle=":", alpha=0.6)
-                ax1.legend(loc="upper left")
+                st.subheader(f"📊 Evolución: {producto_sel} ({ult['ciudad']})")
+                fig1, ax1 = plt.subplots(figsize=(8, 4.4))
+                ax1.plot(df_filtrado_plaza["fecha_dt"], df_filtrado_plaza[col_precio], label=f"Precio ({sufijo_unidad})", color="#0369a1", lw=2.2, marker="o", markersize=3.5)
+                if col_mm3 in df_filtrado_plaza.columns and len(df_filtrado_plaza) >= 3:
+                    ax1.plot(df_filtrado_plaza["fecha_dt"], df_filtrado_plaza[col_mm3], label="Media Móvil 3M", color="#c2410c", linestyle="--", lw=1.8)
+                ax1.axhline(q25, color="#15803d", linestyle=":", lw=1.2, alpha=0.85, label="P25")
+                ax1.axhline(q75, color="#b91c1c", linestyle=":", lw=1.2, alpha=0.85, label="P75")
+                ax1.set_ylabel(etiqueta_eje)
+                _estilizar_figura(fig1, ax1)
+                _formatear_eje_fechas(ax1)
+                ax1.legend(loc="upper left", facecolor="#ffffff", edgecolor="#dfd8ca", labelcolor="#1c1917", fontsize=8.5)
+                fig1.tight_layout()
                 st.pyplot(fig1)
                 plt.close(fig1)
 
             with col_g2:
-                st.subheader(f"🗺️ Comparativo Regional de Plazas: {producto_sel}")
-                fig2, ax2 = plt.subplots(figsize=(8, 4.5))
-                colores_plazas = {"Colima": "#2ca02c", "Guadalajara": "#1f77b4", "Morelia": "#d62728"}
+                st.subheader(f"🗺️ Comparativo Regional ({'Equivalente $/kg' if usar_equiv_kg else 'Nominal SNIIM'})")
+                fig2, ax2 = plt.subplots(figsize=(8, 4.4))
+                colores_plazas = {"Colima": "#15803d", "Guadalajara": "#0369a1", "Morelia": "#c2410c"}
 
+                plazas_con_datos = 0
                 for ciudad_nombre in ["Colima", "Guadalajara", "Morelia"]:
                     sub_c = df_filtrado[df_filtrado["ciudad"] == ciudad_nombre].sort_values("fecha_dt")
+                    if sub_c.empty:
+                        sub_c = df_prod_todo[df_prod_todo["ciudad"] == ciudad_nombre].sort_values("fecha_dt")
                     if not sub_c.empty:
-                        ax2.plot(sub_c["fecha_dt"], sub_c[col_precio], label=f"{ciudad_nombre}", color=colores_plazas.get(ciudad_nombre, "gray"), lw=1.8)
+                        plazas_con_datos += 1
+                        pres_c = str(sub_c["presentacion_dominante"].mode().iloc[0])
+                        ax2.plot(
+                            sub_c["fecha_dt"],
+                            sub_c[col_precio],
+                            label=f"{ciudad_nombre} ({pres_c})",
+                            color=colores_plazas.get(ciudad_nombre, "#57534e"),
+                            lw=2.0,
+                        )
 
-                ax2.set_ylabel(f"Precio ({moneda[:3]} / kg)")
-                ax2.grid(True, linestyle=":", alpha=0.6)
-                ax2.legend(loc="upper left")
+                ax2.set_ylabel(etiqueta_eje)
+                _estilizar_figura(fig2, ax2)
+                _formatear_eje_fechas(ax2)
+                ax2.legend(loc="upper left", facecolor="#ffffff", edgecolor="#dfd8ca", labelcolor="#1c1917", fontsize=8.2)
+                fig2.tight_layout()
                 st.pyplot(fig2)
                 plt.close(fig2)
 
-            st.caption("Fuente de datos: SNIIM (Secretaría de Economía) y API SIE de Banco de México, procesados y certificados en Capa Oro.")
+            with st.expander("📋 Tabla comparativa rápida de los 6 insumos base en Occidente ($/kg equivalente)", expanded=False):
+                _filas_6 = []
+                for _p6 in PRODUCTOS_BASE_CANASTITA:
+                    _row6 = {"Insumo Base": _p6}
+                    for _c6 in ["Colima", "Guadalajara", "Morelia"]:
+                        _s6 = df_oro[(df_oro["producto"] == _p6) & (df_oro["ciudad"] == _c6)].sort_values("fecha_dt")
+                        if not _s6.empty:
+                            _u6 = _s6.iloc[-1]
+                            _row6[f"{_c6} ($/kg)"] = f"${_u6['precio_equiv_kg_mxn']:.2f} ({_u6['anio_mes']})"
+                        else:
+                            _row6[f"{_c6} ($/kg)"] = "No reportado"
+                    _filas_6.append(_row6)
+                st.dataframe(pd.DataFrame(_filas_6), width="stretch", hide_index=True)
+
+            st.caption("Fuente: SNIIM (Secretaría de Economía) y Banxico SIE (SF43718 / SP1). La escala equivalente divide las cotizaciones por caja o arpilla entre su peso oficial para comparar $/kg justo entre plazas.")
 
 # ================= PESTAÑA 2: LABORATORIO DE PRONÓSTICOS =================
 with pestanas[1]:
@@ -429,24 +614,26 @@ with pestanas[1]:
         sub_hist = df_oro[(df_oro["plaza_id"] == 80) & (df_oro["producto"] == prod_lab_sel)].sort_values("fecha_dt")
 
         fig_pron, ax_pron = plt.subplots(figsize=(10, 4.5))
-        ax_pron.plot(sub_hist["fecha_dt"], sub_hist["precio_promedio_mxn"], label="Histórico Observado (2022-2026)", color="#1f77b4", lw=2)
+        ax_pron.plot(sub_hist["fecha_dt"], sub_hist["precio_promedio_mxn"], label="Histórico Observado (2022-2026)", color="#15803d", lw=2.2)
 
         fechas_p_dt = pd.to_datetime(sub_pron["fecha"])
         fechas_linea = [sub_hist["fecha_dt"].iloc[-1]] + list(fechas_p_dt)
         precios_linea = [sub_hist["precio_promedio_mxn"].iloc[-1]] + list(sub_pron["precio_pronosticado_mxn"])
 
-        ax_pron.plot(fechas_linea, precios_linea, label=f"Pronóstico ({ganador_row['modelo']})", color="#d62728", linestyle="--", lw=2, marker="o")
+        ax_pron.plot(fechas_linea, precios_linea, label=f"Pronóstico ({ganador_row['modelo']})", color="#c2410c", linestyle="--", lw=2.2, marker="o")
         ax_pron.fill_between(
             fechas_p_dt,
             sub_pron["limite_inferior_95_mxn"],
             sub_pron["limite_superior_95_mxn"],
-            color="pink",
-            alpha=0.4,
+            color="#c2410c",
+            alpha=0.18,
             label="Intervalo de Confianza al 95%",
         )
         ax_pron.set_ylabel("Precio (MXN / kg)")
-        ax_pron.grid(True, linestyle=":", alpha=0.6)
-        ax_pron.legend(loc="upper left")
+        _estilizar_figura(fig_pron, ax_pron)
+        _formatear_eje_fechas(ax_pron)
+        ax_pron.legend(loc="upper left", facecolor="#ffffff", edgecolor="#dfd8ca", labelcolor="#1c1917", fontsize=8.8)
+        fig_pron.tight_layout()
         st.pyplot(fig_pron)
         plt.close(fig_pron)
 
@@ -767,9 +954,23 @@ with pestanas[3]:
                 st.dataframe(resumen_anillos, width="stretch", hide_index=True)
 
         with col_geo_r:
-            st.subheader("📋 Muestra Pública DENUE (Cero PII)")
-            cols_ver = ["nombre_comercial", "categoria_canastita", "colonia", "nombre_municipio_geo", "distancia_central_abasto_km"]
-            st.dataframe(df_geo_f[cols_ver].head(15), width="stretch", hide_index=True)
+            st.subheader("📋 Directorio Público DENUE (Sin Teléfonos · LFPDPPP)")
+            df_dir_view = df_geo_f[["nombre_comercial", "categoria_canastita", "colonia", "distancia_central_abasto_km", "latitud", "longitud"]].head(15).copy()
+            df_dir_view["google_maps"] = df_dir_view.apply(
+                lambda r: f"https://www.google.com/maps?q={r['latitud']},{r['longitud']}", axis=1
+            )
+            st.dataframe(
+                df_dir_view[["nombre_comercial", "categoria_canastita", "colonia", "distancia_central_abasto_km", "google_maps"]],
+                width="stretch",
+                hide_index=True,
+                column_config={
+                    "google_maps": st.column_config.LinkColumn("Google Maps", display_text="Abrir mapa"),
+                },
+            )
+        st.info(
+            "🔒 **Cumplimiento LFPDPPP (Cero Datos Personales):** Por ley y auditoría automática Puerta 2 CI, no almacenamos ni mostramos "
+            "teléfonos ni correos de proveedores; el directorio publica únicamente el registro comercial abierto de INEGI DENUE y su enlace de coordenadas en Google Maps."
+        )
 
 # ================= PESTAÑA 5: EXPERIMENTO 2^3 & NORMAS ISO =================
 with pestanas[4]:
@@ -886,22 +1087,22 @@ with pestanas[5]:
 
         fig_pca, ax_pca = plt.subplots(figsize=(9.5, 5.2))
         col_grupo = "ciudad" if color_por.startswith("Plaza") else "producto"
-        paleta_pca = ["#2ca02c", "#1f77b4", "#d62728", "#9467bd", "#ff7f0e", "#8c564b"]
+        paleta_pca = ["#15803d", "#0369a1", "#c2410c", "#7e22ce", "#ca8a04", "#0f766e"]
         grupos_ord = sorted(df_plot_pca[col_grupo].unique().tolist())
         for idx_g, g_nom in enumerate(grupos_ord):
             sub_g = df_plot_pca[df_plot_pca[col_grupo] == g_nom]
             col_hex = paleta_pca[idx_g % len(paleta_pca)]
-            ax_pca.scatter(sub_g["PC1"], sub_g["PC2"], s=28, alpha=0.55, color=col_hex, label=f"{g_nom} ({len(sub_g)})")
+            ax_pca.scatter(sub_g["PC1"], sub_g["PC2"], s=28, alpha=0.68, color=col_hex, label=f"{g_nom} ({len(sub_g)})")
             cx, cy = float(sub_g["PC1"].mean()), float(sub_g["PC2"].mean())
-            ax_pca.scatter([cx], [cy], s=140, color=col_hex, edgecolor="#1a202c", marker="D", zorder=6)
+            ax_pca.scatter([cx], [cy], s=140, color=col_hex, edgecolor="#ffffff", marker="D", zorder=6)
 
-        ax_pca.axhline(0, color="#a0aec0", lw=1.0, linestyle="--")
-        ax_pca.axvline(0, color="#a0aec0", lw=1.0, linestyle="--")
+        ax_pca.axhline(0, color="#a8a29e", lw=1.0, linestyle="--")
+        ax_pca.axvline(0, color="#a8a29e", lw=1.0, linestyle="--")
         ax_pca.set_xlabel(f"PC1 ({pca_info.get('varianza_pc1_pct', 0):.1f}% var.) - Nivel de Precio, Volatilidad y Escala")
         ax_pca.set_ylabel(f"PC2 ({pca_info.get('varianza_pc2_pct', 0):.1f}% var.) - Choque Estacional e Inflacionario (MoM/YoY)")
         ax_pca.set_title("Mapa Multivariado de Perfiles Mayoristas en Occidente (PC1 vs PC2)", fontweight="bold")
-        ax_pca.grid(True, linestyle=":", alpha=0.45)
-        ax_pca.legend(loc="upper left", ncol=2, fontsize=8.5)
+        _estilizar_figura(fig_pca, ax_pca)
+        ax_pca.legend(loc="upper left", ncol=2, facecolor="#ffffff", edgecolor="#dfd8ca", labelcolor="#1c1917", fontsize=8.5)
         fig_pca.tight_layout()
         st.pyplot(fig_pca)
         plt.close(fig_pca)

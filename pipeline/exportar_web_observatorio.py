@@ -12,6 +12,7 @@ el portal web interactivo standalone `observatorio/index.html`.
 import json
 import math
 from pathlib import Path
+import re
 import sys
 from typing import Any, Dict, List, Optional
 
@@ -69,23 +70,66 @@ def _leer_json(ruta: Path) -> Dict[str, Any]:
     return _sanear_json(data)
 
 
+def _extraer_peso_kg(presentacion: Any) -> float:
+    """Extrae peso en kilogramos desde la cadena SNIIM (ej. 'Caja de 14 kg.' -> 14.0)."""
+    txt = str(presentacion or "").strip().lower()
+    m = re.search(r"(\d+(?:\.\d+)?)\s*kg", txt)
+    if m:
+        val = float(m.group(1))
+        if val > 0:
+            return val
+    return 1.0
+
+
+def _mapa_presentaciones_plata(raiz: Path) -> Dict[tuple, tuple]:
+    """Calcula presentacion dominante y peso promedio en kg por (anio_mes, ciudad, producto)."""
+    ruta_plata = raiz / "data" / "plata" / "canasta_occidente_plata.csv"
+    if not ruta_plata.exists():
+        return {}
+    df_p = pd.read_csv(
+        ruta_plata,
+        usecols=["anio_mes", "ciudad", "producto", "presentacion"],
+        low_memory=False,
+    )
+    df_p = df_p[df_p["producto"].isin(PRODUCTOS_BASE)].copy()
+    df_p["peso_kg"] = df_p["presentacion"].map(_extraer_peso_kg)
+
+    mapa: Dict[tuple, tuple] = {}
+    for clave, grp in df_p.groupby(["anio_mes", "ciudad", "producto"]):
+        pres_dom = str(grp["presentacion"].mode().iloc[0]) if not grp["presentacion"].dropna().empty else "Kilogramo"
+        peso_med = float(grp["peso_kg"].median()) if not grp["peso_kg"].dropna().empty else 1.0
+        mapa[(str(clave[0]), str(clave[1]), str(clave[2]))] = (pres_dom, peso_med if peso_med > 0 else 1.0)
+    return mapa
+
+
 def _exportar_oro_y_plata(raiz: Path) -> Dict[str, Any]:
-    """Extrae registros mensuales de Capa Oro (6 productos base) y conteo de Plata."""
+    """Extrae registros mensuales de Capa Oro (6 productos base) con precio equivalente por kg."""
     ruta_oro = raiz / "data" / "oro" / "canasta_occidente_oro.csv"
     ruta_plata = raiz / "data" / "plata" / "canasta_occidente_plata.csv"
     total_plata = int(len(pd.read_csv(ruta_plata, usecols=["producto"]))) if ruta_plata.exists() else 0
+    mapa_pres = _mapa_presentaciones_plata(raiz)
 
     df_oro = pd.read_csv(ruta_oro)
     df_base = df_oro[df_oro["producto"].isin(PRODUCTOS_BASE)].sort_values(["anio_mes", "ciudad", "producto"])
     registros = []
     for _, row in df_base.iterrows():
+        clave = (str(row["anio_mes"]), str(row["ciudad"]), str(row["producto"]))
+        pres_dom, peso_kg = mapa_pres.get(clave, ("Kilogramo", 1.0))
+        mxn = _num_o_none(row["precio_promedio_mxn"], 2)
+        usd = _num_o_none(row["precio_usd"], 3)
+        mm3 = _num_o_none(row.get("media_movil_3m"), 2)
         registros.append({
-            "m": str(row["anio_mes"]),
-            "c": str(row["ciudad"]),
-            "p": str(row["producto"]),
-            "mxn": _num_o_none(row["precio_promedio_mxn"], 2),
-            "usd": _num_o_none(row["precio_usd"], 3),
-            "mm3": _num_o_none(row.get("media_movil_3m"), 2),
+            "m": clave[0],
+            "c": clave[1],
+            "p": clave[2],
+            "pres": pres_dom,
+            "kg": round(peso_kg, 2),
+            "mxn": mxn,
+            "usd": usd,
+            "mxn_kg": _num_o_none(mxn / peso_kg, 2) if mxn is not None else None,
+            "usd_kg": _num_o_none(usd / peso_kg, 3) if usd is not None else None,
+            "mm3": mm3,
+            "mm3_kg": _num_o_none(mm3 / peso_kg, 2) if mm3 is not None else None,
             "sp": _num_o_none(row.get("spread_pct"), 1),
             "smxn": _num_o_none(row.get("spread_mensual_mxn"), 2),
             "mom": _num_o_none(row.get("variacion_mom_pct"), 1),

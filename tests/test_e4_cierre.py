@@ -76,6 +76,8 @@ def test_portal_web_observatorio_datos_validos():
     assert "NaN" not in crudo
     objeto = json.loads(crudo[len("window.TDL_DATA = "):-1])
     assert objeto["oro"]["total_filas_oro"] >= 900
+    primero = objeto["oro"]["registros"][0]
+    assert {"pres", "kg", "mxn_kg", "usd_kg"}.issubset(primero.keys())
     assert {"bronce", "cuarentena", "plata", "oro"}.issubset(objeto["capas"].keys())
     for capa_k in ("bronce", "cuarentena", "plata", "oro"):
         assert len(objeto["capas"][capa_k]["muestras"]) >= 1

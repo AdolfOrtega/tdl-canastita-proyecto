@@ -19,6 +19,7 @@ def test_tablero_renderiza_7_pestanas_sin_excepciones():
     assert len(at.exception) == 0, f"Excepciones en renderizado inicial: {at.exception}"
     assert len(at.tabs) == 7
     assert len(at.metric) >= 28
+    assert len(at.sidebar.selectbox[1].options) == 6
 
 
 def test_tablero_interaccion_filtros_mapa_y_pca():
@@ -30,8 +31,15 @@ def test_tablero_interaccion_filtros_mapa_y_pca():
     at.sidebar.radio[0].set_value("Dólares Americanos (USD)").run()
     assert len(at.exception) == 0
 
-    # Cambiar plaza en barra lateral
-    for plaza in ["Todas las Plazas (Comparativo)", "Guadalajara", "Morelia", "Colima"]:
+    # Probar escala Nominal SNIIM vs Equivalente por kg
+    at.sidebar.radio[1].set_value("Nominal SNIIM (por caja / arpilla / kg)").run()
+    assert len(at.exception) == 0
+    at.sidebar.radio[1].set_value("Equivalente por Kilogramo ($/kg)").run()
+    assert len(at.exception) == 0
+
+    # Probar combinacion critica Morelia/Guadalajara + Cebolla Bola sin pantallas vacias
+    at.sidebar.selectbox[1].set_value("Cebolla Bola").run()
+    for plaza in ["Morelia", "Guadalajara", "Todas las Plazas (Comparativo)", "Colima"]:
         at.sidebar.selectbox[0].set_value(plaza).run()
         assert len(at.exception) == 0
 
@@ -59,3 +67,8 @@ def test_tablero_interaccion_filtros_mapa_y_pca():
     at.slider[0].set_value(50000).run()
     assert len(at.exception) == 0
     assert any("Ejecutar Pipeline Medallion" in b.label for b in at.button)
+
+    # Verificar que al activar catalogo secundario SNIIM aparezcan los demas productos
+    at.sidebar.checkbox[0].set_value(True).run()
+    assert len(at.exception) == 0
+    assert len(at.sidebar.selectbox[1].options) > 6
