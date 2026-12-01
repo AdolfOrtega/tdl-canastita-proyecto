@@ -14,3 +14,5 @@ numero,fecha,tipo,fase_introducido,fase_eliminado,minutos_correccion,defecto_ori
 13,2026-11-27,sintaxis,codigo,pruebas,10,,Python 3.12 emitio SyntaxWarning por secuencias LaTeX sin escapar dentro del reporte markdown de analisis_multivariado_e3.py; se escaparon barras invertidas dejando 0 warnings
 14,2026-11-27,entorno,codigo,revision,10,,Al considerar PowerTransformer de scikit-learn (ausente en requirements.txt) se reemplazo por scipy.stats.yeojohnson ya incluido evitando dependencias nuevas en CI
 15,2026-11-27,documentacion,codigo,revision,10,,Auditoria de calidad post-E3 detecto referencia antigua a serie Banxico SF60653 en diccionario_datos.md frente a SF43718 usada en macro_api.py; se homologo a SF43718 y se actualizo cierre_auditoria.md y retrospectiva PSP
+
+16,2026-12-01,interfaz,codigo,revision,10,,Conclusion ADF en Tab 2 de tablero/app.py mostraba etiqueta fija I(1) para todos los productos aunque Jitomate Saladette y Limon #5 son I(0) en niveles; se corrigio lectura dinamica del diccionario adf_data

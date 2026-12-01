@@ -16,7 +16,7 @@
     {
       "criterio": "Cobertura pruebas automaticas (CI >= 60%)",
       "umbral": ">= 60%",
-      "medido": "7 modulos test + CI Puerta 2",
+      "medido": "8 modulos test + CI Puerta 2",
       "cumple": true
     },
     {

@@ -40,7 +40,7 @@ HORAS_PLANEADAS_POR_ETAPA = {
 
 
 def clasificar_etapa(fecha_str: str) -> str:
-    """Asigna una fecha ISO (YYYY-MM-DD) a su etapa correspondiente (E0..E3)."""
+    """Asigna una fecha ISO (YYYY-MM-DD) a su etapa correspondiente (E0..E4)."""
     f = str(fecha_str).strip()
     if f <= "2026-11-06":
         return "E0"
@@ -48,7 +48,9 @@ def clasificar_etapa(fecha_str: str) -> str:
         return "E1"
     if f <= "2026-11-23":
         return "E2"
-    return "E3"
+    if f <= "2026-11-30":
+        return "E3"
+    return "E4"
 
 
 def _normalizar_fase(fase: str) -> str:
@@ -126,18 +128,21 @@ def calcular_resumen_psp(df_t: pd.DataFrame, df_d: pd.DataFrame) -> Dict[str, An
             "defectos_por_hora": round(densidad_def_h, 3),
         })
 
+    df_t_e03 = df_t[df_t["etapa"].isin(etapas_orden)]
+    df_d_e03 = df_d[df_d["etapa"].isin(etapas_orden)]
+
     fases_orden = ["planeacion", "diseno", "codigo", "revision", "pruebas"]
     por_fase = []
     for f in fases_orden:
         por_fase.append({
             "fase": f,
-            "inyectados": int((df_d["inyectado_norm"] == f).sum()),
-            "eliminados": int((df_d["eliminado_norm"] == f).sum()),
-            "minutos_correccion_total": int(df_d.loc[df_d["eliminado_norm"] == f, "minutos_correccion"].sum()),
+            "inyectados": int((df_d_e03["inyectado_norm"] == f).sum()),
+            "eliminados": int((df_d_e03["eliminado_norm"] == f).sum()),
+            "minutos_correccion_total": int(df_d_e03.loc[df_d_e03["eliminado_norm"] == f, "minutos_correccion"].sum()),
         })
 
     por_tipo = []
-    for tipo, grp in df_d.groupby("tipo"):
+    for tipo, grp in df_d_e03.groupby("tipo"):
         por_tipo.append({
             "tipo": str(tipo),
             "conteo": int(len(grp)),
@@ -146,25 +151,58 @@ def calcular_resumen_psp(df_t: pd.DataFrame, df_d: pd.DataFrame) -> Dict[str, An
         })
     por_tipo.sort(key=lambda x: x["conteo"], reverse=True)
 
-    tot_h_adolfo = float(df_t.loc[df_t["integrante"] == "Adolfo", "horas_netas"].sum())
-    tot_h_andrea = float(df_t.loc[df_t["integrante"] == "Andrea", "horas_netas"].sum())
-    tot_def = int(len(df_d))
-    tot_temp = int(df_d["eliminado_norm"].isin(["planeacion", "diseno", "codigo", "revision"]).sum())
+    tot_h_adolfo = float(df_t_e03.loc[df_t_e03["integrante"] == "Adolfo", "horas_netas"].sum())
+    tot_h_andrea = float(df_t_e03.loc[df_t_e03["integrante"] == "Andrea", "horas_netas"].sum())
+    tot_def = int(len(df_d_e03))
+    tot_temp = int(df_d_e03["eliminado_norm"].isin(["planeacion", "diseno", "codigo", "revision"]).sum())
     exactitud_est_global = 100.0 - float(np.mean([abs(r["error_estimacion_pct"]) for r in tabla_etapas]))
+
+    sub_t_e4 = df_t[df_t["etapa"] == "E4"]
+    sub_d_e4 = df_d[df_d["etapa"] == "E4"]
+    h_e4_adolfo = float(sub_t_e4.loc[sub_t_e4["integrante"] == "Adolfo", "horas_netas"].sum())
+    h_e4_andrea = float(sub_t_e4.loc[sub_t_e4["integrante"] == "Andrea", "horas_netas"].sum())
+    h_e4_tot = h_e4_adolfo + h_e4_andrea
+    n_def_e4 = int(len(sub_d_e4))
+    tempranos_e4 = int(sub_d_e4["eliminado_norm"].isin(["planeacion", "diseno", "codigo", "revision"]).sum())
+
+    all_h_adolfo = float(df_t.loc[df_t["integrante"] == "Adolfo", "horas_netas"].sum())
+    all_h_andrea = float(df_t.loc[df_t["integrante"] == "Andrea", "horas_netas"].sum())
+    all_def = int(len(df_d))
+    all_temp = int(df_d["eliminado_norm"].isin(["planeacion", "diseno", "codigo", "revision"]).sum())
 
     return {
         "fecha_generacion_utc": datetime.now(timezone.utc).isoformat(),
         "totales_acumulados": {
-            "sesiones_totales": int(len(df_t)),
+            "sesiones_totales": int(len(df_t_e03)),
             "horas_adolfo": round(tot_h_adolfo, 2),
             "horas_andrea": round(tot_h_andrea, 2),
             "horas_equipo": round(tot_h_adolfo + tot_h_andrea, 2),
-            "defectos_adolfo": int((df_d["integrante"] == "Adolfo").sum()),
-            "defectos_andrea": int((df_d["integrante"] == "Andrea").sum()),
+            "defectos_adolfo": int((df_d_e03["integrante"] == "Adolfo").sum()),
+            "defectos_andrea": int((df_d_e03["integrante"] == "Andrea").sum()),
             "defectos_totales": tot_def,
-            "minutos_retrabajo_totales": int(df_d["minutos_correccion"].sum()),
+            "minutos_retrabajo_totales": int(df_d_e03["minutos_correccion"].sum()),
             "review_yield_global_pct": round((tot_temp / tot_def * 100.0) if tot_def else 0.0, 2),
             "exactitud_estimacion_media_pct": round(exactitud_est_global, 2),
+        },
+        "resumen_e4": {
+            "etapa": "E4",
+            "horas_reales_adolfo": round(h_e4_adolfo, 2),
+            "horas_reales_andrea": round(h_e4_andrea, 2),
+            "horas_reales_equipo": round(h_e4_tot, 2),
+            "defectos_totales": n_def_e4,
+            "eliminados_antes_pruebas": tempranos_e4,
+            "review_yield_pct": round((tempranos_e4 / n_def_e4 * 100.0) if n_def_e4 else 0.0, 2),
+        },
+        "totales_proyecto_e0_e4": {
+            "sesiones_totales": int(len(df_t)),
+            "horas_adolfo": round(all_h_adolfo, 2),
+            "horas_andrea": round(all_h_andrea, 2),
+            "horas_equipo": round(all_h_adolfo + all_h_andrea, 2),
+            "defectos_adolfo": int((df_d["integrante"] == "Adolfo").sum()),
+            "defectos_andrea": int((df_d["integrante"] == "Andrea").sum()),
+            "defectos_totales": all_def,
+            "minutos_retrabajo_totales": int(df_d["minutos_correccion"].sum()),
+            "review_yield_global_pct": round((all_temp / all_def * 100.0) if all_def else 0.0, 2),
         },
         "evolucion_etapas": tabla_etapas,
         "defectos_por_fase": por_fase,

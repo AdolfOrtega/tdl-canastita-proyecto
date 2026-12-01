@@ -1,7 +1,7 @@
 {
-  "fecha_evaluacion_utc": "2026-11-27T21:29:04.242652+00:00",
+  "fecha_evaluacion_utc": "2026-12-01T21:38:25.277774+00:00",
   "norma": "ISO/IEC 25012",
-  "registros_oro": 967,
+  "registros_oro": 969,
   "completitud_obligatoria_pct": 100.0,
   "completitud_global_pct": 98.62,
   "trazabilidad_pct": 100.0,
@@ -22,7 +22,7 @@
     {
       "caracteristica": "Completitud",
       "categoria": "Inherente",
-      "valor": "100.0% obligatoria / 98.62% global en 967 filas",
+      "valor": "100.0% obligatoria / 98.62% global en 969 filas",
       "puntaje_pct": 100.0
     },
     {
@@ -40,8 +40,8 @@
     {
       "caracteristica": "Actualidad",
       "categoria": "Inherente / Sist.",
-      "valor": "Ultimo periodo 2026-11 al dia con captura diaria (2026-11)",
-      "puntaje_pct": 100.0
+      "valor": "Ultimo periodo 2026-11 al dia con captura diaria (2026-12)",
+      "puntaje_pct": 85.0
     },
     {
       "caracteristica": "Accesibilidad",
@@ -64,7 +64,7 @@
     {
       "caracteristica": "Eficiencia",
       "categoria": "Inherente / Sist.",
-      "valor": "Oro Parquet reduce 76.32% frente a CSV (73.3 vs 309.8 KB)",
+      "valor": "Oro Parquet reduce 76.37% frente a CSV (73.3 vs 310.4 KB)",
       "puntaje_pct": 95.0
     },
     {
@@ -98,5 +98,5 @@
       "puntaje_pct": 100.0
     }
   ],
-  "puntaje_global_pct": 99.67
+  "puntaje_global_pct": 98.67
 }

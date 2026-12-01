@@ -1,17 +1,17 @@
 {
-  "fecha_evaluacion_utc": "2026-11-27T21:29:04.235138+00:00",
+  "fecha_evaluacion_utc": "2026-12-01T21:38:25.266769+00:00",
   "norma": "ISO/IEC 25010",
   "seguridad_hallazgos_secretos": 0,
   "seguridad_hallazgos_pii": 0,
   "portabilidad_rutas_locales": 0,
   "fiabilidad_detalle": {
-    "total_corridas_bitacora": 73,
-    "corridas_produccion_diario": 66,
-    "exitos_produccion": 66,
+    "total_corridas_bitacora": 85,
+    "corridas_produccion_diario": 78,
+    "exitos_produccion": 78,
     "fallas_produccion": 0,
     "disponibilidad_prod_pct": 100.0,
-    "horas_monitoreo_produccion": 476.2,
-    "mtbf_horas_cota_inferior": 476.18,
+    "horas_monitoreo_produccion": 577.6,
+    "mtbf_horas_cota_inferior": 577.64,
     "mttr_horas": 0.0,
     "fallas_historicas_setup_e0": 2
   },
@@ -19,7 +19,7 @@
     "archivos_python_analizados": 19,
     "total_funciones": 113,
     "funciones_documentadas_pct": 95.58,
-    "complejidad_ciclomatica_promedio": 4.39,
+    "complejidad_ciclomatica_promedio": 4.42,
     "complejidad_maxima_funcion": 19,
     "evidencia_cobertura_presente": true
   },
@@ -60,7 +60,7 @@
       "id": 5,
       "caracteristica": "Fiabilidad",
       "metrica": "Disponibilidad operativa medida A = MTBF/(MTBF+MTTR) y Puerta 1 con cuarentena",
-      "valor_medido": "100.0% (66/66 corridas diarias en 476.2h; MTTR=0h)",
+      "valor_medido": "100.0% (78/78 corridas diarias en 577.6h; MTTR=0h)",
       "umbral_objetivo": ">= 95.0%",
       "calificacion_pct": 100.0
     },
@@ -68,7 +68,7 @@
       "id": 6,
       "caracteristica": "Seguridad",
       "metrica": "Secretos expuestos en codigo/datos y cumplimiento LFPDPPP (cero PII)",
-      "valor_medido": "0 secretos expuestos y 0 columnas PII en 135 archivos",
+      "valor_medido": "0 secretos expuestos y 0 columnas PII en 150 archivos",
       "umbral_objetivo": "0 secretos y 0 PII",
       "calificacion_pct": 100.0
     },
@@ -76,7 +76,7 @@
       "id": 7,
       "caracteristica": "Mantenibilidad",
       "metrica": "Complejidad ciclomatica promedio de McCabe y tasa de docstrings en funciones",
-      "valor_medido": "CC promedio = 4.39, docstrings = 95.58% (113 funciones)",
+      "valor_medido": "CC promedio = 4.42, docstrings = 95.58% (113 funciones)",
       "umbral_objetivo": "CC promedio <= 6 y doc >= 80%",
       "calificacion_pct": 97.79
     },

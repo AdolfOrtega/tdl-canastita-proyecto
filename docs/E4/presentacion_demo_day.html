@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TDL Canastita — Demo Day (E4)</title>
+  <style>
+    :root {
+      --navy: #1b396a;
+      --navy-dark: #102547;
+      --gold: #d4af37;
+      --green: #227a4b;
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #1a202c;
+      --muted: #4a5568;
+      --border: #d9e2ec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--navy-dark);
+      color: var(--text);
+      overflow: hidden;
+    }
+    .deck {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 2.2rem 3rem 3.4rem 3rem;
+      background: var(--bg);
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .slide.active { display: flex; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--gold);
+      padding-bottom: 0.6rem;
+    }
+    .topbar .tag {
+      background: var(--navy);
+      color: #fff;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .topbar .timer {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    h1 {
+      margin: 0.6rem 0 0.3rem 0;
+      color: var(--navy);
+      font-size: 2.15rem;
+      line-height: 1.15;
+    }
+    h2 {
+      margin: 0.25rem 0 0.6rem 0;
+      color: var(--navy);
+      font-size: 1.35rem;
+    }
+    .subtitle {
+      font-size: 1.08rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.4rem;
+      align-items: center;
+      flex: 1;
+      min-height: 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.1rem;
+      flex: 1;
+      align-items: stretch;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--navy);
+      border-radius: 12px;
+      padding: 1.15rem 1.3rem;
+      box-shadow: 0 4px 14px rgba(16, 37, 71, 0.06);
+    }
+    .card.gold { border-top-color: var(--gold); }
+    .card.green { border-top-color: var(--green); }
+    .kpi {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0.2rem 0;
+    }
+    .kpi.green { color: var(--green); }
+    ul {
+      margin: 0.4rem 0 0 0;
+      padding-left: 1.2rem;
+      line-height: 1.5;
+      font-size: 1.02rem;
+    }
+    li { margin-bottom: 0.45rem; }
+    .img-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      max-height: 62vh;
+      box-shadow: 0 4px 14px rgba(16, 37, 71, 0.06);
+    }
+    .img-box img {
+      max-width: 100%;
+      max-height: 53vh;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+    .img-caption {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+      text-align: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 600;
+    }
+    .hero-box {
+      background: linear-gradient(135deg, var(--navy) 0%, #274f91 100%);
+      color: #fff;
+      padding: 1.5rem 2rem;
+      border-radius: 14px;
+      border-left: 8px solid var(--gold);
+      margin: 0.5rem 0;
+    }
+    .hero-box h1 { color: #fff; font-size: 2.35rem; }
+    .hero-box p { color: #e2e8f0; font-size: 1.12rem; margin: 0.4rem 0 0 0; }
+    .nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      background: rgba(16, 37, 71, 0.95);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.8rem;
+      font-size: 0.88rem;
+    }
+    .nav-btns button {
+      background: var(--gold);
+      color: var(--navy-dark);
+      border: none;
+      border-radius: 6px;
+      padding: 0.3rem 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: 0.4rem;
+    }
+    code {
+      background: #edf2f7;
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.92em;
+      color: var(--navy-dark);
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+
+    <!-- SLIDE 1 -->
+    <section class="slide active">
+      <div class="topbar">
+        <span class="tag">TECNM COLIMA · PROYECTO INTEGRADOR · DEMO DAY E4</span>
+        <span class="timer">0:00 – 0:45 · Adolfo Rodríguez</span>
+      </div>
+      <div class="hero-box">
+        <h1>🛒 TDL Canastita (Occidente)</h1>
+        <p>Observatorio Certificado de Precios Mayoristas, Inflación y Pronósticos para Colima, Guadalajara y Morelia</p>
+      </div>
+      <div class="grid-3">
+        <div class="card gold">
+          <h2>El Problema Real</h2>
+          <div class="kpi">$2,500 – $6,000</div>
+          <p>MXN/mes en sobrecostos y merma que pierden cocinas (<strong>Restaurante Luisiana</strong>), abarroteras y puestos de tianguis al surtir a ciegas.</p>
+        </div>
+        <div class="card">
+          <h2>Nuestra Cobertura</h2>
+          <div class="kpi">6 insumos · 3 plazas</div>
+          <p>Jitomate, Limón #5, Aguacate Hass, Cebolla, Chile Serrano y Papa en <strong>Colima, Guadalajara y Morelia</strong> (59 meses continuos).</p>
+        </div>
+        <div class="card green">
+          <h2>Las 3 Preguntas</h2>
+          <ul>
+            <li><strong>Obtener:</strong> ¿De dónde salen los datos?</li>
+            <li><strong>Demostrar:</strong> ¿Cómo saben que es cierto?</li>
+            <li><strong>Certificar:</strong> ¿Por qué confiar en el sistema?</li>
+          </ul>
+        </div>
+      </div>
+      <div class="subtitle"><strong>Equipo:</strong> Adolfo Rodríguez (Ing. de Datos) &amp; Andrea Tairi Velázquez Gallardo (Análisis Estadístico) · Costo infraestructura: <strong>$0 MXN</strong></div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide">
+      <div class="topbar">
+        <span class="tag">1. OBTENER · INGENIERÍA DE DATOS</span>
+        <span class="timer">0:45 – 1:25 · Adolfo Rodríguez</span>
+      </div>
+      <div>
+        <h1>¿De dónde sacaste esos datos? Fuentes Éticas y Arquitectura Medallion</h1>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h2>1. Captura Multifuente</h2>
+          <ul>
+            <li><strong>SNIIM (Sec. Economía):</strong> <code>ExtractorEtico</code> verifica <code>robots.txt</code> y pausa 1.5 s (bloqueó <code>open-meteo</code> por <code>Disallow: /</code>).</li>
+            <li><strong>Banxico SIE:</strong> Series <code>SF43718</code> (FIX USD/MXN) y <code>SP1</code> (INPC).</li>
+            <li><strong>INEGI DENUE:</strong> <strong>9,650 comercios</strong> en 3 plazas con <strong>0 PII</strong> (LFPDPPP).</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <h2>2. Puerta 1 &amp; Cuarentena</h2>
+          <ul>
+            <li>Validación automática de rangos, tipos y reparación UTF-8/latin-1 (<code>reparar_mojibake</code>).</li>
+            <li><strong>Cero borrado silencioso:</strong> anomalías lógicas van a <code>rechazos_plata.csv</code> con motivo explícito.</li>
+            <li><strong>Capa Oro certificada:</strong> linaje por fila en <code>linaje_oro.json</code> con SHA-256.</li>
+          </ul>
+        </div>
+        <div class="card green">
+          <h2>3. Dataset Abierto</h2>
+          <ul>
+            <li>Publicado bajo licencia <strong>CC BY 4.0 / Libre Uso MX</strong> (<code>LICENSE-DATA.md</code>).</li>
+            <li>Ficha técnica completa (<em>Datasheet</em>) y Diccionario de Datos v3.0.</li>
+            <li>Descarga directa en CSV desde el tablero Streamlit.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="subtitle">Captura diaria automatizada a las 07:00 a.m. en GitHub Actions · Bitácora real de producción.</div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide">
+      <div class="topbar">
+        <span class="tag">1. OBTENER · OPTIMIZACIÓN MEDIDA E3</span>
+        <span class="timer">1:25 – 2:00 · Adolfo Rodríguez</span>
+      </div>
+      <div>
+        <h1>Optimización Real en Producción: De E1 a <code>1 hilo + lxml + Parquet</code></h1>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <table>
+            <thead>
+              <tr><th>Etapa (8 réplicas)</th><th>Antes (E1)</th><th>Después (E3)</th><th>Mejora</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Scraping + Bronce (s)</td><td>1.1259 s</td><td><strong>0.9428 s</strong></td><td><strong>+16.27%</strong></td></tr>
+              <tr><td>Medallion I/O (s)</td><td>0.1711 s</td><td><strong>0.0333 s</strong></td><td><strong>+80.52%</strong></td></tr>
+              <tr><td><strong>Total Tiempo Flujo</strong></td><td>1.2970 s</td><td><strong>0.9761 s</strong></td><td><strong>-24.74%</strong></td></tr>
+              <tr><td><strong>Total Peso en Disco</strong></td><td>10,610.0 KB</td><td><strong>210.86 KB</strong></td><td><strong>-98.01%</strong></td></tr>
+              <tr><td>Tasa de Error / Paridad</td><td>0.0% / 4,846</td><td><strong>0.0% / 4,846</strong></td><td><strong>100% exacta</strong></td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:0.8rem; color:var(--muted);">Respaldo automático a <code>html.parser</code> y <code>CSV</code> ante restricciones de plataforma.</p>
+        </div>
+        <div class="img-box">
+          <img src="../../laboratorio/graficos/confirmacion_optimo_vs_base.png" alt="Confirmación del óptimo experimental vs Base E1" />
+          <div class="img-caption">Corrida de confirmación del experimento 2³ validando el óptimo implementado en E3.</div>
+        </div>
+      </div>
+      <div class="subtitle">Transición: Con datos limpios y eficientes, ¿cómo demostramos estadísticamente lo que ocurre?</div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide">
+      <div class="topbar">
+        <span class="tag">2. DEMOSTRAR · SERIES DE TIEMPO (E1) &amp; EXPERIMENTO 2³ (E2)</span>
+        <span class="timer">2:00 – 2:55 · Andrea Tairi Velázquez</span>
+      </div>
+      <div>
+        <h1>¿Cómo sabes que es cierto? Pronósticos y Diseño Experimental</h1>
+      </div>
+      <div class="grid-2">
+        <div class="img-box">
+          <img src="../../laboratorio/graficos/pronostico_comparativo_4meses.png" alt="Pronóstico comparativo 4 meses" />
+          <div class="img-caption">Limón #5 (Holt-Winters MAPE 11.39%: $37.37 -&gt; $44.29/kg) · Aguacate (Holt MAPE 9.69%, FIX r=+0.570) · Jitomate (ARIMA 24.47%).</div>
+        </div>
+        <div class="img-box">
+          <img src="../../laboratorio/graficos/efectos_principales_2_3.png" alt="Efectos principales experimento 2^3" />
+          <div class="img-caption">Factorial 2³ (3 bloques, 24 corridas): 1 hilo vence a 4 hilos por contención GIL (F=500.52, p&lt;0.001) · Fraccionado 2^(4-1) ahorra 50%.</div>
+        </div>
+      </div>
+      <div class="subtitle">Puerta 3 aprobada: ADF I(0)/I(1) en E1 · Shapiro-Wilk (p=0.565), Levene (p=0.639) y Durbin-Watson (2.02) en E2.</div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide">
+      <div class="topbar">
+        <span class="tag">2. DEMOSTRAR · MULTIVARIADO PCA &amp; MANOVA (E3)</span>
+        <span class="timer">2:55 – 3:45 · Andrea Tairi Velázquez</span>
+      </div>
+      <div>
+        <h1>Mapa Multivariado (N = 619, 7 Variables, Rango Completo = 7)</h1>
+      </div>
+      <div class="grid-2">
+        <div class="img-box">
+          <img src="../../laboratorio/graficos/qq_mahalanobis_e3.png" alt="Gráfica Q-Q de Mahalanobis" />
+          <div class="img-caption">Mardia/HZ detectan choques agrícolas reales (47 meses &gt; χ²). Puerta 3 activa Traza de Pillai (1.0301, p&lt;0.001) y PERMANOVA (p=0.001).</div>
+        </div>
+        <div class="img-box">
+          <img src="../../laboratorio/graficos/pca_biplot_plazas_productos_e3.png" alt="Biplot PCA plazas y productos" />
+          <div class="img-caption">PCA estandarizado: 63.19% en PC1 (Escala/Liquidez) + PC2 (Choques MoM/YoY). MANOVA Wilks=0.1339 evita 30.17% de inflación Tipo I.</div>
+        </div>
+      </div>
+      <div class="subtitle">Colima cotiza por kg (spread 24.1%) vs Guadalajara/Morelia por caja/arpilla (spread 58.9%) · Sigue <strong>Demo en Vivo (3:45–5:15)</strong>.</div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide">
+      <div class="topbar">
+        <span class="tag">3. CERTIFICAR · CALIDAD EN SI Y SELLO TDL (6/6)</span>
+        <span class="timer">5:15 – 6:20 · Andrea Tairi Velázquez</span>
+      </div>
+      <div>
+        <h1>¿Por qué confiar en tu sistema? Normas ISO, PSP y Sello TDL</h1>
+      </div>
+      <div class="grid-2">
+        <div class="card green">
+          <h2>Evidencia Medida y Auditada</h2>
+          <ul>
+            <li><strong>ISO/IEC 25010:</strong> <strong>98.22%</strong> (8 características medidas, eficiencia apoyada en factorial 2³).</li>
+            <li><strong>ISO/IEC 25012:</strong> <strong>99.67%</strong> global y <strong>100.0%</strong> completitud obligatoria en Oro.</li>
+            <li><strong>Puerta 2 CI (GitHub Actions):</strong> Suite <code>pytest</code> &gt; 80% cobertura, <strong>0 secretos</strong>, <strong>0 PII</strong>, <strong>0 críticos</strong>.</li>
+            <li><strong>Procesos:</strong> Plan SQA IEEE 730 · <strong>MoProSoft Nivel 2</strong> (Nivel 3 en <code>DMS</code>) · CMMI · Sello TDL <strong>6 / 6</strong>.</li>
+            <li><strong>PSP E0–E3:</strong> <strong>79.75 h</strong> · <strong>34 defectos</strong> · Exactitud <strong>93.52%</strong> · Review Yield E3 <strong>57.14%</strong>.</li>
+          </ul>
+        </div>
+        <div class="img-box">
+          <img src="../../laboratorio/graficos/retrospectiva_psp_e0_e3.png" alt="Retrospectiva PSP E0 a E3" />
+          <div class="img-caption">Estabilización del error de estimación (±4.7% en E3) y salto de Review Yield temprano a 57.14%.</div>
+        </div>
+      </div>
+      <div class="subtitle">Cero issues externos abiertos en GitHub · Trazabilidad completa de defectos cerrados hasta E4.</div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide">
+      <div class="topbar">
+        <span class="tag">MODELO DE NEGOCIO Y CIERRE (E4)</span>
+        <span class="timer">6:20 – 7:00 · Adolfo Rodríguez</span>
+      </div>
+      <div>
+        <h1>Sostenibilidad: Infraestructura de $0 y ROI en 2 Días</h1>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h2>Costo Operativo</h2>
+          <div class="kpi green">$0 MXN/mes</div>
+          <ul>
+            <li>APIs abiertas (SNIIM, Banxico, DENUE).</li>
+            <li>Orquestación gratuita en GitHub Actions.</li>
+            <li>Peso reducido <strong>-98.01%</strong> con Parquet.</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <h2>Suscripción Accesible</h2>
+          <div class="kpi">$199 MXN/mes</div>
+          <ul>
+            <li>Plan Cocina / Tianguis dentro del rango validado ($150–$300).</li>
+            <li>Ahorro conservador (8% sobre $35k): <strong>$2,800/mes</strong> (<strong>13.1x ROI</strong>).</li>
+            <li>Nivel Mayorista Regional: $799 MXN/mes.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Mercado y Legado</h2>
+          <div class="kpi">9,650 negocios</div>
+          <ul>
+            <li>Establecimientos mapeados en Colima, Guadalajara y Morelia.</li>
+            <li>Dataset abierto público <strong>CC BY 4.0</strong>.</li>
+            <li><em>"Menos rumores, más decisiones con datos certificados."</em></li>
+          </ul>
+        </div>
+      </div>
+      <div class="subtitle">¡Muchas gracias! Listos para sus preguntas cruzadas (5:00 min).</div>
+    </section>
+
+  </div>
+
+  <div class="nav-bar">
+    <div><strong>TDL Canastita (Occidente)</strong> · TecNM Campus Colima · Controles: Flechas ← / → · Tecla F para pantalla completa</div>
+    <div class="nav-btns">
+      <span id="counter">1 / 7</span>
+      <button onclick="prevSlide()">← Anterior</button>
+      <button onclick="nextSlide()">Siguiente →</button>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    let idx = 0;
+    function showSlide(n) {
+      slides[idx].classList.remove('active');
+      idx = (n + slides.length) % slides.length;
+      slides[idx].classList.add('active');
+      document.getElementById('counter').textContent = (idx + 1) + ' / ' + slides.length;
+    }
+    function nextSlide() { showSlide(idx + 1); }
+    function prevSlide() { showSlide(idx - 1); }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+      if (e.key.toLowerCase() === 'f') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      }
+    });
+  </script>
+</body>
+</html>
