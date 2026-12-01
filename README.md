@@ -27,6 +27,7 @@ El objetivo es darle a los encargados de compras de **cocinas económicas y rest
 
 ## Enlaces Rápidos de la Entrega E4 (Cierre Final y Demo Day)
 
+* **Portal Web Interactivo del Observatorio (HTML5/JS):** [observatorio/index.html](observatorio/index.html) (`python pipeline/exportar_web_observatorio.py` + `python -m http.server 8080`)
 * **Ficha Ejecutiva E4 (Rúbrica Demo Day):** [docs/E4/ENTREGA.md](docs/E4/ENTREGA.md)
 * **Relatoría Final Integrada (E0–E4) y Reflexiones Individuales:** [docs/relatoria-final-E4.md](docs/relatoria-final-E4.md)
 * **Reporte de Inteligencia para el Cliente (2 págs.):** [docs/E4/reporte_inteligencia_cliente.md](docs/E4/reporte_inteligencia_cliente.md)
@@ -138,6 +139,7 @@ tdl-canastita-proyecto/
 │   ├── oro/                       # Tabla analítica dimensional, linaje por fila, linaje_oro.json y benchmark E3
 │   └── cuarentena/                # Registros rechazados por Puerta 1 (rechazos_plata.csv)
 ├── laboratorio/                   # Pronósticos (E1) + Experimento 2^3 (E2) + PCA/MANOVA/Mahalanobis (E3)
+├── observatorio/                  # Portal web interactivo HTML/JS conectado a datos reales (CC BY 4.0)
 ├── tablero/                       # Dashboard Streamlit (7 pestañas incluyendo Cierre E4 y Demo en Vivo)
 ├── tests/                         # Suite automatizada pytest (extractores, pipeline, estadística, E2, E3, E4, E2E)
 └── .github/workflows/             # Captura programada (cron) e Integración Continua Puerta 2 (push)

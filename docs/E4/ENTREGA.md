@@ -2,6 +2,7 @@
 
 **Equipo:** Adolfo Rodríguez (`23460528@colima.tecnm.mx`) y Andrea Tairi Velázquez Gallardo (`23460539@colima.tecnm.mx`)  
 **Etiqueta:** `e4` (Rama `main`)  
+**Portal web interactivo:** [observatorio/index.html](../../observatorio/index.html) (alimentado por [pipeline/exportar_web_observatorio.py](../../pipeline/exportar_web_observatorio.py))  
 **Tablero interactivo:** [tablero/app.py](../../tablero/app.py) (`streamlit run tablero/app.py` — 7 pestañas incluyendo Cierre E4 y ejecución en vivo)  
 **Presentación Demo Day:** [docs/E4/presentacion_demo_day.html](presentacion_demo_day.html) (`7` diapositivas listas para exponer)
 

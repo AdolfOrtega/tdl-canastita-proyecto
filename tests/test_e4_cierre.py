@@ -6,8 +6,11 @@ Suite de verificacion automatizada para Entrega E4 (Cierre Final y Demo Day):
 - Enlaces locales Markdown validos sin rutas absolutas locales en README.md y docs/.
 """
 
+import json
 import re
 from pathlib import Path
+
+from pipeline.exportar_web_observatorio import exportar_observatorio_web
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -59,3 +62,26 @@ def test_enlaces_markdown_readme_y_docs_validos():
             if not target.exists():
                 rotos.append(f"{md_path.relative_to(RAIZ)} -> {href}")
     assert not rotos, f"Enlaces Markdown rotos detectados: {rotos}"
+
+
+def test_portal_web_observatorio_datos_validos():
+    """Verifica el portal web HTML/JS y la integridad JSON sin NaN del exportador."""
+    html_web = RAIZ / "observatorio" / "index.html"
+    js_datos = RAIZ / "observatorio" / "datos_observatorio.js"
+    assert html_web.exists() and len(html_web.read_text(encoding="utf-8")) > 5000
+    assert js_datos.exists()
+
+    crudo = js_datos.read_text(encoding="utf-8").strip()
+    assert crudo.startswith("window.TDL_DATA = ") and crudo.endswith(";")
+    assert "NaN" not in crudo
+    objeto = json.loads(crudo[len("window.TDL_DATA = "):-1])
+    assert objeto["oro"]["total_filas_oro"] >= 900
+    assert {"bronce", "cuarentena", "plata", "oro"}.issubset(objeto["capas"].keys())
+    for capa_k in ("bronce", "cuarentena", "plata", "oro"):
+        assert len(objeto["capas"][capa_k]["muestras"]) >= 1
+    assert "Luisiana" in objeto["geo"]["plazas"]["Colima"]["cliente_piloto"]["nombre"]
+    assert len(objeto["e3_mv"]["puntos"]) >= 600
+    assert objeto["geo"]["total_comercios"] >= 9000
+
+    res = exportar_observatorio_web(RAIZ, guardar=False)
+    assert res["calidad"]["sello_tdl"]["apto_sello_tdl"] is True
