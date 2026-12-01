@@ -86,7 +86,7 @@ def test_artefactos_multivariados_y_benchmark_e3():
     assert mv["manova"]["manova_plazas_wilks"]["p_valor"] < 0.05
     assert mv["manova"]["manova_plazas_pillai"]["p_valor"] < 0.05
 
-    bench_rapido = ejecutar_benchmark_optimizacion(n_repeticiones=2)
+    bench_rapido = ejecutar_benchmark_optimizacion(n_repeticiones=2, guardar=False)
     assert bench_rapido["scraping_bronce"]["filas_paridad_exacta"] is True
     assert bench_rapido["total_end_to_end"]["ahorro_espacio_pct"] > 90.0
     assert (RAIZ / "LICENSE-DATA.md").exists()

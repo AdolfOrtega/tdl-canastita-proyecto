@@ -102,10 +102,10 @@ def _medir_etapa_medallion_io(df_plata: pd.DataFrame, df_oro: pd.DataFrame, form
     return {"tiempo_seg": elapsed, "tamano_kb": tam_kb, "filas": len(df_plata) + len(df_oro)}
 
 
-def ejecutar_benchmark_optimizacion(n_repeticiones: int = 8) -> Dict[str, Any]:
+def ejecutar_benchmark_optimizacion(n_repeticiones: int = 8, guardar: bool = True) -> Dict[str, Any]:
     """
     Ejecuta comparativa pareada Antes (E1) vs Despues (E3) en Scraping+Bronce
-    y Medallion I/O (Plata+Oro), guardando evidencia JSON, CSV y Markdown.
+    y Medallion I/O (Plata+Oro), guardando evidencia JSON, CSV y Markdown cuando guardar=True.
     """
     DIR_ORO.mkdir(parents=True, exist_ok=True)
     DIR_DOCS_E3.mkdir(parents=True, exist_ok=True)
@@ -143,7 +143,8 @@ def ejecutar_benchmark_optimizacion(n_repeticiones: int = 8) -> Dict[str, Any]:
         ])
 
     df_det = pd.DataFrame(filas_detalle)
-    df_det.to_csv(DIR_ORO / "benchmark_optimizacion_e3.csv", index=False, encoding="utf-8")
+    if guardar:
+        df_det.to_csv(DIR_ORO / "benchmark_optimizacion_e3.csv", index=False, encoding="utf-8")
 
     def _resumir(antes: List[Dict[str, Any]], desp: List[Dict[str, Any]]) -> Dict[str, Any]:
         """Calcula promedios, desviaciones y reducciones porcentuales antes vs despues."""
@@ -194,9 +195,10 @@ def ejecutar_benchmark_optimizacion(n_repeticiones: int = 8) -> Dict[str, Any]:
         },
     }
 
-    (DIR_ORO / "benchmark_optimizacion_e3.json").write_text(
-        json.dumps(resumen, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
+    if guardar:
+        (DIR_ORO / "benchmark_optimizacion_e3.json").write_text(
+            json.dumps(resumen, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
 
     md = f"""# Optimizacion Medida del Pipeline de Datos (Antes E1 vs Despues E3)
 
@@ -231,7 +233,8 @@ def ejecutar_benchmark_optimizacion(n_repeticiones: int = 8) -> Dict[str, Any]:
 - La paridad exacta de filas entre `html.parser` y `lxml` (`{res_scrap['filas_por_corrida']:,}` == `{res_scrap['filas_por_corrida']:,}`) garantiza cero perdida de registros en el scraping del SNIIM.
 - La completitud obligatoria de Capa Oro se mantiene en **`100.0%`** con `0` discrepancias numericas entre CSV y Parquet.
 """
-    (DIR_DOCS_E3 / "optimizacion_pipeline_e3.md").write_text(md, encoding="utf-8")
+    if guardar:
+        (DIR_DOCS_E3 / "optimizacion_pipeline_e3.md").write_text(md, encoding="utf-8")
     return resumen
 
 

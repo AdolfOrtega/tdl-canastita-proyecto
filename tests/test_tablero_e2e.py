@@ -1,8 +1,8 @@
 """
 tests/test_tablero_e2e.py
 Pruebas funcionales End-to-End (E2E) del tablero interactivo Streamlit usando AppTest.
-Valida renderizado sin excepciones de las 5 pestanas, filtros de mercado, pronosticos
-y mapa geoespacial DENUE-INEGI.
+Valida renderizado sin excepciones de las 7 pestanas, filtros de mercado, pronosticos,
+mapa geoespacial DENUE-INEGI, mapa PCA/MANOVA y simulador de ROI E4.
 """
 
 from pathlib import Path
@@ -11,18 +11,18 @@ from streamlit.testing.v1 import AppTest
 RUTA_APP = Path(__file__).resolve().parent.parent / "tablero" / "app.py"
 
 
-def test_tablero_renderiza_6_pestanas_sin_excepciones():
-    """Verifica que el tablero cargue sus 6 vistas, KPIs y selectores sin errores."""
+def test_tablero_renderiza_7_pestanas_sin_excepciones():
+    """Verifica que el tablero cargue sus 7 vistas, KPIs y selectores sin errores."""
     at = AppTest.from_file(str(RUTA_APP), default_timeout=30)
     at.run()
 
     assert len(at.exception) == 0, f"Excepciones en renderizado inicial: {at.exception}"
-    assert len(at.tabs) == 6
-    assert len(at.metric) >= 24
+    assert len(at.tabs) == 7
+    assert len(at.metric) >= 28
 
 
 def test_tablero_interaccion_filtros_mapa_y_pca():
-    """Prueba cambios interactivos de moneda, plazas, productos, DENUE y mapa PCA E3."""
+    """Prueba cambios interactivos de moneda, plazas, productos, DENUE, PCA E3 y simulador E4."""
     at = AppTest.from_file(str(RUTA_APP), default_timeout=30)
     at.run()
 
@@ -53,3 +53,9 @@ def test_tablero_interaccion_filtros_mapa_y_pca():
     assert len(at.exception) == 0
     at.selectbox[4].set_value("Aguacate Hass").run()
     assert len(at.exception) == 0
+
+    # Probar sliders del Simulador ROI (Pestana 7) y boton demo presente
+    assert len(at.slider) >= 2
+    at.slider[0].set_value(50000).run()
+    assert len(at.exception) == 0
+    assert any("Ejecutar Pipeline Medallion" in b.label for b in at.button)

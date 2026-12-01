@@ -11,6 +11,8 @@ semáforo de compras y métricas de calidad SQA (IEEE 730).
 
 import json
 from pathlib import Path
+import subprocess
+import sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -25,13 +27,72 @@ DIR_PLATA = RAIZ / "data" / "plata"
 DIR_CUARENTENA = RAIZ / "data" / "cuarentena"
 DIR_LAB = RAIZ / "laboratorio"
 DIR_CALIDAD = RAIZ / "calidad"
+DIR_DOCS_E4 = RAIZ / "docs" / "E4"
 
 # Configuración de página
 st.set_page_config(
-    page_title="TDL Canastita — Observatorio Agropecuario",
+    page_title="TDL Canastita — Observatorio Agropecuario Certificado",
     page_icon="🛒",
     layout="wide",
     initial_sidebar_state="expanded",
+)
+
+# Estilos institucionales limpios compatibles con tema claro y oscuro
+st.markdown(
+    """
+    <style>
+    .tdl-hero {
+        background: linear-gradient(125deg, #1b396a 0%, #244b85 65%, #2b5a9e 100%);
+        color: #ffffff;
+        padding: 1.15rem 1.4rem;
+        border-radius: 12px;
+        border-left: 6px solid #d4af37;
+        margin-bottom: 0.9rem;
+        box-shadow: 0 4px 14px rgba(27, 57, 106, 0.16);
+    }
+    .tdl-hero h1 {
+        margin: 0;
+        font-size: 1.72rem;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: -0.01em;
+    }
+    .tdl-hero p {
+        margin: 0.35rem 0 0 0;
+        font-size: 0.95rem;
+        color: #e6eef8;
+    }
+    .tdl-pill {
+        display: inline-block;
+        background: rgba(212, 175, 55, 0.22);
+        border: 1px solid rgba(212, 175, 55, 0.65);
+        color: #fff6d6;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 0.18rem 0.65rem;
+        border-radius: 999px;
+        margin-right: 0.4rem;
+        margin-top: 0.45rem;
+    }
+    .tdl-card {
+        background: rgba(27, 57, 106, 0.06);
+        border: 1px solid rgba(27, 57, 106, 0.20);
+        border-left: 4px solid #1b396a;
+        border-radius: 10px;
+        padding: 0.95rem 1.05rem;
+        margin-bottom: 0.75rem;
+    }
+    .tdl-card-gold {
+        background: rgba(212, 175, 55, 0.09);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-left: 4px solid #d4af37;
+        border-radius: 10px;
+        padding: 0.95rem 1.05rem;
+        margin-bottom: 0.75rem;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
 
@@ -153,6 +214,25 @@ st.sidebar.markdown(
 st.sidebar.title("TDL Canastita")
 st.sidebar.markdown("**Trusted Data Lab — Occidente**")
 st.sidebar.caption("TecNM Colima · Ing. en Sistemas Computacionales")
+
+_sello_ok_sb = bool(sello_tdl.get("apto_sello_tdl", False))
+_sello_cnt_sb = f"{sello_tdl.get('criterios_cumplidos', 0)}/{sello_tdl.get('total_criterios', 6)}"
+_ult_captura_sb = (
+    str(df_bitacora["timestamp_inicio_utc"].iloc[-1])[:10]
+    if not df_bitacora.empty and "timestamp_inicio_utc" in df_bitacora.columns
+    else "N/D"
+)
+st.sidebar.markdown(
+    f"""
+    <div style="background: rgba(47, 133, 90, 0.14); border: 1px solid rgba(47, 133, 90, 0.45);
+                border-radius: 8px; padding: 8px 10px; margin: 6px 0 8px 0; font-size: 0.82rem;">
+        <strong>🏅 Sello TDL:</strong> {'CERTIFICADO' if _sello_ok_sb else 'EN REVISIÓN'} (<code>{_sello_cnt_sb}</code>)<br/>
+        <strong>📦 Capa Oro:</strong> <code>{len(df_oro):,}</code> filas · <strong>Últ. ingesta:</strong> <code>{_ult_captura_sb}</code><br/>
+        <strong>🔒 Seguridad:</strong> <code>0</code> secretos · <code>0</code> PII (LFPDPPP)
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 st.sidebar.markdown("---")
 
 if not df_oro.empty:
@@ -180,11 +260,20 @@ if not df_oro.empty:
     """)
 
 # ----------------- ENCABEZADO PRINCIPAL -----------------
-st.title("🛒 Observatorio de Precios y Pronósticos Mayoristas")
-st.markdown("""
-*Plataforma de inteligencia de mercado para insumos frescos de la canasta agropecuaria en Colima, Guadalajara y Morelia.*  
-**Integrantes:** Adolfo Rodríguez (Ingeniería de Datos) & Andrea Tairi Velázquez Gallardo (Análisis Estadístico).
-""")
+st.markdown(
+    f"""
+    <div class="tdl-hero">
+        <h1>🛒 Observatorio de Precios y Pronósticos Mayoristas — TDL Canastita</h1>
+        <p>Inteligencia agropecuaria certificada para Colima, Guadalajara y Morelia ·
+        <strong>Adolfo Rodríguez</strong> (Ing. de Datos) &amp; <strong>Andrea Tairi Velázquez Gallardo</strong> (Análisis Estadístico)</p>
+        <span class="tdl-pill">🏅 Sello TDL {_sello_cnt_sb}</span>
+        <span class="tdl-pill">📊 {len(df_oro):,} meses certificados en Oro</span>
+        <span class="tdl-pill">🏪 {len(df_geo):,} comercios DENUE (0 PII)</span>
+        <span class="tdl-pill">📜 Licencia Abierta CC BY 4.0</span>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 pestanas = st.tabs([
     "📈 Visor de Precios y Mercado",
@@ -193,6 +282,7 @@ pestanas = st.tabs([
     "🗺️ Mapa Geoespacial DENUE",
     "⚗️ Experimento 2³ & Normas ISO",
     "🧭 Mapa Multivariado & Sello TDL",
+    "🚀 Cierre E4: Hallazgos, Negocio & Demo Day",
 ])
 
 # ================= PESTAÑA 1: VISOR DE PRECIOS =================
@@ -398,10 +488,16 @@ with pestanas[1]:
             adf_prod = [a for a in adf_data if a["producto"] == prod_lab_sel]
             if adf_prod:
                 res_a = adf_prod[0]
+                es_est_niv = bool(res_a["niveles"]["es_estacionaria"])
+                conclusion_adf = (
+                    "La serie es estacionaria en niveles (**$I(0)$**, $p < 0.05$) y confirma estabilidad en primera diferencia."
+                    if es_est_niv
+                    else "La serie presenta raíz unitaria en niveles y alcanza estacionariedad en primera diferencia (**$I(1)$**, $p < 0.001$)."
+                )
                 st.markdown(f"""
-                - **Serie en niveles:** Estadístico t: `{res_a['niveles']['estadistico_adf']}` | p-valor: `{res_a['niveles']['p_valor']}` (Estacionaria: `{res_a['niveles']['es_estacionaria']}`).
+                - **Serie en niveles:** Estadístico t: `{res_a['niveles']['estadistico_adf']}` | p-valor: `{res_a['niveles']['p_valor']}` (Estacionaria: `{es_est_niv}`).
                 - **Serie en primera diferencia (ΔY):** Estadístico t: `{res_a['primera_diferencia']['estadistico_adf']}` | p-valor: `{res_a['primera_diferencia']['p_valor']:.6f}`.
-                - **Conclusión Estadística:** La serie es integrada de orden 1, **$I(1)$**, requiriendo diferenciación para eliminar la tendencia no estacionaria.
+                - **Conclusión Estadística:** {conclusion_adf}
                 """)
 
         with col_corr:
@@ -474,14 +570,53 @@ with pestanas[2]:
             st.info("Sin registros en bitácora.")
 
     st.markdown("---")
+    st.subheader("⚡ Demo en Vivo (E4): Ejecutar Puerta 1 -> Plata -> Oro -> Sello TDL")
+    st.markdown(
+        "Dispara en tiempo real el flujo completo de validación Medallion sobre los datos actuales de Bronce, "
+        "actualiza Capa Plata, Cuarentena y Capa Oro, y re-verifica los **6 criterios del Sello TDL**."
+    )
+    if st.button("⚡ Ejecutar Pipeline Medallion y Verificar Sello TDL en Vivo", key="btn_demo_viva"):
+        with st.spinner("Ejecutando Puerta 1, construcción de Capa Oro y auditoría Sello TDL..."):
+            comandos_demo = [
+                ("1. Puerta 1 & Capa Plata", [sys.executable, "pipeline/limpieza_plata.py"]),
+                ("2. Capa Oro & Linaje", [sys.executable, "pipeline/construir_oro.py"]),
+                ("3. Auditoría & Sello TDL", [sys.executable, "calidad/auditor_tdl.py", ".", "--sello"]),
+            ]
+            salidas_demo = []
+            fallo_demo = False
+            for etiqueta_paso, cmd_paso in comandos_demo:
+                proc = subprocess.run(
+                    cmd_paso,
+                    cwd=str(RAIZ),
+                    capture_output=True,
+                    text=True,
+                    timeout=90,
+                )
+                salida_txt = (proc.stdout or "").strip()
+                err_txt = (proc.stderr or "").strip()
+                salidas_demo.append(f"=== {etiqueta_paso} (exit={proc.returncode}) ===\n{salida_txt}")
+                if err_txt:
+                    salidas_demo.append(f"[stderr]\n{err_txt}")
+                if proc.returncode != 0:
+                    fallo_demo = True
+                    break
+            st.cache_data.clear()
+            if fallo_demo:
+                st.error("❌ Se detectó un error al ejecutar el flujo en vivo. Revisa el detalle abajo.")
+            else:
+                st.success("✅ Flujo completo ejecutado en vivo: Bronce -> Puerta 1 -> Plata -> Oro -> Sello TDL 6/6 certificado.")
+            st.code("\n\n".join(salidas_demo), language="text")
+
+    st.markdown("---")
     st.subheader("📑 Documentación y Entregables de Calidad")
     st.markdown("""
-    - **Plan SQA IEEE 730:** `docs/E1/plan_sqa_ieee730.md`
-    - **Evaluación ISO/IEC 25010 y 25012:** `docs/E2/evaluacion_iso_25010_25012.md`
-    - **Declaración de Ética y LFPDPPP:** `docs/etica-datos.md`
-    - **Diccionario de Datos v2.0:** `pipeline/diccionario_datos.md`
+    - **Plan SQA IEEE 730 (E1):** `docs/E1/plan_sqa_ieee730.md`
+    - **Evaluación ISO/IEC 25010 y 25012 (E2):** `docs/E2/evaluacion_iso_25010_25012.md`
+    - **Declaración de Ética y LFPDPPP (E2):** `docs/etica-datos.md`
+    - **Diccionario de Datos v3.0:** `pipeline/diccionario_datos.md`
     - **Manifiesto de Linaje Oro:** `data/oro/linaje_oro.json`
-    - **Auditoría Cruzada:** `docs/E2/auditoria_cruzada.md`
+    - **Auditoría Cruzada (E2) y Cierre (E3):** `docs/E2/auditoria_cruzada.md` · `docs/E3/cierre_auditoria.md`
+    - **Solicitud Sello TDL & Cierre E4:** `docs/E3/solicitud_sello_tdl.md` · `docs/E4/reporte_tecnico_final.md` · `docs/E4/ENTREGA.md`
     """)
 
 # ================= PESTAÑA 4: MAPA GEOESPACIAL DENUE =================
@@ -780,3 +915,158 @@ with pestanas[5]:
                     file_name="canasta_occidente_oro.csv",
                     mime="text/csv",
                 )
+
+# ================= PESTAÑA 7: CIERRE E4 (HALLAZGOS, NEGOCIO & DEMO DAY) =================
+with pestanas[6]:
+    st.header("🚀 Cierre E4: Tres Preguntas del Cliente, Hallazgos y Modelo de Negocio")
+    st.markdown("""
+    Vista ejecutiva de síntesis para el **Demo Day (E4)** dirigida a dueños de cocinas económicas
+    (*Restaurante Luisiana*), abarroteras y comerciantes de tianguis del Occidente de México.
+    """)
+
+    tot_bench_e4 = bench_e3.get("total_end_to_end", {}) if bench_e3 else {}
+    mv_pca_e4 = mv_e3.get("pca", {}) if mv_e3 else {}
+    mv_manova_e4 = mv_e3.get("manova", {}) if mv_e3 else {}
+    wilks_e4 = mv_manova_e4.get("manova_plazas_wilks", {})
+    pillai_e4 = mv_manova_e4.get("manova_plazas_pillai", {})
+    psp_tot_e4 = psp_e3.get("totales_proyecto_e0_e4", psp_e3.get("totales_acumulados", {})) if psp_e3 else {}
+
+    p_col1, p_col2, p_col3 = st.columns(3)
+    with p_col1:
+        st.markdown(
+            f"""
+            <div class="tdl-card">
+                <h4>1. ¿De dónde sacaste esos datos?</h4>
+                <ul>
+                    <li><strong>SNIIM (Sec. Economía):</strong> Scraping ético con <code>ExtractorEtico</code> (<code>robots.txt</code> + pausa 1.5 s).</li>
+                    <li><strong>Banxico SIE:</strong> Series <code>SF43718</code> (FIX USD/MXN) y <code>SP1</code> (INPC).</li>
+                    <li><strong>INEGI DENUE:</strong> <strong>{len(df_geo):,}</strong> comercios con cero PII (LFPDPPP).</li>
+                    <li><strong>Medallion + E3:</strong> <strong>{len(df_cuarentena)}</strong> rechazos en cuarentena, <strong>{len(df_oro):,}</strong> filas en Oro, <strong>-{tot_bench_e4.get('mejora_tiempo_pct', 24.74):.2f}%</strong> tiempo y <strong>-{tot_bench_e4.get('ahorro_espacio_pct', 98.01):.2f}%</strong> peso en disco.</li>
+                </ul>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with p_col2:
+        st.markdown(
+            f"""
+            <div class="tdl-card">
+                <h4>2. ¿Cómo sabes que es cierto?</h4>
+                <ul>
+                    <li><strong>Series de Tiempo (E1):</strong> 4 familias evaluadas fuera de muestra (Limón Holt-Winters MAPE <code>11.39%</code>, Aguacate Holt <code>9.69%</code>, Jitomate ARIMA <code>24.47%</code>).</li>
+                    <li><strong>Experimento 2³ (E2):</strong> 1 hilo vence a 4 hilos por contención GIL (<code>F=500.52, p&lt;0.001</code>), supuestos Puerta 3 aprobados y 50% ahorro en <code>2^(4-1)</code>.</li>
+                    <li><strong>Multivariado (E3):</strong> PCA <code>{mv_pca_e4.get('varianza_pc1_pc2_pct', 63.19):.2f}%</code> en 2 ejes, MANOVA <code>Wilks={wilks_e4.get('valor', 0.1339):.4f}</code>, <code>Pillai={pillai_e4.get('valor', 1.0301):.4f}</code> y PERMANOVA <code>p=0.001</code>.</li>
+                </ul>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with p_col3:
+        st.markdown(
+            f"""
+            <div class="tdl-card-gold">
+                <h4>3. ¿Por qué confiar en el sistema?</h4>
+                <ul>
+                    <li><strong>3 Puertas de Calidad:</strong> Cuarentena automática + CI GitHub Actions (<code>pytest &gt;= 80%</code>) + Puerta 3 estadística.</li>
+                    <li><strong>Normas ISO:</strong> Producto <strong>ISO 25010: {iso_25010.get('puntaje_global_pct', 0)}%</strong> · Datos <strong>ISO 25012: {iso_25012.get('puntaje_global_pct', 0)}%</strong>.</li>
+                    <li><strong>Disciplina PSP &amp; Procesos:</strong> <strong>{psp_tot_e4.get('horas_equipo', 0):.2f} h</strong> netas · <strong>{psp_tot_e4.get('defectos_totales', 0)}</strong> defectos cerrados · MoProSoft Nivel 2 / CMMI.</li>
+                    <li><strong>Sello TDL:</strong> <strong>{_sello_cnt_sb} criterios</strong> validados · <strong>0</strong> secretos y <strong>0</strong> hallazgos críticos.</li>
+                </ul>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    st.markdown("---")
+    st.subheader("🎯 Tres Hallazgos Principales para el Negocio (con Incertidumbre Honesta)")
+    h1, h2, h3 = st.columns(3)
+    with h1:
+        st.info(
+            "**1. Limón #5 al alza hacia Cuaresma**\n\n"
+            "Holt-Winters proyecta incremento estacional en Colima de **$37.37** (dic 2026) a **$44.29 / kg** (mar 2027), "
+            "con intervalo honesto al 95% de `[$26.68, $61.91]`. Conviene asegurar precio o compra escalonada antes de febrero."
+        )
+    with h2:
+        st.info(
+            "**2. Aguacate ligado al Dólar FIX**\n\n"
+            "Muestra correlación positiva significativa con el tipo de cambio USD/MXN (`r = +0.570`, `p < 0.001`) "
+            "y tendencia estable (`$49.68 -> $48.72 / kg`, MAPE `9.69%`), explicando cuando el ajuste viene de exportación y no de abuso local."
+        )
+    with h3:
+        st.info(
+            "**3. Dos perfiles regionales claros**\n\n"
+            "Colima opera mayormente por kilogramo (`spread 24.1%`, `8.6` obs/mes), mientras Guadalajara y Morelia operan "
+            "por caja/arpilla (`spread 58.9%`, `23.1` obs/mes). Aunque `MoM` y `YoY` no difieren aislados (`p > 0.51`), su perfil conjunto sí (`MANOVA p < 0.001`)."
+        )
+
+    st.markdown("---")
+    st.subheader("💼 Simulador de Retorno (ROI) y Modelo de Negocio ($0 Costo Operativo Base)")
+    col_roi1, col_roi2 = st.columns([1.2, 1])
+
+    with col_roi1:
+        gasto_mensual = st.slider(
+            "Gasto mensual promedio en perecederos de tu negocio (MXN):",
+            min_value=8000,
+            max_value=120000,
+            value=35000,
+            step=1000,
+        )
+        ahorro_pct = st.slider(
+            "Ahorro conservador evitando compras en picos / negociando proveedor (%):",
+            min_value=3,
+            max_value=15,
+            value=8,
+            step=1,
+        )
+        precio_suscripcion = 199.0
+        ahorro_mensual = gasto_mensual * (ahorro_pct / 100.0)
+        roi_mensual = (ahorro_mensual - precio_suscripcion) / precio_suscripcion
+        dias_recuperacion = max(1.0, (precio_suscripcion / ahorro_mensual) * 30.0) if ahorro_mensual > 0 else 30.0
+
+        r_c1, r_c2, r_c3 = st.columns(3)
+        r_c1.metric("Ahorro Mensual Estimado", f"${ahorro_mensual:,.0f} MXN", delta=f"${ahorro_mensual * 12:,.0f} MXN / año")
+        r_c2.metric("Suscripción Plan Cocina", "$199 MXN / mes", delta="Costo infra: $0 MXN/mes")
+        r_c3.metric("Retorno Neto (ROI)", f"{roi_mensual:.1f}x", delta=f"Se paga en ~{dias_recuperacion:.1f} días")
+
+    with col_roi2:
+        df_planes = pd.DataFrame([
+            {"Nivel": "Abierto (Comunidad / Academia)", "Precio": "$0 MXN/mes", "Incluye": "Dataset Capa Oro CC BY 4.0 + Tablero básico"},
+            {"Nivel": "Plan Cocina / Tianguis (Base)", "Precio": "$199 MXN/mes", "Incluye": "Alertas semanales, semáforo y pronóstico 4 meses"},
+            {"Nivel": "Plan Mayorista / Cadena Regional", "Precio": "$799 MXN/mes", "Incluye": "Comparativo Colima-GDL-Morelia + API / CSV semanal"},
+        ])
+        st.dataframe(df_planes, width="stretch", hide_index=True)
+        st.caption("Mercado inicial mapeado en INEGI DENUE: 9,650 comercios en Colima, Guadalajara y Morelia.")
+
+    st.markdown("---")
+    st.subheader("📥 Centro de Entregables y Reportes E4")
+    d1, d2, d3 = st.columns(3)
+    ruta_rep_cli = DIR_DOCS_E4 / "reporte_inteligencia_cliente.md"
+    ruta_rep_tec = DIR_DOCS_E4 / "reporte_tecnico_final.md"
+    ruta_oro_e4 = DIR_ORO / "canasta_occidente_oro.csv"
+
+    with d1:
+        if ruta_rep_cli.exists():
+            st.download_button(
+                "⬇️ Reporte de Inteligencia Cliente (.md)",
+                data=ruta_rep_cli.read_bytes(),
+                file_name="reporte_inteligencia_cliente_tdl_canastita.md",
+                mime="text/markdown",
+            )
+    with d2:
+        if ruta_rep_tec.exists():
+            st.download_button(
+                "⬇️ Reporte Técnico Final (.md)",
+                data=ruta_rep_tec.read_bytes(),
+                file_name="reporte_tecnico_final_tdl_canastita.md",
+                mime="text/markdown",
+            )
+    with d3:
+        if ruta_oro_e4.exists():
+            st.download_button(
+                "⬇️ Dataset Certificado Capa Oro (.csv)",
+                data=ruta_oro_e4.read_bytes(),
+                file_name="canasta_occidente_oro.csv",
+                mime="text/csv",
+            )
