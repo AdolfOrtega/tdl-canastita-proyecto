@@ -3,7 +3,7 @@
 **Proyecto:** Trusted Data Lab — Canastita (Occidente: Colima, Guadalajara y Morelia)  
 **Institucion:** Instituto Tecnologico de Colima (TecNM)  
 **Integrantes:** Adolfo Rodriguez (`23460528@colima.tecnm.mx`) y Andrea Tairi Velazquez Gallardo (`23460539@colima.tecnm.mx`)  
-**Alcance:** Cobertura integral de las tres fuentes del observatorio (E0–E2)
+**Alcance:** Cobertura integral de las tres fuentes del observatorio (E0–E4, consolidado al 2 de diciembre de 2026)
 
 ---
 
@@ -52,3 +52,14 @@ En cumplimiento estricto de la **Ley Federal de Proteccion de Datos Personales e
 ## 5. Uso Secundario, Atribucion y Transparencia
 
 Los datos generados por *TDL Canastita* se publican unicamente con fines academicos y de inteligencia comercial regional citando en cada vista del tablero y ficha tecnica a las instituciones emisoras (**Secretaria de Economia - SNIIM**, **Banco de Mexico - SIE** e **INEGI - DENUE y Marco Geoestadistico 2025**). Queda prohibido utilizar los datos para perfilamiento de propietarios individuales o contacto comercial no solicitado.
+
+---
+
+## 6. Plan B Tecnico ante Limites de Peticiones o Caida de APIs (Demo Day)
+
+Para garantizar continuidad operativa durante auditorias o exposiciones en vivo sin depender de red externa ni exponerse a bloqueos por *rate limit*:
+
+1. **Respaldo local Medallion (SNIIM):** Si `economia-sniim.gob.mx` presenta latencia alta o error 5xx, el flujo `pipeline/limpieza_plata.py -> pipeline/construir_oro.py -> calidad/auditor_tdl.py . --sello` corre al 100% de forma local en ~3 a 4 segundos sobre los lotes persistidos en `data/bronce/sniim_canasta/`, y la copia HTML congelada en `data/bronce/sniim_html_snapshot/` respalda cualquier re-parseo.
+2. **Conmutacion de API macroeconomica (Banxico SIE):** Si `BANXICO_TOKEN` alcanza limite de cuota o `banxico.org.mx` no responde, `extractores/macro_api.py` conmuta al respaldo publico de tipo de cambio / IPC o reutiliza las series historicas ya almacenadas en `data/bronce/macro_api/` aplicando imputacion causal `ffill` en Capa Oro.
+3. **Respaldo geoespacial (INEGI DENUE):** El extractor `extractores/denue_geo.py` aplica pausa minima de `4.0 s` con retroceso exponencial ante HTTP `429`; si el servicio externo falla, `pipeline/enriquecer_geo.py` opera integramente sobre `data/bronce/denue_inegi/denue_occidente_raw.csv` y `municipios_occidente.geojson`.
+4. **Doble interfaz de visualizacion:** Ademas del tablero dinamico en Streamlit ([tablero/app.py](../tablero/app.py)), [observatorio/index.html](../observatorio/index.html) funciona de manera autonoma con su carga local en `observatorio/datos_observatorio.js`, eliminando puntos unicos de falla durante el Demo Day.
