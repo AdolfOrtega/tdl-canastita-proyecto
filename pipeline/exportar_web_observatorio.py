@@ -262,7 +262,7 @@ def _exportar_geo_denue(raiz: Path) -> Dict[str, Any]:
         })
         if str(plaza) == "Colima":
             lista_muestras.append({
-                "nom": "RESTAURANTE LUISIANA (arriba de La Barra del Teriyaki)",
+                "nom": "RESTAURANTE LUISIANA",
                 "cat": "Cocina economica / Restaurante",
                 "anillo": "> 4 km (Periferia)",
                 "lat": 19.26105,
@@ -340,7 +340,7 @@ def _exportar_capas_medallion(raiz: Path) -> Dict[str, Any]:
 
     return {
         "bronce": {
-            "titulo": "Capa Bronce (Crudo e Inmutable)",
+            "titulo": "Capa Bronce (Datos Crudos)",
             "archivos_sniim": len(arch_rec) + len(arch_hist),
             "muestras": muestras_bronce,
         },

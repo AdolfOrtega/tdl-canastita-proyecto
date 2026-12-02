@@ -42,8 +42,7 @@ PRODUCTOS_BASE_CANASTITA = [
 
 # Configuración de página
 st.set_page_config(
-    page_title="TDL Canastita — Observatorio Agropecuario Certificado",
-    page_icon="🛒",
+    page_title="TDL Canastita | Observatorio de Precios en Occidente",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -275,7 +274,7 @@ def _preparar_mapa_denue(plaza_geo_sel: str, cat_geo_sel: str):
         filas_extra.append({
             "latitud": 19.261052,
             "longitud": -103.713049,
-            "nombre_comercial": "RESTAURANTE LUISIANA (arriba de La Barra del Teriyaki)",
+            "nombre_comercial": "RESTAURANTE LUISIANA",
             "categoria_canastita": "Cocina economica / Restaurante",
             "colonia": "Lomas Verdes",
             "anillo_logistico": "> 4 km (Periferia)",
@@ -343,8 +342,8 @@ def _renderizar_vista_capa_medallion(capa_sel, df_oro_ref, df_q_ref, df_geo_ref,
     """Renderiza una vista dedicada en el área principal explicando Bronce, Plata u Oro."""
     ev = _cargar_evidencias_medallion()
 
-    if capa_sel.startswith("🥉"):
-        st.header("🥉 Capa Bronce: Captura Ética e Inmutable de Datos Crudos (`data/bronce/`)")
+    if capa_sel.startswith("Capa Bronce"):
+        st.header("Capa Bronce: Captura de Datos Crudos (`data/bronce/`)")
         st.markdown(
             "Primer nivel de la arquitectura Medallion. Aquí llegan los datos **tal cual se capturan de las fuentes oficiales** "
             "(sin alterar precios históricos), respaldados en `CSV + Parquet` con metadatos `.meta.json` e integridad `SHA-256`."
@@ -376,7 +375,7 @@ def _renderizar_vista_capa_medallion(capa_sel, df_oro_ref, df_q_ref, df_geo_ref,
             "- Redacta el token en URLs como `[REDACTED_TOKEN]`."
         )
 
-        tab_b1, tab_b2, tab_b3 = st.tabs(["🥬 Muestra SNIIM Crudo", "💱 Muestra Banxico FIX", "🏪 Muestra DENUE Crudo (0 PII)"])
+        tab_b1, tab_b2, tab_b3 = st.tabs(["Muestra SNIIM Crudo", "Muestra Banxico FIX", "Muestra DENUE Crudo (0 PII)"])
         with tab_b1:
             if not ev["df_sniim_sample"].empty:
                 st.dataframe(ev["df_sniim_sample"][["fecha_observacion_raw", "ciudad", "producto", "presentacion", "origen", "precio_min_mxn", "precio_frecuente_mxn", "precio_max_mxn", "_fuente"]], width="stretch", hide_index=True)
@@ -386,11 +385,11 @@ def _renderizar_vista_capa_medallion(capa_sel, df_oro_ref, df_q_ref, df_geo_ref,
         with tab_b3:
             if not ev["df_denue_sample"].empty:
                 st.dataframe(ev["df_denue_sample"][["id_denue", "nombre_comercial", "clase_actividad", "ciudad_plaza", "colonia", "latitud", "longitud", "_fuente"]], width="stretch", hide_index=True)
-        with st.expander("🔍 Ver metadato forense real (.meta.json) de Capa Bronce"):
+        with st.expander("Ver archivo de metadatos (.meta.json) de Capa Bronce"):
             st.json(ev["meta_bronce"])
 
-    elif capa_sel.startswith("🥈"):
-        st.header("🥈 Capa Plata y Puerta 1: Limpieza, Cuarentena y Unión Espacial (`data/plata/`)")
+    elif capa_sel.startswith("Capa Plata"):
+        st.header("Capa Plata y Puerta 1: Limpieza, Cuarentena y Unión Espacial (`data/plata/`)")
         st.markdown(
             "Segundo nivel de la arquitectura Medallion. Aquí validamos reglas de negocio mediante la **Puerta 1** "
             "(enviando anomalías a cuarentena sin borrado silencioso), homogeneizamos texto/unidades y cruzamos polígonos INEGI."
@@ -424,19 +423,19 @@ def _renderizar_vista_capa_medallion(capa_sel, df_oro_ref, df_q_ref, df_geo_ref,
 
         col_pl1, col_pl2 = st.columns([1.25, 1])
         with col_pl1:
-            st.subheader("📋 Muestra de Precios Limpios en Plata")
+            st.subheader("Muestra de Precios Limpios en Plata")
             if not ev["df_plata_sample"].empty:
                 st.dataframe(ev["df_plata_sample"][["fecha_iso", "ciudad", "producto", "presentacion", "precio_frecuente_limpio", "es_atipico_iqr", "origen"]], width="stretch", hide_index=True)
         with col_pl2:
-            st.subheader("☣️ Muestra de Cuarentena (`rechazos_plata.csv`)")
+            st.subheader("Muestra de Cuarentena (`rechazos_plata.csv`)")
             if not df_q_ref.empty:
                 st.dataframe(df_q_ref[["fecha_observacion_raw", "ciudad", "producto", "precio_min_mxn", "precio_max_mxn", "motivo_rechazo"]].head(15), width="stretch", hide_index=True)
 
-    elif capa_sel.startswith("🥇"):
-        st.header("🥇 Capa Oro: Dataset Analítico Certificado, Cruce Macro y Linaje (`data/oro/`)")
+    elif capa_sel.startswith("Capa Oro"):
+        st.header("Capa Oro: Dataset Analítico Certificado, Cruce Macro y Linaje (`data/oro/`)")
         st.markdown(
             "Tercer nivel listo para negocio y modelos estadísticos. Integra SNIIM + Banxico + INEGI DENUE por mes, plaza y producto, "
-            "con columnas de linaje criptográfico (`_linaje_*`), ficha técnica y licencia abierta **CC BY 4.0**."
+            "con columnas de trazabilidad (`_linaje_*`), ficha técnica y licencia abierta **CC BY 4.0**."
         )
         sello_cnt = f"{sello_ref.get('criterios_cumplidos', 0)}/{sello_ref.get('total_criterios', 6)}"
         comp_ob = f"{iso12_ref.get('completitud_obligatoria_pct', 100.0):.1f}%"
@@ -465,12 +464,12 @@ def _renderizar_vista_capa_medallion(capa_sel, df_oro_ref, df_q_ref, df_geo_ref,
         c3.warning(
             "**3. Trazabilidad `_linaje_*` y Datos Abiertos**\n\n"
             "- Cada fila guarda fuente de precios, macro, geo y versión (`3.0-E3`).\n"
-            "- Manifiesto completo con hashes `SHA-256` en `data/oro/linaje_oro.json`.\n"
+            "- Registro completo con hashes `SHA-256` en `data/oro/linaje_oro.json`.\n"
             "- Publicado bajo licencia abierta `CC BY 4.0`."
         )
 
         if not df_oro_ref.empty:
-            st.subheader("🥇 Muestra Certificada de Capa Oro (Últimos Registros)")
+            st.subheader("Muestra Certificada de Capa Oro (Últimos Registros)")
             cols_oro = [c for c in ["anio_mes", "ciudad", "producto", "presentacion_dominante", "precio_promedio_mxn", "precio_equiv_kg_mxn", "precio_usd", "tipo_cambio_fix_promedio", "variacion_mom_pct", "comercios_denue_radio", "_linaje_version_pipeline"] if c in df_oro_ref.columns]
             st.dataframe(df_oro_ref[cols_oro].tail(15), width="stretch", hide_index=True)
 
@@ -479,13 +478,13 @@ def _renderizar_vista_capa_medallion(capa_sel, df_oro_ref, df_q_ref, df_geo_ref,
             ruta_oro_dl = DIR_ORO / "canasta_occidente_oro.csv"
             if ruta_oro_dl.exists():
                 st.download_button(
-                    "⬇️ Descargar Capa Oro CSV (CC BY 4.0)",
+                    "Descargar Capa Oro CSV (CC BY 4.0)",
                     data=ruta_oro_dl.read_bytes(),
                     file_name="canasta_occidente_oro.csv",
                     mime="text/csv",
                 )
         with col_o_lin:
-            with st.expander("🔐 Ver Manifiesto de Linaje Criptográfico (linaje_oro.json)"):
+            with st.expander("Ver registro de trazabilidad y linaje (linaje_oro.json)"):
                 st.json(ev["linaje_oro"])
 
 
@@ -559,19 +558,19 @@ st.sidebar.markdown(
     f"""
     <div style="background: rgba(47, 133, 90, 0.14); border: 1px solid rgba(47, 133, 90, 0.45);
                 border-radius: 8px; padding: 8px 10px; margin: 6px 0 8px 0; font-size: 0.82rem;">
-        <strong>🏅 Sello TDL:</strong> {'CERTIFICADO' if _sello_ok_sb else 'EN REVISIÓN'} (<code>{_sello_cnt_sb}</code>)<br/>
-        <strong>📦 Capa Oro:</strong> <code>{len(df_oro):,}</code> filas · <strong>Últ. ingesta:</strong> <code>{_ult_captura_sb}</code><br/>
-        <strong>🔒 Seguridad:</strong> <code>0</code> secretos · <code>0</code> PII (LFPDPPP)
+        <strong>Sello TDL:</strong> {'CERTIFICADO' if _sello_ok_sb else 'EN REVISIÓN'} (<code>{_sello_cnt_sb}</code>)<br/>
+        <strong>Capa Oro:</strong> <code>{len(df_oro):,}</code> filas · <strong>Últ. ingesta:</strong> <code>{_ult_captura_sb}</code><br/>
+        <strong>Seguridad:</strong> <code>0</code> secretos · <code>0</code> PII (LFPDPPP)
     </div>
     """,
     unsafe_allow_html=True,
 )
 st.sidebar.markdown("---")
 
-vista_medallion_sb = "📊 Observatorio Principal (7 Pestañas)"
+vista_medallion_sb = "Observatorio Principal (7 Pestañas)"
 if not df_oro.empty:
     ciudades_disponibles = ["Todas las Plazas (Comparativo)"] + sorted(df_oro["ciudad"].unique().tolist())
-    ciudad_sel = st.sidebar.selectbox("📍 Plaza / Mercado:", ciudades_disponibles, index=1 if "Colima" in ciudades_disponibles else 0)
+    ciudad_sel = st.sidebar.selectbox("Plaza / Mercado:", ciudades_disponibles, index=1 if "Colima" in ciudades_disponibles else 0)
 
     productos_unicos = sorted(df_oro["producto"].unique().tolist())
     mostrar_secundarios = st.sidebar.checkbox(
@@ -586,21 +585,21 @@ if not df_oro.empty:
     else:
         productos_disponibles = productos_base or productos_unicos
     producto_sel = st.sidebar.selectbox(
-        "🍅 Producto agropecuario:",
+        "Producto agropecuario:",
         productos_disponibles,
         index=productos_disponibles.index("Jitomate Saladette") if "Jitomate Saladette" in productos_disponibles else 0,
     )
 
     meses = sorted(df_oro["anio_mes"].unique().tolist())
     rango_meses = st.sidebar.select_slider(
-        "📅 Ventana temporal de análisis:",
+        "Ventana temporal de análisis:",
         options=meses,
         value=(meses[0], meses[-1]),
     )
 
-    moneda = st.sidebar.radio("💵 Moneda de visualización:", ["Pesos Mexicanos (MXN)", "Dólares Americanos (USD)"], index=0)
+    moneda = st.sidebar.radio("Moneda de visualización:", ["Pesos Mexicanos (MXN)", "Dólares Americanos (USD)"], index=0)
     escala_precio = st.sidebar.radio(
-        "⚖️ Escala de comparación entre plazas:",
+        "Escala de comparación entre plazas:",
         ["Equivalente por Kilogramo ($/kg)", "Nominal SNIIM (por caja / arpilla / kg)"],
         index=0,
         help="Guadalajara y Morelia suelen cotizar en SNIIM por caja o arpilla (9 a 50 kg). El modo equivalente divide entre el peso de cada presentación para comparar $/kg justo.",
@@ -621,12 +620,12 @@ if not df_oro.empty:
 
     st.sidebar.markdown("---")
     vista_medallion_sb = st.sidebar.radio(
-        "🧱 Capas Medallion (Qué se hizo):",
+        "Capas Medallion (Qué se hizo):",
         [
-            "📊 Observatorio Principal (7 Pestañas)",
-            "🥉 Capa Bronce (Captura Cruda)",
-            "🥈 Capa Plata (Limpieza y Cuarentena)",
-            "🥇 Capa Oro (Datos Certificados)",
+            "Observatorio Principal (7 Pestañas)",
+            "Capa Bronce (Captura Cruda)",
+            "Capa Plata (Limpieza y Cuarentena)",
+            "Capa Oro (Datos Certificados)",
         ],
         index=0,
         help="Explora de forma separada qué entra, qué reglas se aplican y qué entrega cada capa Bronce, Plata y Oro.",
@@ -642,13 +641,13 @@ if not df_oro.empty:
 st.markdown(
     f"""
     <div class="tdl-hero">
-        <h1>🛒 TDL Canastita — Bolsa Agropecuaria Editorial (Occidente)</h1>
+        <h1>TDL Canastita: Observatorio de Precios de la Canasta Básica en el Occidente</h1>
         <p>Inteligencia de abasto certificada para Colima, Guadalajara y Morelia ·
         <strong>Adolfo Rodríguez</strong> (Ing. de Datos) &amp; <strong>Andrea Tairi Velázquez Gallardo</strong> (Análisis Estadístico)</p>
-        <span class="tdl-pill">🏅 Sello TDL {_sello_cnt_sb}</span>
-        <span class="tdl-pill">📊 {len(df_oro):,} meses certificados en Oro</span>
-        <span class="tdl-pill">🏪 {len(df_geo):,} comercios DENUE (0 PII)</span>
-        <span class="tdl-pill">📜 Licencia Abierta CC BY 4.0</span>
+        <span class="tdl-pill">Sello TDL {_sello_cnt_sb}</span>
+        <span class="tdl-pill">{len(df_oro):,} meses certificados en Oro</span>
+        <span class="tdl-pill">{len(df_geo):,} comercios DENUE (0 PII)</span>
+        <span class="tdl-pill">Licencia Abierta CC BY 4.0</span>
     </div>
     """,
     unsafe_allow_html=True,
@@ -668,22 +667,22 @@ if not df_oro.empty:
     _fix_tk = df_oro["tipo_cambio_fix_promedio"].dropna().iloc[-1] if not df_oro["tipo_cambio_fix_promedio"].dropna().empty else 0.0
     _items_ticker.append(f"Banxico FIX: <b>${_fix_tk:.2f}</b>")
     st.markdown(
-        f'<div class="tdl-ticker"><b>PIZARRA {_ciudad_tk.upper()} ($/kg)</b> &nbsp;|&nbsp; {" &nbsp;|&nbsp; ".join(_items_ticker)}</div>',
+        f'<div class="tdl-ticker"><b>Precios recientes en {_ciudad_tk} ($/kg)</b> &nbsp;|&nbsp; {" &nbsp;|&nbsp; ".join(_items_ticker)}</div>',
         unsafe_allow_html=True,
     )
 
-if vista_medallion_sb != "📊 Observatorio Principal (7 Pestañas)":
+if vista_medallion_sb != "Observatorio Principal (7 Pestañas)":
     _renderizar_vista_capa_medallion(vista_medallion_sb, df_oro, df_cuarentena, df_geo, iso_25012, sello_tdl)
     st.stop()
 
 pestanas = st.tabs([
-    "📈 Precios",
-    "🔬 Pronósticos",
-    "🛡️ Calidad & Demo",
-    "🗺️ Mapa DENUE",
-    "⚗️ Experimento & ISO",
-    "🧭 PCA & Sello TDL",
-    "🚀 Resumen E4 & ROI",
+    "Precios",
+    "Pronósticos",
+    "Calidad y Demo",
+    "Mapa DENUE",
+    "Experimento e ISO",
+    "PCA y Sello TDL",
+    "Resumen E4 y ROI",
 ])
 
 # ================= PESTAÑA 1: VISOR DE PRECIOS =================
@@ -702,14 +701,14 @@ with pestanas[0]:
             df_hist_plaza = df_prod_todo[df_prod_todo["ciudad"] == plaza_objetivo].sort_values("fecha_dt")
             if not df_hist_plaza.empty:
                 st.info(
-                    f"ℹ️ En el rango seleccionado (`{rango_meses[0]}` a `{rango_meses[1]}`) no hubo registros nuevos de "
+                    f"En el rango seleccionado (`{rango_meses[0]}` a `{rango_meses[1]}`) no hubo registros nuevos de "
                     f"**{producto_sel}** en **{plaza_objetivo}**. Se muestra su serie histórica disponible "
                     f"(`{df_hist_plaza['anio_mes'].min()}` a `{df_hist_plaza['anio_mes'].max()}`)."
                 )
                 df_filtrado_plaza = df_hist_plaza
             else:
                 st.info(
-                    f"ℹ️ El portal SNIIM no reporta cotizaciones históricas de **{producto_sel}** en **{plaza_objetivo}**. "
+                    f"El portal SNIIM no reporta cotizaciones históricas de **{producto_sel}** en **{plaza_objetivo}**. "
                     "Se muestra **Colima** como referente principal y el comparativo regional disponible."
                 )
                 df_filtrado_plaza = df_filtrado[df_filtrado["ciudad"] == "Colima"].sort_values("fecha_dt")
@@ -754,7 +753,7 @@ with pestanas[0]:
             st.markdown("---")
 
             # Semáforo de Compras para Negocio
-            st.subheader("🚦 Semáforo de Compras para el Negocio (Recomendación Operativa)")
+            st.subheader("Semáforo de Compras para el Negocio (Recomendación Operativa)")
             hist_precios = df_filtrado_plaza[col_precio]
             q25 = hist_precios.quantile(0.25)
             q75 = hist_precios.quantile(0.75)
@@ -763,11 +762,11 @@ with pestanas[0]:
             col_sem1, col_sem2 = st.columns([1, 3])
             with col_sem1:
                 if precio_actual < q25 or (pd.notna(ult["variacion_mom_pct"]) and ult["variacion_mom_pct"] < -8.0):
-                    st.success("### 🟢 COMPRA FAVORABLE\nPrecio en zona baja histórica.")
+                    st.success("### COMPRA FAVORABLE\nPrecio en zona baja histórica.")
                 elif precio_actual > q75 or (pd.notna(ult["variacion_mom_pct"]) and ult["variacion_mom_pct"] > 12.0):
-                    st.error("### 🔴 ALERTA DE COSTOS\nPrecio por encima del percentil 75.")
+                    st.error("### ALERTA DE COSTOS\nPrecio por encima del percentil 75.")
                 else:
-                    st.warning("### 🟡 PRECIO ESTABLE\nPrecio en rango habitual de mercado.")
+                    st.warning("### PRECIO ESTABLE\nPrecio en rango habitual de mercado.")
 
             with col_sem2:
                 nota_pres = (
@@ -788,7 +787,7 @@ with pestanas[0]:
             col_g1, col_g2 = st.columns(2)
 
             with col_g1:
-                st.subheader(f"📊 Evolución: {producto_sel} ({ult['ciudad']})")
+                st.subheader(f"Evolución: {producto_sel} ({ult['ciudad']})")
                 fig1, ax1 = plt.subplots(figsize=(8, 4.4))
                 ax1.plot(df_filtrado_plaza["fecha_dt"], df_filtrado_plaza[col_precio], label=f"Precio ({sufijo_unidad})", color="#0369a1", lw=2.2, marker="o", markersize=3.5)
                 if col_mm3 in df_filtrado_plaza.columns and len(df_filtrado_plaza) >= 3:
@@ -804,7 +803,7 @@ with pestanas[0]:
                 plt.close(fig1)
 
             with col_g2:
-                st.subheader(f"🗺️ Comparativo Regional ({'Equivalente $/kg' if usar_equiv_kg else 'Nominal SNIIM'})")
+                st.subheader(f"Comparativo Regional ({'Equivalente $/kg' if usar_equiv_kg else 'Nominal SNIIM'})")
                 fig2, ax2 = plt.subplots(figsize=(8, 4.4))
                 colores_plazas = {"Colima": "#15803d", "Guadalajara": "#0369a1", "Morelia": "#c2410c"}
 
@@ -832,7 +831,7 @@ with pestanas[0]:
                 st.pyplot(fig2)
                 plt.close(fig2)
 
-            with st.expander("📋 Tabla comparativa rápida de los 6 insumos base en Occidente ($/kg equivalente)", expanded=False):
+            with st.expander("Tabla comparativa rápida de los 6 insumos base en Occidente ($/kg equivalente)", expanded=False):
                 _filas_6 = []
                 for _p6 in PRODUCTOS_BASE_CANASTITA:
                     _row6 = {"Insumo Base": _p6}
@@ -850,7 +849,7 @@ with pestanas[0]:
 
 # ================= PESTAÑA 2: LABORATORIO DE PRONÓSTICOS =================
 with pestanas[1]:
-    st.header("🔬 Laboratorio Estadístico y Pronósticos a Futuro (2027)")
+    st.header("Laboratorio Estadístico y Pronósticos a Futuro (2027)")
     st.markdown("""
     Modelado predictivo sobre 59 meses de cotizaciones mayoristas en la Central de Abasto de Colima (Plaza 80).  
     Se compararon 4 familias de modelos (**SES, Holt, Holt-Winters, ARIMA**) utilizando validación fuera de muestra.
@@ -879,7 +878,7 @@ with pestanas[1]:
         st.markdown("---")
 
         # Gráfico de Serie Histórica + Pronóstico a 4 Meses
-        st.subheader(f"📈 Proyección a 4 Meses: {prod_lab_sel} (Colima)")
+        st.subheader(f"Proyección a 4 Meses: {prod_lab_sel} (Colima)")
         sub_hist = df_oro[(df_oro["plaza_id"] == 80) & (df_oro["producto"] == prod_lab_sel)].sort_values("fecha_dt")
 
         fig_pron, ax_pron = plt.subplots(figsize=(10, 4.5))
@@ -910,7 +909,7 @@ with pestanas[1]:
         col_t1, col_t2 = st.columns(2)
 
         with col_t1:
-            st.subheader("📋 Pronóstico Puntual (Dic 2026 – Mar 2027)")
+            st.subheader("Pronóstico Puntual (Dic 2026 – Mar 2027)")
             st.dataframe(
                 sub_pron[["anio_mes", "precio_pronosticado_mxn", "limite_inferior_95_mxn", "limite_superior_95_mxn"]].rename(
                     columns={
@@ -925,7 +924,7 @@ with pestanas[1]:
             )
 
         with col_t2:
-            st.subheader("🏆 Comparativa de las 4 Familias de Modelos")
+            st.subheader("Comparativa de las 4 Familias de Modelos")
             st.dataframe(
                 sub_met[["modelo", "mape", "rmse", "mae"]].rename(
                     columns={"modelo": "Familia de Modelo", "mape": "MAPE (%)", "rmse": "RMSE ($)", "mae": "MAE ($)"}
@@ -936,7 +935,7 @@ with pestanas[1]:
 
         # Pruebas de Estacionariedad y Correlación
         st.markdown("---")
-        st.subheader("🧪 Pruebas de Estacionariedad (ADF) e Influencia Macroeconómica")
+        st.subheader("Pruebas de Estacionariedad (ADF) e Influencia Macroeconómica")
         col_adf, col_corr = st.columns(2)
 
         with col_adf:
@@ -968,7 +967,7 @@ with pestanas[1]:
 
 # ================= PESTAÑA 3: GOBERNANZA, CUARENTENA & SQA =================
 with pestanas[2]:
-    st.header("🛡️ Aseguramiento de Calidad de Software (IEEE Std 730) & Cuarentena")
+    st.header("Aseguramiento de Calidad de Software (IEEE Std 730) y Cuarentena")
     st.markdown("""
     Supervisión técnica de la arquitectura Medallion, cumplimiento de puertas de calidad y estado de salud operativa.
     """)
@@ -998,7 +997,7 @@ with pestanas[2]:
     col_q1, col_q2 = st.columns([1, 1])
 
     with col_q1:
-        st.subheader("☣️ Almacén de Cuarentena (`data/cuarentena/rechazos_plata.csv`)")
+        st.subheader("Almacén de Cuarentena (`data/cuarentena/rechazos_plata.csv`)")
         st.markdown("""
         Los registros corruptos provenientes de fuentes externas son interceptados por la **Puerta 1** y aislados para auditoría:
         """)
@@ -1013,7 +1012,7 @@ with pestanas[2]:
             st.success("No hay registros en cuarentena.")
 
     with col_q2:
-        st.subheader("📋 Bitácora de Ingestión en Producción (GitHub Actions)")
+        st.subheader("Bitácora de Ingestión en Producción (GitHub Actions)")
         st.markdown("Historial de capturas automatizadas registradas en `calidad/bitacora_captura.csv`:")
         if not df_bitacora.empty:
             st.dataframe(
@@ -1026,12 +1025,12 @@ with pestanas[2]:
             st.info("Sin registros en bitácora.")
 
     st.markdown("---")
-    st.subheader("⚡ Demo en Vivo (E4): Ejecutar Puerta 1 -> Plata -> Oro -> Sello TDL")
+    st.subheader("Demo en Vivo (E4): Ejecutar Puerta 1 -> Plata -> Oro -> Sello TDL")
     st.markdown(
         "Dispara en tiempo real el flujo completo de validación Medallion sobre los datos actuales de Bronce, "
         "actualiza Capa Plata, Cuarentena y Capa Oro, y re-verifica los **6 criterios del Sello TDL**."
     )
-    if st.button("⚡ Ejecutar Pipeline Medallion y Verificar Sello TDL en Vivo", key="btn_demo_viva"):
+    if st.button("Ejecutar Pipeline Medallion y Verificar Sello TDL en Vivo", key="btn_demo_viva"):
         with st.spinner("Ejecutando Puerta 1, construcción de Capa Oro y auditoría Sello TDL..."):
             comandos_demo = [
                 ("1. Puerta 1 & Capa Plata", [sys.executable, "pipeline/limpieza_plata.py"]),
@@ -1058,13 +1057,13 @@ with pestanas[2]:
                     break
             st.cache_data.clear()
             if fallo_demo:
-                st.error("❌ Se detectó un error al ejecutar el flujo en vivo. Revisa el detalle abajo.")
+                st.error("Se detectó un error al ejecutar el flujo en vivo. Revisa el detalle abajo.")
             else:
-                st.success("✅ Flujo completo ejecutado en vivo: Bronce -> Puerta 1 -> Plata -> Oro -> Sello TDL 6/6 certificado.")
+                st.success("Flujo completo ejecutado en vivo: Bronce -> Puerta 1 -> Plata -> Oro -> Sello TDL 6/6 certificado.")
             st.code("\n\n".join(salidas_demo), language="text")
 
     st.markdown("---")
-    st.subheader("📑 Documentación y Entregables de Calidad")
+    st.subheader("Documentación y Entregables de Calidad")
     st.markdown("""
     - **Plan SQA IEEE 730 (E1):** `docs/E1/plan_sqa_ieee730.md`
     - **Evaluación ISO/IEC 25010 y 25012 (E2):** `docs/E2/evaluacion_iso_25010_25012.md`
@@ -1077,7 +1076,7 @@ with pestanas[2]:
 
 # ================= PESTAÑA 4: MAPA GEOESPACIAL DENUE =================
 with pestanas[3]:
-    st.header("🗺️ Cobertura Comercial Geoespacial (INEGI DENUE + Marco Geoestadístico)")
+    st.header("Cobertura Comercial Geoespacial (INEGI DENUE + Marco Geoestadístico)")
     st.markdown("""
     Unión espacial (`within`) sobre polígonos municipales oficiales del INEGI (CRS `EPSG:4326`), midiendo
     la concentración de fruterías, abarroteras y cocinas económicas respecto a cada Central de Abasto.
@@ -1090,12 +1089,12 @@ with pestanas[3]:
         col_f1, col_f2 = st.columns(2)
         plazas_geo_disp = sorted(df_geo["ciudad_plaza"].dropna().unique().tolist())
         plaza_geo_sel = col_f1.selectbox(
-            "📍 Selecciona Plaza para centrar mapa:",
+            "Selecciona Plaza para centrar mapa:",
             plazas_geo_disp,
             index=plazas_geo_disp.index("Colima") if "Colima" in plazas_geo_disp else 0,
         )
         cats_disp = ["Todas las Categorías"] + sorted(df_geo["categoria_canastita"].dropna().unique().tolist())
-        cat_geo_sel = col_f2.selectbox("🏪 Categoría Comercial (Canastita):", cats_disp, index=0)
+        cat_geo_sel = col_f2.selectbox("Categoría Comercial (Canastita):", cats_disp, index=0)
 
         geojson_plaza, df_pdk, resumen_anillos, df_dir_view, kpis_geo = _preparar_mapa_denue(plaza_geo_sel, cat_geo_sel)
 
@@ -1156,12 +1155,12 @@ with pestanas[3]:
 
         col_geo_l, col_geo_r = st.columns(2)
         with col_geo_l:
-            st.subheader("📊 Distribución por Anillo Logístico")
+            st.subheader("Distribución por Anillo Logístico")
             if not resumen_anillos.empty:
                 st.dataframe(resumen_anillos, width="stretch", hide_index=True)
 
         with col_geo_r:
-            st.subheader("📋 Directorio Público DENUE (Sin Teléfonos · LFPDPPP)")
+            st.subheader("Directorio Público DENUE (Sin Teléfonos · LFPDPPP)")
             if not df_dir_view.empty:
                 st.dataframe(
                     df_dir_view[["nombre_comercial", "categoria_canastita", "colonia", "distancia_central_abasto_km", "google_maps"]],
@@ -1172,13 +1171,13 @@ with pestanas[3]:
                     },
                 )
         st.info(
-            "🔒 **Cumplimiento LFPDPPP (Cero Datos Personales):** Por ley y auditoría automática Puerta 2 CI, no almacenamos ni mostramos "
+            "**Cumplimiento LFPDPPP (Cero Datos Personales):** Por ley y auditoría automática Puerta 2 CI, no almacenamos ni mostramos "
             "teléfonos ni correos de proveedores; el directorio publica únicamente el registro comercial abierto de INEGI DENUE y su enlace de coordenadas en Google Maps."
         )
 
 # ================= PESTAÑA 5: EXPERIMENTO 2^3 & NORMAS ISO =================
 with pestanas[4]:
-    st.header("⚗️ Experimento Factorial 2³ & Evaluación ISO/IEC 25010 / 25012")
+    st.header("Experimento Factorial 2³ y Evaluación ISO/IEC 25010 / 25012")
     st.markdown("""
     Resultados experimentales de la **Ruta Ingeniería** sobre copia local congelada del SNIIM
     (`data/bronce/sniim_html_snapshot/`) y certificación cuantitativa bajo la familia **SQuaRE**.
@@ -1223,20 +1222,20 @@ with pestanas[4]:
         st.markdown("---")
         col_iso1, col_iso2 = st.columns(2)
         with col_iso1:
-            st.subheader(f"📐 Calidad del Producto ISO/IEC 25010 ({iso_25010.get('puntaje_global_pct', 0)}%)")
+            st.subheader(f"Calidad del Producto ISO/IEC 25010 ({iso_25010.get('puntaje_global_pct', 0)}%)")
             if iso_25010 and "caracteristicas" in iso_25010:
                 df_i10 = pd.DataFrame(iso_25010["caracteristicas"])[["caracteristica", "valor_medido", "calificacion_pct"]]
                 st.dataframe(df_i10, width="stretch", hide_index=True)
 
         with col_iso2:
-            st.subheader(f"🗄️ Calidad de Datos ISO/IEC 25012 ({iso_25012.get('puntaje_global_pct', 0)}%)")
+            st.subheader(f"Calidad de Datos ISO/IEC 25012 ({iso_25012.get('puntaje_global_pct', 0)}%)")
             if iso_25012 and "caracteristicas" in iso_25012:
                 df_i12 = pd.DataFrame(iso_25012["caracteristicas"])[["caracteristica", "categoria", "puntaje_pct"]]
                 st.dataframe(df_i12, width="stretch", hide_index=True)
 
 # ================= PESTAÑA 6: MAPA MULTIVARIADO PCA/MANOVA & SELLO TDL =================
 with pestanas[5]:
-    st.header("🧭 Mapa Multivariado (PCA + MANOVA) & Sello TDL (E3)")
+    st.header("Mapa Multivariado (PCA + MANOVA) y Sello TDL (E3)")
     st.markdown("""
     Proyección de las 7 métricas económicas de Capa Oro en componentes principales estandarizados (**PC1 vs PC2**),
     contrastada por **MANOVA (`Wilks`, `Pillai`)** y **PERMANOVA** sobre Colima, Guadalajara y Morelia.
@@ -1278,12 +1277,12 @@ with pestanas[5]:
         st.markdown("---")
         col_f_pca1, col_f_pca2 = st.columns(2)
         color_por = col_f_pca1.selectbox(
-            "🎨 Colorear mapa PCA por:",
+            "Colorear mapa PCA por:",
             ["Plaza Mayorista (E0)", "Producto Canastita"],
             index=0,
         )
         prods_pca = ["Todos los Productos"] + sorted(df_pca_proj["producto"].dropna().unique().tolist())
-        prod_pca_sel = col_f_pca2.selectbox("🧺 Filtrar insumo en proyección PCA:", prods_pca, index=0)
+        prod_pca_sel = col_f_pca2.selectbox("Filtrar insumo en proyección PCA:", prods_pca, index=0)
 
         df_plot_pca = df_pca_proj.copy()
         if prod_pca_sel != "Todos los Productos":
@@ -1323,13 +1322,13 @@ with pestanas[5]:
         st.markdown("---")
         col_s1, col_s2 = st.columns([1.3, 1])
         with col_s1:
-            st.subheader("🏅 Cumplimiento del Sello TDL (6 Umbrales)")
+            st.subheader("Cumplimiento del Sello TDL (6 Umbrales)")
             if sello_tdl and "criterios" in sello_tdl:
                 df_sello = pd.DataFrame(sello_tdl["criterios"])
                 st.dataframe(df_sello, width="stretch", hide_index=True)
 
         with col_s2:
-            st.subheader("📦 Dataset Abierto (CC BY 4.0)")
+            st.subheader("Dataset Abierto (CC BY 4.0)")
             st.markdown("""
             Descarga la tabla certificada de **Capa Oro** con linaje `_linaje_*` y ficha técnica (`docs/E3/datasheet_canasta_oro.md`).
             - **Licencia:** `CC BY 4.0` / Libre Uso MX (`LICENSE-DATA.md`).
@@ -1341,7 +1340,7 @@ with pestanas[5]:
             ruta_oro_csv = DIR_ORO / "canasta_occidente_oro.csv"
             if ruta_oro_csv.exists():
                 st.download_button(
-                    label="⬇️ Descargar Capa Oro CSV (CC BY 4.0)",
+                    label="Descargar Capa Oro CSV (CC BY 4.0)",
                     data=ruta_oro_csv.read_bytes(),
                     file_name="canasta_occidente_oro.csv",
                     mime="text/csv",
@@ -1349,7 +1348,7 @@ with pestanas[5]:
 
 # ================= PESTAÑA 7: CIERRE E4 (HALLAZGOS, NEGOCIO & DEMO DAY) =================
 with pestanas[6]:
-    st.header("🚀 Cierre E4: Tres Preguntas del Cliente, Hallazgos y Modelo de Negocio")
+    st.header("Cierre E4: Tres Preguntas del Cliente, Hallazgos y Modelo de Negocio")
     st.markdown("""
     Vista ejecutiva de síntesis para el **Demo Day (E4)** dirigida a dueños de cocinas económicas,
     restaurantes, abarroteras y comerciantes de tianguis del Occidente de México.
@@ -1411,7 +1410,7 @@ with pestanas[6]:
         )
 
     st.markdown("---")
-    st.subheader("🎯 Tres Hallazgos Principales para el Negocio (con Incertidumbre Honesta)")
+    st.subheader("Tres Hallazgos Principales para el Negocio (con Incertidumbre Honesta)")
     h1, h2, h3 = st.columns(3)
     with h1:
         st.info(
@@ -1433,7 +1432,7 @@ with pestanas[6]:
         )
 
     st.markdown("---")
-    st.subheader("💼 Simulador de Retorno (ROI) y Modelo de Negocio ($0 Costo Operativo Base)")
+    st.subheader("Simulador de Retorno (ROI) y Modelo de Negocio ($0 Costo Operativo Base)")
     col_roi1, col_roi2 = st.columns([1.2, 1])
 
     with col_roi1:
@@ -1471,7 +1470,7 @@ with pestanas[6]:
         st.caption(f"Mercado inicial mapeado en INEGI DENUE: {len(df_geo):,} comercios en Colima, Guadalajara y Morelia.")
 
     st.markdown("---")
-    st.subheader("📥 Centro de Entregables y Reportes E4")
+    st.subheader("Centro de Entregables y Reportes E4")
     d1, d2, d3 = st.columns(3)
     ruta_rep_cli = DIR_DOCS_E4 / "reporte_inteligencia_cliente.md"
     ruta_rep_tec = DIR_DOCS_E4 / "reporte_tecnico_final.md"
@@ -1480,7 +1479,7 @@ with pestanas[6]:
     with d1:
         if ruta_rep_cli.exists():
             st.download_button(
-                "⬇️ Reporte de Inteligencia Cliente (.md)",
+                "Reporte de Inteligencia Cliente (.md)",
                 data=ruta_rep_cli.read_bytes(),
                 file_name="reporte_inteligencia_cliente_tdl_canastita.md",
                 mime="text/markdown",
@@ -1488,7 +1487,7 @@ with pestanas[6]:
     with d2:
         if ruta_rep_tec.exists():
             st.download_button(
-                "⬇️ Reporte Técnico Final (.md)",
+                "Reporte Técnico Final (.md)",
                 data=ruta_rep_tec.read_bytes(),
                 file_name="reporte_tecnico_final_tdl_canastita.md",
                 mime="text/markdown",
@@ -1496,7 +1495,7 @@ with pestanas[6]:
     with d3:
         if ruta_oro_e4.exists():
             st.download_button(
-                "⬇️ Dataset Certificado Capa Oro (.csv)",
+                "Dataset Certificado Capa Oro (.csv)",
                 data=ruta_oro_e4.read_bytes(),
                 file_name="canasta_occidente_oro.csv",
                 mime="text/csv",

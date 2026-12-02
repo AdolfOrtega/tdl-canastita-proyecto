@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TDL Canastita — Bolsa Agropecuaria Editorial (Occidente)</title>
+  <title>TDL Canastita | Observatorio de Precios en Occidente</title>
   <style>
     :root {
       --bg: #faf7f2;
@@ -366,51 +366,51 @@
 
   <!-- CINTA DE COTIZACIONES EN VIVO -->
   <div class="ticker-tape" id="ticker-tape">
-    <span class="ticker-badge">BOLSA OCCIDENTE · $/KG EQUIV</span>
+    <span class="ticker-badge">PRECIOS RECIENTES COLIMA ($/KG)</span>
     <span id="ticker-items">Cargando cotizaciones...</span>
   </div>
 
   <div class="shell">
-    <!-- BARRA LATERAL EDITORIAL -->
+    <!-- BARRA LATERAL -->
     <aside class="rail">
       <div>
         <div class="crest">
           <small>TECNM COLIMA · ING. EN INFORMÁTICA</small>
-          <strong class="serif">🛒 TDL Canastita</strong>
+          <strong class="serif">TDL Canastita</strong>
         </div>
 
         <nav class="nav-list" id="rail-nav">
-          <button class="rail-btn active" data-view="mesa" type="button">🏠 Mesa de Compras</button>
-          <button class="rail-btn" data-view="comparador" type="button">📈 Comparador $/kg</button>
-          <button class="rail-btn" data-view="capas" data-nav-capa="bronce" type="button">🥉 Capa Bronce (Crudo)</button>
-          <button class="rail-btn" data-view="capas" data-nav-capa="plata" type="button">🥈 Capa Plata (Limpio)</button>
-          <button class="rail-btn" data-view="capas" data-nav-capa="oro" type="button">🥇 Capa Oro (Certificado)</button>
-          <button class="rail-btn" data-view="pronosticos" type="button">🔮 Pronósticos 2027</button>
-          <button class="rail-btn" data-view="directorio" type="button">🗺️ Directorio DENUE &amp; PCA</button>
-          <button class="rail-btn" data-view="calidad" type="button">🏅 Calidad, 2³ &amp; Sello TDL</button>
-          <button class="rail-btn" data-view="negocio" type="button">💼 Negocio, ROI &amp; CSV</button>
+          <button class="rail-btn active" data-view="mesa" type="button">Resumen de Precios</button>
+          <button class="rail-btn" data-view="comparador" type="button">Comparador $/kg</button>
+          <button class="rail-btn" data-view="capas" data-nav-capa="bronce" type="button">Capa Bronce (Crudo)</button>
+          <button class="rail-btn" data-view="capas" data-nav-capa="plata" type="button">Capa Plata (Limpio)</button>
+          <button class="rail-btn" data-view="capas" data-nav-capa="oro" type="button">Capa Oro (Certificado)</button>
+          <button class="rail-btn" data-view="pronosticos" type="button">Pronósticos 2027</button>
+          <button class="rail-btn" data-view="directorio" type="button">Directorio DENUE &amp; PCA</button>
+          <button class="rail-btn" data-view="calidad" type="button">Calidad, 2³ &amp; Sello TDL</button>
+          <button class="rail-btn" data-view="negocio" type="button">Negocio, ROI &amp; CSV</button>
         </nav>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:0.55rem;">
         <div class="seal-box" id="rail-seal">Cargando Sello TDL...</div>
         <div style="display:flex; gap:0.4rem;">
-          <a class="btn" style="flex:1;" href="http://localhost:8501" target="_blank" rel="noopener">📊 Streamlit</a>
-          <a class="btn btn-avocado" style="flex:1;" href="../docs/E4/presentacion_demo_day.html" target="_blank" rel="noopener">📽️ Slides</a>
+          <a class="btn" style="flex:1;" href="http://localhost:8501" target="_blank" rel="noopener">Streamlit</a>
+          <a class="btn btn-avocado" style="flex:1;" href="../docs/E4/presentacion_demo_day.html" target="_blank" rel="noopener">Slides</a>
         </div>
-        <button class="btn" id="btn-theme" type="button">🌙 Modo Oscuro Botánico</button>
+        <button class="btn" id="btn-theme" type="button">Modo oscuro</button>
       </div>
     </aside>
 
     <!-- AREA PRINCIPAL POR VISTAS -->
     <main class="main">
 
-      <!-- VISTA 1: MESA DE COMPRAS -->
+      <!-- VISTA 1: RESUMEN -->
       <section class="view active" id="view-mesa">
         <div class="view-header">
           <div>
-            <div class="eyebrow">Edición Occidente · Colima, Guadalajara y Morelia</div>
-            <h1 class="view-title serif">Mesa de Compras Agropecuarias Certificadas</h1>
+            <div class="eyebrow">Región Occidente: Colima, Guadalajara y Morelia</div>
+            <h1 class="view-title serif">Resumen Comparativo de Precios Mayoristas</h1>
             <p class="view-sub">Precios reales del SNIIM normalizados a pesos por kilogramo ($/kg) para cocinas económicas, restaurantes, abarroteras y puestos de tianguis.</p>
           </div>
           <button class="btn btn-maize" data-jump="comparador" type="button">Abrir Comparador Histórico →</button>
@@ -421,7 +421,7 @@
         <div class="card" style="margin-bottom:1.1rem;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.75rem;">
             <div>
-              <h3>🚦 Matriz Comparativa de los 6 Insumos Base (Equivalente $/kg)</h3>
+              <h3>Matriz Comparativa de los 6 Insumos Base (Equivalente $/kg)</h3>
               <p style="margin:0.15rem 0 0 0; font-size:0.84rem; color:var(--muted);">Divide automáticamente cajas/arpillas de Guadalajara y Morelia (9 a 50 kg) entre su peso SNIIM. Clic en cualquier fila para graficar.</p>
             </div>
             <span class="tag-chip chip-green">59 meses auditados (2022–2026)</span>
@@ -477,8 +477,8 @@
             <p class="view-sub">Selecciona producto, plaza, escala de unidad y moneda; pasa el mouse sobre cualquier punto para inspeccionar cotización.</p>
           </div>
           <div class="pill-group">
-            <button class="pill-btn active" data-escala="kg" type="button">⚖️ $/kg equivalente</button>
-            <button class="pill-btn" data-escala="lote" type="button">📦 Lote SNIIM</button>
+            <button class="pill-btn active" data-escala="kg" type="button">$/kg equivalente</button>
+            <button class="pill-btn" data-escala="lote" type="button">Lote SNIIM</button>
             <button class="pill-btn active-warm" data-moneda="mxn" type="button">MXN ($)</button>
             <button class="pill-btn" data-moneda="usd" type="button">USD (US$)</button>
           </div>
@@ -510,10 +510,10 @@
             <p class="view-sub">Haz clic en cada etapa para auditar el flujo completo y revisar filas reales almacenadas en el repositorio.</p>
           </div>
           <div class="pill-group" id="capas-buttons">
-            <button class="pill-btn active" data-capa="bronce" type="button">🥉 1. Bronce</button>
-            <button class="pill-btn" data-capa="cuarentena" type="button">☣️ Puerta 1 / Cuarentena</button>
-            <button class="pill-btn" data-capa="plata" type="button">🥈 2. Plata + Geo</button>
-            <button class="pill-btn" data-capa="oro" type="button">🥇 3. Oro</button>
+            <button class="pill-btn active" data-capa="bronce" type="button">1. Bronce</button>
+            <button class="pill-btn" data-capa="cuarentena" type="button">Puerta 1 / Cuarentena</button>
+            <button class="pill-btn" data-capa="plata" type="button">2. Plata + Geo</button>
+            <button class="pill-btn" data-capa="oro" type="button">3. Oro</button>
           </div>
         </div>
         <div class="grid-4" id="capas-flow-cards" style="margin-bottom:1rem;"></div>
@@ -542,7 +542,7 @@
 
           <div class="card" style="display:flex; flex-direction:column; gap:0.9rem;">
             <div>
-              <h3 style="margin-bottom:0.45rem;">🏆 Comparativa de Modelos</h3>
+              <h3 style="margin-bottom:0.45rem;">Comparativa de Modelos</h3>
               <div class="table-scroll" style="max-height:190px;">
                 <table>
                   <thead><tr><th>Modelo</th><th>MAPE</th><th>RMSE</th><th>MAE</th></tr></thead>
@@ -551,11 +551,11 @@
               </div>
             </div>
             <div>
-              <h3 style="margin-bottom:0.4rem;">💵 Vínculo Banxico (FIX e INPC)</h3>
+              <h3 style="margin-bottom:0.4rem;">Vínculo Banxico (FIX e INPC)</h3>
               <div id="corr-macro-box"></div>
             </div>
             <div>
-              <h3 style="margin-bottom:0.4rem;">📅 Proyección Puntual 95%</h3>
+              <h3 style="margin-bottom:0.4rem;">Proyección Puntual 95%</h3>
               <div class="table-scroll" style="max-height:170px;">
                 <table>
                   <thead><tr><th>Mes</th><th>Proyectado</th><th>Mín 95%</th><th>Máx 95%</th></tr></thead>
@@ -578,14 +578,14 @@
         </div>
 
         <div class="privacy-callout" style="margin-bottom:1rem;">
-          <strong>🔒 Aviso LFPDPPP y Cero Datos Personales (Puerta 2 CI):</strong> Por disposición de la Ley Federal de Protección de Datos Personales y auditoría automatizada,
+          <strong>Aviso LFPDPPP y Cero Datos Personales (Puerta 2 CI):</strong> Por disposición de la Ley Federal de Protección de Datos Personales y auditoría automatizada,
           este observatorio <strong>NO almacena ni muestra teléfonos ni correos de proveedores</strong>; muestra exclusivamente <strong>nombre comercial público, categoría SCIAN, colonia, distancia a la Central y enlace de coordenadas en Google Maps</strong> provenientes de INEGI DENUE.
         </div>
 
         <div class="grid-2" style="margin-bottom:1rem;">
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
-              <h3>🗺️ Mapa Espacial DENUE (Escala Uniforme)</h3>
+              <h3>Mapa Espacial DENUE (Escala Uniforme)</h3>
               <div class="pill-group" id="geo-plaza-buttons"></div>
             </div>
             <div class="pill-group" id="geo-cat-buttons" style="margin-bottom:0.65rem;"></div>
@@ -595,7 +595,7 @@
 
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
-              <h3>🧭 Mapa Multivariado PCA (PC1 vs PC2 · N = 778)</h3>
+              <h3>Mapa Multivariado PCA (PC1 vs PC2 · N = 778)</h3>
               <div class="pill-group">
                 <button class="pill-btn active" data-pca-color="ciudad" type="button">Por Plaza</button>
                 <button class="pill-btn" data-pca-color="producto" type="button">Por Producto</button>
@@ -610,11 +610,11 @@
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.8rem; margin-bottom:0.75rem;">
             <div>
-              <h3>📇 Directorio Comercial Buscable (INEGI DENUE Público — Sin Teléfonos ni PII)</h3>
+              <h3>Directorio Comercial Buscable (INEGI DENUE Público — Sin Teléfonos ni PII)</h3>
               <p style="margin:0.15rem 0 0 0; font-size:0.82rem; color:var(--muted);">Filtra por nombre o giro en la plaza seleccionada (ej. prueba escribir <code>teriyaki</code>, <code>fruteria</code> o <code>abarrotes</code>).</p>
             </div>
             <div style="min-width:260px; flex:0 1 320px;">
-              <input id="denue-search" type="search" placeholder="🔎 Buscar comercio o categoría..." />
+              <input id="denue-search" type="search" placeholder="Buscar comercio o categoría..." />
             </div>
           </div>
           <div class="table-scroll" style="max-height:260px;">
@@ -635,9 +635,9 @@
             <p class="view-sub">Métricas medidas sobre código y Capa Oro, corrida experimental 2³, optimización E3 y registros de defectos/tiempo PSP.</p>
           </div>
           <div class="pill-group" id="cal-subtabs">
-            <button class="pill-btn active" data-caltab="sello" type="button">🏅 Sello TDL &amp; ISO</button>
-            <button class="pill-btn" data-caltab="exp" type="button">⚡ Optimización &amp; 2³</button>
-            <button class="pill-btn" data-caltab="cuarentena" type="button">📓 PSP &amp; Bitácora</button>
+            <button class="pill-btn active" data-caltab="sello" type="button">Sello TDL &amp; ISO</button>
+            <button class="pill-btn" data-caltab="exp" type="button">Optimización &amp; 2³</button>
+            <button class="pill-btn" data-caltab="cuarentena" type="button">PSP &amp; Bitácora</button>
           </div>
         </div>
         <div id="cal-panel-sello" class="card"></div>
@@ -657,7 +657,7 @@
 
         <div class="grid-2">
           <div class="card">
-            <h3 style="margin-bottom:0.85rem;">🧮 Calculadora de Ahorro para Cocina o Abarrotera</h3>
+            <h3 style="margin-bottom:0.85rem;">Calculadora de Ahorro para Cocina o Abarrotera</h3>
             <label style="font-size:0.87rem; color:var(--muted);">
               Gasto mensual en frutas y verduras: <strong id="lbl-gasto" style="color:var(--text);">$35,000 MXN</strong>
             </label>
@@ -671,15 +671,15 @@
             <div class="grid-3" id="roi-kpis" style="margin-bottom:1rem;"></div>
 
             <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
-              <a class="btn btn-maize" href="../data/oro/canasta_occidente_oro.csv" download="canasta_occidente_oro.csv">⬇️ Capa Oro CSV (CC BY 4.0)</a>
-              <a class="btn" href="../docs/E4/reporte_inteligencia_cliente.md" download="reporte_inteligencia_cliente.md">⬇️ Reporte Cliente (.md)</a>
-              <a class="btn" href="../docs/E4/reporte_tecnico_final.md" download="reporte_tecnico_final.md">⬇️ Reporte Técnico (.md)</a>
-              <a class="btn btn-avocado" href="../docs/E4/presentacion_demo_day.html" target="_blank" rel="noopener">📽️ Presentación Demo Day</a>
+              <a class="btn btn-maize" href="../data/oro/canasta_occidente_oro.csv" download="canasta_occidente_oro.csv">Capa Oro CSV (CC BY 4.0)</a>
+              <a class="btn" href="../docs/E4/reporte_inteligencia_cliente.md" download="reporte_inteligencia_cliente.md">Reporte Cliente (.md)</a>
+              <a class="btn" href="../docs/E4/reporte_tecnico_final.md" download="reporte_tecnico_final.md">Reporte Técnico (.md)</a>
+              <a class="btn btn-avocado" href="../docs/E4/presentacion_demo_day.html" target="_blank" rel="noopener">Presentación Demo Day</a>
             </div>
           </div>
 
           <div class="card">
-            <h3 style="margin-bottom:0.85rem;">💼 Planes Comerciales y Operación Base $0</h3>
+            <h3 style="margin-bottom:0.85rem;">Planes Comerciales y Operación Base $0</h3>
             <div class="grid-3" style="margin-bottom:0.9rem;">
               <div class="kpi-card">
                 <div class="kpi-lbl">Abierto</div>
@@ -786,7 +786,7 @@
         const html = document.documentElement;
         const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
         html.setAttribute("data-theme", next);
-        btnTheme.textContent = next === "dark" ? "☀️ Papel Crema Editorial" : "🌙 Modo Oscuro Botánico";
+        btnTheme.textContent = next === "dark" ? "Modo claro" : "Modo oscuro";
       });
 
       const sello = D.calidad.sello_tdl || {};
@@ -795,7 +795,7 @@
 
       // Seal & Ticker
       document.getElementById("rail-seal").innerHTML = `
-        <strong>🏅 Sello TDL: ${sello.criterios_cumplidos || 6}/${sello.total_criterios || 6} CERTIFICADO</strong><br/>
+        <strong>Sello TDL: ${sello.criterios_cumplidos || 6}/${sello.total_criterios || 6} CERTIFICADO</strong><br/>
         <span style="color:var(--muted);">Últ. ingesta: ${D.calidad.bitacora_resumen.ultima} UTC<br/>
         CI: ${D.calidad.bitacora_resumen.exitos}/${D.calidad.bitacora_resumen.total} corridas EXITO · 0 PII</span>
       `;
@@ -836,9 +836,9 @@
           const col = getUlt("Colima"), gdl = getUlt("Guadalajara"), mor = getUlt("Morelia");
           const colSerie = D.oro.registros.filter(r => r.c === "Colima" && r.p === p).map(r => r.mxn_kg);
           const q25 = quantile(colSerie, 0.25), q75 = quantile(colSerie, 0.75);
-          let semChip = `<span class="tag-chip chip-yellow">🟡 Estable</span>`;
-          if (col && (col.mxn_kg < q25 || (col.mom !== null && col.mom < -8))) semChip = `<span class="tag-chip chip-green">🟢 Favorable</span>`;
-          else if (col && (col.mxn_kg > q75 || (col.mom !== null && col.mom > 12))) semChip = `<span class="tag-chip chip-red">🔴 Alto</span>`;
+          let semChip = `<span class="tag-chip chip-yellow">Estable</span>`;
+          if (col && (col.mxn_kg < q25 || (col.mom !== null && col.mom < -8))) semChip = `<span class="tag-chip chip-green">Favorable</span>`;
+          else if (col && (col.mxn_kg > q75 || (col.mom !== null && col.mom > 12))) semChip = `<span class="tag-chip chip-red">Alto</span>`;
 
           const fmtCell = row => {
             if (!row) return `<span style="color:var(--muted);">No reportado en SNIIM</span>`;
@@ -963,14 +963,14 @@
         const actual = ult[valKey];
 
         const semEl = document.getElementById("semaforo-banner");
-        let semCls = "sem-yellow", semTit = "🟡 PRECIO ESTABLE (Rango Habitual)", semDesc = "Mantener compras regulares sin sobrestock.";
+        let semCls = "sem-yellow", semTit = "PRECIO ESTABLE (Rango Habitual)", semDesc = "Mantener compras regulares sin sobrestock.";
         if (actual < p25 || (ult.mom !== null && ult.mom < -8)) {
           semCls = "sem-green";
-          semTit = "🟢 COMPRA FAVORABLE (Zona Baja Histórica)";
+          semTit = "COMPRA FAVORABLE (Zona Baja Histórica)";
           semDesc = "Conviene adelantar pedido para 2–3 semanas o negociar precio semanal.";
         } else if (actual > p75 || (ult.mom !== null && ult.mom > 12)) {
           semCls = "sem-red";
-          semTit = "🔴 ALERTA DE COSTO ALTO (Encima del Percentil 75)";
+          semTit = "ALERTA DE COSTO ALTO (Encima del Percentil 75)";
           semDesc = "Comprar justo a tiempo para evitar merma y cotizar alternativa en GDL/Morelia.";
         }
         const notaLote = ult.kg > 1 ? `SNIIM: <b>${ult.pres}</b> ($${Number(ult.mxn).toFixed(2)} lote ≈ $${Number(ult.mxn_kg).toFixed(2)}/kg)` : `Presentación: <b>${ult.pres || "Kilogramo"}</b>`;
@@ -979,7 +979,7 @@
           <div>
             <strong style="font-size:1.02rem;">${semTit}</strong>
             <div style="font-size:0.84rem; color:var(--muted); margin-top:0.15rem;">${semDesc} · ${notaLote}</div>
-            ${aviso ? `<div style="font-size:0.8rem; color:var(--terracotta); font-weight:600; margin-top:0.2rem;">ℹ️ ${aviso}</div>` : ""}
+            ${aviso ? `<div style="font-size:0.8rem; color:var(--terracotta); font-weight:600; margin-top:0.2rem;">${aviso}</div>` : ""}
           </div>
           <div style="font-size:0.83rem; text-align:right;">
             <div>P25: <strong>${pref}${p25.toFixed(2)}</strong> · Mediana: <strong>${pref}${p50.toFixed(2)}</strong> · P75: <strong>${pref}${p75.toFixed(2)}</strong></div>
@@ -1067,15 +1067,15 @@
       // ================= VISTA 3: CAPAS MEDALLION =================
       const metaCapas = {
         bronce: {
-          badge: "🥉 1. CAPA BRONCE", carpeta: "data/bronce/",
+          badge: "1. CAPA BRONCE", carpeta: "data/bronce/",
           entra: "HTML vivo SNIIM (partición anual 2022–2026), JSON Banxico SIE (SF43718 FIX / SP1 INPC) e INEGI DENUE/MGEM municipal.",
-          hace: "Verifica robots.txt (ExtractorEtico 1.5 s), decodifica latin-1, aplica sanitización LFPDPPP (0 PII) y sella metadatos .meta.json con SHA-256.",
-          sale: "Respaldos crudos inmutables CSV + Parquet (18,469 hist. SNIIM + 1,218 días FIX + 17,562 comercios).",
+          hace: "Verifica robots.txt (ExtractorEtico 1.5 s), decodifica latin-1, aplica sanitización LFPDPPP (0 PII) y guarda metadatos .meta.json con SHA-256.",
+          sale: "Respaldos crudos originales CSV + Parquet (18,469 hist. SNIIM + 1,218 días FIX + 17,562 comercios).",
           cols: ["fecha", "ciudad", "producto", "min", "frec", "max", "origen"],
           headers: ["Fecha", "Plaza", "Producto", "Mín", "Frecuente", "Máx", "Origen"]
         },
         cuarentena: {
-          badge: "☣️ PUERTA 1 Y CUARENTENA", carpeta: "data/cuarentena/rechazos_plata.csv",
+          badge: "PUERTA 1 Y CUARENTENA", carpeta: "data/cuarentena/rechazos_plata.csv",
           entra: "Filas crudas de Bronce evaluadas automáticamente antes de ingresar a Capa Plata.",
           hace: "Comprueba precios > 0 y coherencia lógica (min <= frecuente <= max). Cero borrado silencioso.",
           sale: "30 anomalías aisladas con motivo_rechazo explícito y timestamp para auditoría.",
@@ -1083,7 +1083,7 @@
           headers: ["Fecha", "Plaza", "Producto", "Mín", "Frec", "Máx", "Motivo Rechazo"]
         },
         plata: {
-          badge: "🥈 2. CAPA PLATA + GEO", carpeta: "data/plata/",
+          badge: "2. CAPA PLATA + GEO", carpeta: "data/plata/",
           entra: "Registros aprobados por Puerta 1 y puntos DENUE municipales con polígonos INEGI.",
           hace: "Repara mojibake UTF-8 (0 corruptos), deduplica (52,519 -> 20,328), marca atípicos IQR y ejecuta unión espacial EPSG:4326 (100% within).",
           sale: "Tablas limpias y homogeneizadas (20,328 precios + 17,562 comercios en anillos logísticos).",
@@ -1091,7 +1091,7 @@
           headers: ["Fecha ISO", "Plaza", "Producto", "Precio Limpio", "Atípico IQR", "Origen"]
         },
         oro: {
-          badge: "🥇 3. CAPA ORO", carpeta: "data/oro/",
+          badge: "3. CAPA ORO", carpeta: "data/oro/",
           entra: "Capa Plata + tipo de cambio FIX Banxico + INPC + entorno comercial DENUE.",
           hace: "Agrega por anio_mes/plaza/producto (1,194 filas), normaliza $/kg, calcula USD, spread, MoM/YoY y sella _linaje_* + SHA-256 (3.0-E3).",
           sale: "Dataset certificado CC BY 4.0 listo para pronósticos, MANOVA (N=778), Streamlit y este portal.",
@@ -1185,7 +1185,7 @@
             : `ADF 1ra Dif p=${Number(adf.primera_diferencia.p_valor).toFixed(5)} -> I(1)`;
         }
         document.getElementById("tabla-modelos-body").innerHTML = met.map((m, i) => `
-          <tr class="${i === 0 ? "row-win" : ""}"><td>${i === 0 ? "🏆 " : ""}${m.mod}</td><td>${m.mape.toFixed(2)}%</td><td>$${m.rmse.toFixed(2)}</td><td>$${m.mae.toFixed(2)}</td></tr>
+          <tr class="${i === 0 ? "row-win" : ""}"><td>${m.mod}${i === 0 ? " (Ganador)" : ""}</td><td>${m.mape.toFixed(2)}%</td><td>$${m.rmse.toFixed(2)}</td><td>$${m.mae.toFixed(2)}</td></tr>
         `).join("");
 
         const rFix = corr.r_fix || 0, rInpc = corr.r_inpc || 0;
@@ -1281,7 +1281,7 @@
         );
         const rows = pts.slice(0, 40).map(p => `<tr>
           <td><strong>${p.nom}</strong></td><td>${p.cat}</td><td>${p.anillo}</td><td>${p.km} km</td>
-          <td><a class="btn" style="padding:0.2rem 0.55rem;font-size:0.75rem;" href="https://www.google.com/maps?q=${p.lat},${p.lon}" target="_blank" rel="noopener">📍 Google Maps</a></td>
+          <td><a class="btn" style="padding:0.2rem 0.55rem;font-size:0.75rem;" href="https://www.google.com/maps?q=${p.lat},${p.lon}" target="_blank" rel="noopener">Google Maps</a></td>
         </tr>`);
         document.getElementById("denue-dir-body").innerHTML = rows.join("") || "<tr><td colspan='5'>Sin coincidencias en muestra.</td></tr>";
       }
@@ -1424,10 +1424,10 @@
             ${gaugeSVG(81.1, "pytest-cov", "#ca8a04")}
             ${gaugeSVG(100, "Disponibilidad 14d", "#15803d")}
           </div>
-          <h3 style="margin-bottom:0.5rem;">🏅 Cumplimiento Sello TDL (${sello.criterios_cumplidos || 6}/${sello.total_criterios || 6})</h3>
+          <h3 style="margin-bottom:0.5rem;">Cumplimiento Sello TDL (${sello.criterios_cumplidos || 6}/${sello.total_criterios || 6})</h3>
           <div class="table-scroll">
             <table><thead><tr><th>Criterio</th><th>Umbral</th><th>Medido</th><th>Estado</th></tr></thead>
-            <tbody>${crit.map(c => `<tr class="${c.cumple ? "row-win" : ""}"><td>${c.criterio}</td><td><code>${c.umbral}</code></td><td><strong>${c.valor_medido}</strong></td><td>${c.cumple ? "✅ CUMPLE" : "❌ FALTA"}</td></tr>`).join("")}</tbody></table>
+            <tbody>${crit.map(c => `<tr class="${c.cumple ? "row-win" : ""}"><td>${c.criterio}</td><td><code>${c.umbral}</code></td><td><strong>${c.valor_medido}</strong></td><td>${c.cumple ? "CUMPLE" : "FALTA"}</td></tr>`).join("")}</tbody></table>
           </div>`;
 
         const trts = (D.calidad.experimento_e2 && D.calidad.experimento_e2.experimento_2_3 && D.calidad.experimento_e2.experimento_2_3.resumen_tratamientos) || [];
@@ -1435,10 +1435,10 @@
         const sb = (D.calidad.benchmark_e3 && D.calidad.benchmark_e3.scraping_bronce) || {}, mio = (D.calidad.benchmark_e3 && D.calidad.benchmark_e3.medallion_io) || {};
         document.getElementById("cal-panel-exp").innerHTML = `
           <div class="grid-2">
-            <div><h3>⚗️ Experimento 2³ (3 Bloques · Contención GIL)</h3>
-            ${trts.map((t, i) => `<div style="font-size:0.8rem;display:flex;justify-content:space-between;"><span>${i === 0 ? "🏆 " : ""}${t.A} · ${t.B} · ${t.C}</span><strong>${Number(t.tiempo_medio_seg).toFixed(3)}s (${Number(t.tamano_kb).toFixed(1)}KB)</strong></div>
+            <div><h3>Experimento 2³ (3 Bloques · Contención GIL)</h3>
+            ${trts.map((t, i) => `<div style="font-size:0.8rem;display:flex;justify-content:space-between;"><span>${i === 0 ? "[Optimo] " : ""}${t.A} · ${t.B} · ${t.C}</span><strong>${Number(t.tiempo_medio_seg).toFixed(3)}s (${Number(t.tamano_kb).toFixed(1)}KB)</strong></div>
               <div class="bar-track"><div class="bar-fill ${i === 0 ? "" : "warm"}" style="width:${(t.tiempo_medio_seg / maxT * 100).toFixed(1)}%"></div></div>`).join("")}</div>
-            <div><h3>🚀 Optimización Producción (8 Réplicas)</h3>
+            <div><h3>Optimización Producción (8 Réplicas)</h3>
             <table><thead><tr><th>Etapa</th><th>Antes E1</th><th>Después E3</th><th>Mejora</th></tr></thead><tbody>
               <tr><td>Scraping+Bronce</td><td>${sb.antes_tiempo_media_seg}s</td><td><strong>${sb.despues_tiempo_media_seg}s</strong></td><td><strong>+${sb.mejora_tiempo_pct}% / -${sb.ahorro_espacio_pct}% KB</strong></td></tr>
               <tr><td>Medallion I/O</td><td>${mio.antes_tiempo_media_seg}s</td><td><strong>${mio.despues_tiempo_media_seg}s</strong></td><td><strong>+${mio.mejora_tiempo_pct}% / -${mio.ahorro_espacio_pct}% KB</strong></td></tr>
@@ -1450,11 +1450,11 @@
         const pspEt = (D.calidad.psp && D.calidad.psp.evolucion_etapas) || [];
         document.getElementById("cal-panel-cuarentena").innerHTML = `
           <div class="grid-2">
-            <div><h3>☣️ Cuarentena (${D.calidad.cuarentena.length} Rechazos)</h3>
+            <div><h3>Cuarentena (${D.calidad.cuarentena.length} Rechazos)</h3>
             <div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Plaza</th><th>Producto</th><th>Motivo</th></tr></thead><tbody>
             ${D.calidad.cuarentena.map(q => `<tr><td>${q.fecha}</td><td>${q.ciudad}</td><td>${q.prod}</td><td><code>${q.motivo}</code></td></tr>`).join("")}
             </tbody></table></div></div>
-            <div><h3>📓 PSP (${pspAll.horas_equipo || 84.25}h · ${pspAll.defectos_totales || 36} Def.)</h3>
+            <div><h3>PSP (${pspAll.horas_equipo || 84.25}h · ${pspAll.defectos_totales || 36} Def.)</h3>
             <table><thead><tr><th>Etapa</th><th>Plan</th><th>Real</th><th>Error</th><th>Review Yield</th></tr></thead><tbody>
             ${pspEt.map(e => `<tr><td><strong>${e.etapa}</strong></td><td>${e.horas_planeadas_equipo}h</td><td>${e.horas_reales_equipo}h</td><td>${e.error_estimacion_pct}%</td><td><strong>${e.review_yield_pct}%</strong></td></tr>`).join("")}
             </tbody></table></div>
