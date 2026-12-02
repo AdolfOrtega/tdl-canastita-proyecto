@@ -40,7 +40,7 @@ CAMPOS_PII_EXCLUIDOS = [
     "Razon_social",
 ]
 
-# Plazas de abasto del observatorio: centro de busqueda urbano DENUE + coordenada real de Central de Abasto
+# Plazas de abasto del observatorio: municipios completos (BuscarAreaAct) + coordenada real de Central de Abasto
 PLAZAS_GEO = {
     80: {
         "plaza_id": 80,
@@ -52,6 +52,7 @@ PLAZAS_GEO = {
         "lat_busqueda": 19.2433,
         "lon_busqueda": -103.7250,
         "radio_m": 4000,
+        "municipios": [("06", "002"), ("06", "010")],
     },
     140: {
         "plaza_id": 140,
@@ -63,6 +64,7 @@ PLAZAS_GEO = {
         "lat_busqueda": 20.6767,
         "lon_busqueda": -103.3475,
         "radio_m": 2500,
+        "municipios": [("14", "039")],
     },
     160: {
         "plaza_id": 160,
@@ -74,6 +76,7 @@ PLAZAS_GEO = {
         "lat_busqueda": 19.7060,
         "lon_busqueda": -101.1950,
         "radio_m": 2500,
+        "municipios": [("16", "053")],
     },
 }
 
@@ -131,10 +134,20 @@ def sanitizar_registro_denue(
 
 
 def construir_url_denue(giro: str, lat: float, lon: float, radio: int, token: str) -> str:
-    """Construye la URL de consulta DENUE v1 con precision fija de 6 decimales."""
+    """Construye la URL de consulta radial DENUE v1 con precision fija de 6 decimales."""
     return (
         f"https://www.inegi.org.mx/app/api/denue/v1/consulta/"
         f"Buscar/{giro}/{lat:.6f},{lon:.6f}/{radio}/{token}"
+    )
+
+
+def construir_url_denue_municipio(
+    cve_ent: str, cve_mun: str, giro: str, reg_ini: int, reg_fin: int, token: str
+) -> str:
+    """Construye la URL de consulta municipal completa DENUE v1 (BuscarAreaAct)."""
+    return (
+        f"https://www.inegi.org.mx/app/api/denue/v1/consulta/"
+        f"BuscarAreaAct/{cve_ent}/{cve_mun}/0/0/0/0/0/0/0/{giro}/{reg_ini}/{reg_fin}/0/{token}"
     )
 
 
@@ -143,8 +156,8 @@ def extraer_denue_occidente(
     token: str | None = None,
 ) -> List[Dict[str, Any]]:
     """
-    Consulta la API oficial del DENUE para los 3 giros en las 3 plazas
-    y devuelve los registros sanitizados y deduplicados por id_denue.
+    Consulta la API oficial del DENUE por municipio completo (BuscarAreaAct) para los 3 giros
+    en las 3 plazas y devuelve los registros sanitizados y deduplicados por id_denue.
     """
     cargar_env()
     tok = token or os.getenv("INEGI_TOKEN", "").strip()
@@ -158,41 +171,39 @@ def extraer_denue_occidente(
     por_id: Dict[str, Dict[str, Any]] = {}
 
     for _, plaza_meta in PLAZAS_GEO.items():
-        lat = plaza_meta.get("lat_busqueda", plaza_meta["lat_central"])
-        lon = plaza_meta.get("lon_busqueda", plaza_meta["lon_central"])
-        radio = plaza_meta["radio_m"]
+        municipios = plaza_meta.get("municipios", [])
+        for cve_ent, cve_mun in municipios:
+            for giro in GIROS_CANASTITA:
+                url = construir_url_denue_municipio(cve_ent, cve_mun, giro, 1, 2500, tok)
+                url_limpia = sanitizar_url_token(url, tok)
+                payload = None
+                for intento in range(2):
+                    resp = ext.get(url)
+                    try:
+                        data = resp.json()
+                        if isinstance(data, list) and len(data) > 0:
+                            payload = data
+                            break
+                    except ValueError:
+                        pass
+                    if intento == 0:
+                        import time
+                        time.sleep(2.0)
 
-        for giro in GIROS_CANASTITA:
-            url = construir_url_denue(giro, lat, lon, radio, tok)
-            url_limpia = sanitizar_url_token(url, tok)
-            payload = None
-            for intento in range(2):
-                resp = ext.get(url)
-                try:
-                    data = resp.json()
-                    if isinstance(data, list) and len(data) > 0:
-                        payload = data
-                        break
-                except ValueError:
-                    pass
-                if intento == 0:
-                    import time
-                    time.sleep(2.0)
-
-            if not isinstance(payload, list):
-                print(f"  [AVISO] Sin resultados para {plaza_meta['ciudad_plaza']} / {giro}")
-                continue
-            print(f"  DENUE {plaza_meta['ciudad_plaza']} / {giro}: {len(payload)} registros")
-
-            for item in payload:
-                if not isinstance(item, dict):
+                if not isinstance(payload, list):
+                    print(f"  [AVISO] Sin resultados para {plaza_meta['ciudad_plaza']} ({cve_ent}{cve_mun}) / {giro}")
                     continue
-                reg = sanitizar_registro_denue(
-                    item, plaza_meta, giro, url_limpia, captura_ts
-                )
-                id_d = reg["id_denue"]
-                if id_d and id_d not in por_id:
-                    por_id[id_d] = reg
+                print(f"  DENUE {plaza_meta['ciudad_plaza']} ({cve_ent}{cve_mun}) / {giro}: {len(payload)} registros")
+
+                for item in payload:
+                    if not isinstance(item, dict):
+                        continue
+                    reg = sanitizar_registro_denue(
+                        item, plaza_meta, giro, url_limpia, captura_ts
+                    )
+                    id_d = reg["id_denue"]
+                    if id_d and id_d not in por_id:
+                        por_id[id_d] = reg
 
     return list(por_id.values())
 
@@ -257,7 +268,7 @@ def guardar_bronce_geoespacial(
 
     meta_csv = {
         "nombre_archivo": ruta_csv.name,
-        "descripcion": "Establecimientos DENUE-INEGI alrededor de centrales de abasto de Colima, Guadalajara y Morelia (sin PII)",
+        "descripcion": "Establecimientos DENUE-INEGI con cobertura municipal completa (BuscarAreaAct) en Colima, Villa de Alvarez, Guadalajara y Morelia (sin PII)",
         "fuente": "INEGI DENUE API v1",
         "fecha_captura_utc": datetime.now(timezone.utc).isoformat(),
         "user_agent": UA,

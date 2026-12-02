@@ -1,11 +1,11 @@
 {
-  "fecha_evaluacion_utc": "2026-12-01T21:38:25.266769+00:00",
+  "fecha_evaluacion_utc": "2026-12-02T04:31:29.684359+00:00",
   "norma": "ISO/IEC 25010",
   "seguridad_hallazgos_secretos": 0,
   "seguridad_hallazgos_pii": 0,
   "portabilidad_rutas_locales": 0,
   "fiabilidad_detalle": {
-    "total_corridas_bitacora": 85,
+    "total_corridas_bitacora": 89,
     "corridas_produccion_diario": 78,
     "exitos_produccion": 78,
     "fallas_produccion": 0,
@@ -16,10 +16,10 @@
     "fallas_historicas_setup_e0": 2
   },
   "mantenibilidad_detalle": {
-    "archivos_python_analizados": 19,
-    "total_funciones": 113,
-    "funciones_documentadas_pct": 95.58,
-    "complejidad_ciclomatica_promedio": 4.42,
+    "archivos_python_analizados": 20,
+    "total_funciones": 131,
+    "funciones_documentadas_pct": 96.18,
+    "complejidad_ciclomatica_promedio": 4.27,
     "complejidad_maxima_funcion": 19,
     "evidencia_cobertura_presente": true
   },
@@ -28,7 +28,7 @@
       "id": 1,
       "caracteristica": "Adecuacion funcional",
       "metrica": "Fuentes activas integradas, capas Medallion (Bronce/Plata/Oro/Cuarentena/Geo) y tablero operativo",
-      "valor_medido": "3/3 fuentes (SNIIM, Banxico, DENUE+MGEM) y 9,650 puntos espaciales",
+      "valor_medido": "3/3 fuentes (SNIIM, Banxico, DENUE+MGEM) y 17,562 puntos espaciales",
       "umbral_objetivo": "3 fuentes + 4 capas",
       "calificacion_pct": 100.0
     },
@@ -68,7 +68,7 @@
       "id": 6,
       "caracteristica": "Seguridad",
       "metrica": "Secretos expuestos en codigo/datos y cumplimiento LFPDPPP (cero PII)",
-      "valor_medido": "0 secretos expuestos y 0 columnas PII en 150 archivos",
+      "valor_medido": "0 secretos expuestos y 0 columnas PII en 151 archivos",
       "umbral_objetivo": "0 secretos y 0 PII",
       "calificacion_pct": 100.0
     },
@@ -76,9 +76,9 @@
       "id": 7,
       "caracteristica": "Mantenibilidad",
       "metrica": "Complejidad ciclomatica promedio de McCabe y tasa de docstrings en funciones",
-      "valor_medido": "CC promedio = 4.42, docstrings = 95.58% (113 funciones)",
+      "valor_medido": "CC promedio = 4.27, docstrings = 96.18% (131 funciones)",
       "umbral_objetivo": "CC promedio <= 6 y doc >= 80%",
-      "calificacion_pct": 97.79
+      "calificacion_pct": 98.09
     },
     {
       "id": 8,
@@ -89,5 +89,5 @@
       "calificacion_pct": 100.0
     }
   ],
-  "puntaje_global_pct": 98.22
+  "puntaje_global_pct": 98.26
 }

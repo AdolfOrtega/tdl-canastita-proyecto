@@ -375,14 +375,16 @@
     <aside class="rail">
       <div>
         <div class="crest">
-          <small>TECNM COLIMA · TRUSTED DATA LAB</small>
+          <small>TECNM COLIMA · ING. EN INFORMÁTICA</small>
           <strong class="serif">🛒 TDL Canastita</strong>
         </div>
 
         <nav class="nav-list" id="rail-nav">
           <button class="rail-btn active" data-view="mesa" type="button">🏠 Mesa de Compras</button>
           <button class="rail-btn" data-view="comparador" type="button">📈 Comparador $/kg</button>
-          <button class="rail-btn" data-view="capas" type="button">🧱 Capas Medallion</button>
+          <button class="rail-btn" data-view="capas" data-nav-capa="bronce" type="button">🥉 Capa Bronce (Crudo)</button>
+          <button class="rail-btn" data-view="capas" data-nav-capa="plata" type="button">🥈 Capa Plata (Limpio)</button>
+          <button class="rail-btn" data-view="capas" data-nav-capa="oro" type="button">🥇 Capa Oro (Certificado)</button>
           <button class="rail-btn" data-view="pronosticos" type="button">🔮 Pronósticos 2027</button>
           <button class="rail-btn" data-view="directorio" type="button">🗺️ Directorio DENUE &amp; PCA</button>
           <button class="rail-btn" data-view="calidad" type="button">🏅 Calidad, 2³ &amp; Sello TDL</button>
@@ -446,21 +448,21 @@
             <div class="eyebrow">1. Obtener · Ing. de Datos</div>
             <h4>¿De dónde sacaste esos datos?</h4>
             <p style="font-size:0.85rem; color:var(--muted); margin:0.45rem 0 0 0;">
-              <strong>SNIIM</strong> vía <code>ExtractorEtico</code> (<code>robots.txt</code> + pausa 1.5 s), <strong>Banxico SIE</strong> (<code>SF43718</code> FIX y <code>SP1</code> INPC) e <strong>INEGI DENUE</strong> (9,650 comercios con 0 PII). Optimizado a <code>1 hilo + lxml + Parquet</code> (<strong>-24.7%</strong> tiempo, <strong>-98.0%</strong> disco).
+              <strong>SNIIM</strong> vía <code>ExtractorEtico</code> (<code>robots.txt</code> + pausa 1.5 s), <strong>Banxico SIE</strong> (<code>SF43718</code> FIX y <code>SP1</code> INPC) e <strong>INEGI DENUE</strong> (17,562 comercios con 0 PII). Optimizado a <code>1 hilo + lxml + Parquet</code> (<strong>-24.7%</strong> tiempo, <strong>-98.0%</strong> disco).
             </p>
           </div>
           <div class="card">
             <div class="eyebrow">2. Demostrar · Estadística</div>
             <h4>¿Cómo sabes que es cierto?</h4>
             <p style="font-size:0.85rem; color:var(--muted); margin:0.45rem 0 0 0;">
-              Series de tiempo E1 (Holt-Winters, Holt, ARIMA), experimento factorial 2³ E2 (contención GIL en 4 hilos <code>p&lt;0.001</code>) y análisis multivariado E3 (PCA <strong>63.19%</strong> + MANOVA <code>Wilks=0.1339</code> + PERMANOVA <code>p=0.001</code>).
+              Series de tiempo E1 (Holt-Winters, Holt, ARIMA), experimento factorial 2³ E2 (contención GIL en 4 hilos <code>p&lt;0.001</code>) y análisis multivariado E3 (PCA <strong>61.03%</strong> + MANOVA <code>Wilks=0.1865</code> + PERMANOVA <code>p=0.001</code>).
             </p>
           </div>
           <div class="card">
             <div class="eyebrow">3. Certificar · Calidad</div>
             <h4>¿Por qué confiar en tu sistema?</h4>
             <p style="font-size:0.85rem; color:var(--muted); margin:0.45rem 0 0 0;">
-              Tres puertas automáticas: Cuarentena (18 anomalías bloqueadas), CI GitHub Actions (<strong>38/38 pruebas</strong>, <strong>81.1% cobertura</strong>, 0 secretos/PII), <strong>ISO 25010 (98.2%)</strong>, <strong>ISO 25012 (98.7%)</strong> y <strong>Sello TDL 6/6</strong>.
+              Tres puertas automáticas: Cuarentena (30 anomalías bloqueadas), CI GitHub Actions (<strong>39/39 pruebas</strong>, <strong>81% cobertura</strong>, 0 secretos/PII), <strong>ISO 25010 (98.3%)</strong>, <strong>ISO 25012 (99.7%)</strong> y <strong>Sello TDL 6/6</strong>.
             </p>
           </div>
         </div>
@@ -569,7 +571,7 @@
       <section class="view" id="view-directorio">
         <div class="view-header">
           <div>
-            <div class="eyebrow">E2 Geoespacial (INEGI DENUE · 9,650 Comercios) &amp; E3 Multivariado (PCA + MANOVA)</div>
+            <div class="eyebrow">E2 Geoespacial (INEGI DENUE · 17,562 Comercios) &amp; E3 Multivariado (PCA + MANOVA)</div>
             <h1 class="view-title serif">Directorio Público de Comercios (Occidente) y Mapa PCA</h1>
             <p class="view-sub">Explora los comercios mapeados en Colima, Guadalajara y Morelia con puntos uniformes por giro comercial y enlaces públicos a Google Maps.</p>
           </div>
@@ -593,7 +595,7 @@
 
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
-              <h3>🧭 Mapa Multivariado PCA (PC1 vs PC2 · N = 619)</h3>
+              <h3>🧭 Mapa Multivariado PCA (PC1 vs PC2 · N = 778)</h3>
               <div class="pill-group">
                 <button class="pill-btn active" data-pca-color="ciudad" type="button">Por Plaza</button>
                 <button class="pill-btn" data-pca-color="producto" type="button">Por Producto</button>
@@ -697,7 +699,7 @@
             </div>
             <p style="font-size:0.86rem; color:var(--muted); margin:0;">
               <strong>Economía unitaria:</strong> Fuentes oficiales abiertas + GitHub Actions + Parquet (<strong>-98.01%</strong> disco) = <strong>$0 MXN/mes</strong> en servidor piloto.
-              En infraestructura comercial (~$900/mes), el punto de equilibrio se alcanza con apenas <strong>5 suscripciones activas</strong> entre los <strong>9,650 comercios</strong> mapeados.
+              En infraestructura comercial (~$900/mes), el punto de equilibrio se alcanza con apenas <strong>5 suscripciones activas</strong> entre los <strong>17,562 comercios</strong> mapeados.
             </p>
           </div>
         </div>
@@ -746,13 +748,34 @@
       }
       function hideTip() { tooltipEl.style.display = "none"; }
 
-      function switchView(v) {
+      function syncCapasUI() {
+        document.querySelectorAll("#capas-buttons button").forEach(b => b.classList.toggle("active", b.dataset.capa === state.capa));
+        if (state.view === "capas") {
+          const navTarget = state.capa === "cuarentena" ? "plata" : state.capa;
+          document.querySelectorAll("#rail-nav button").forEach(b => {
+            b.classList.toggle("active", b.dataset.view === "capas" && b.dataset.navCapa === navTarget);
+          });
+        }
+      }
+
+      function switchView(v, navCapa) {
         state.view = v;
+        if (v === "capas" && navCapa) {
+          state.capa = navCapa;
+        }
         document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.id === "view-" + v));
-        document.querySelectorAll("#rail-nav button").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+        document.querySelectorAll("#rail-nav button").forEach(b => {
+          const match = v === "capas"
+            ? (b.dataset.view === "capas" && b.dataset.navCapa === (state.capa === "cuarentena" ? "plata" : state.capa))
+            : (b.dataset.view === v);
+          b.classList.toggle("active", match);
+        });
+        if (v === "capas") {
+          renderCapas();
+        }
       }
       document.querySelectorAll("#rail-nav button").forEach(btn => {
-        btn.addEventListener("click", () => switchView(btn.dataset.view));
+        btn.addEventListener("click", () => switchView(btn.dataset.view, btn.dataset.navCapa));
       });
       document.querySelectorAll("[data-jump]").forEach(btn => {
         btn.addEventListener("click", () => switchView(btn.dataset.jump));
@@ -1045,33 +1068,33 @@
       const metaCapas = {
         bronce: {
           badge: "🥉 1. CAPA BRONCE", carpeta: "data/bronce/",
-          entra: "HTML vivo de SNIIM, JSON de Banxico SIE (SF43718 / SP1) y puntos DENUE/MGEM de INEGI.",
-          hace: "Almacena datos crudos inmutables particionados por fuente/fecha con metadato .meta.json (SHA-256, URL y timestamp).",
-          sale: "Respaldos CSV + Parquet + metadatos para auditoría forense y reproducibilidad.",
+          entra: "HTML vivo SNIIM (partición anual 2022–2026), JSON Banxico SIE (SF43718 FIX / SP1 INPC) e INEGI DENUE/MGEM municipal.",
+          hace: "Verifica robots.txt (ExtractorEtico 1.5 s), decodifica latin-1, aplica sanitización LFPDPPP (0 PII) y sella metadatos .meta.json con SHA-256.",
+          sale: "Respaldos crudos inmutables CSV + Parquet (18,469 hist. SNIIM + 1,218 días FIX + 17,562 comercios).",
           cols: ["fecha", "ciudad", "producto", "min", "frec", "max", "origen"],
           headers: ["Fecha", "Plaza", "Producto", "Mín", "Frecuente", "Máx", "Origen"]
         },
         cuarentena: {
           badge: "☣️ PUERTA 1 Y CUARENTENA", carpeta: "data/cuarentena/rechazos_plata.csv",
-          entra: "Filas crudas evaluadas automáticamente antes de ingresar a Capa Plata.",
-          hace: "Comprueba precios > 0 y coherencia (min <= frecuente <= max). Cero borrado silencioso.",
-          sale: "Anomalías aisladas con motivo_rechazo explícito para auditoría.",
+          entra: "Filas crudas de Bronce evaluadas automáticamente antes de ingresar a Capa Plata.",
+          hace: "Comprueba precios > 0 y coherencia lógica (min <= frecuente <= max). Cero borrado silencioso.",
+          sale: "30 anomalías aisladas con motivo_rechazo explícito y timestamp para auditoría.",
           cols: ["fecha", "ciudad", "producto", "min", "frec", "max", "motivo"],
           headers: ["Fecha", "Plaza", "Producto", "Mín", "Frec", "Máx", "Motivo Rechazo"]
         },
         plata: {
           badge: "🥈 2. CAPA PLATA + GEO", carpeta: "data/plata/",
-          entra: "Registros aprobados por Puerta 1 y catálogos geoespaciales DENUE INEGI.",
-          hace: "Repara mojibake UTF-8/latin-1 (0 corruptos), marca atípicos IQR sin eliminarlos y realiza unión espacial EPSG:4326 con 0 PII.",
-          sale: "Tablas limpias y homogeneizadas (canasta_occidente_plata + denue_occidente_geo).",
+          entra: "Registros aprobados por Puerta 1 y puntos DENUE municipales con polígonos INEGI.",
+          hace: "Repara mojibake UTF-8 (0 corruptos), deduplica (52,519 -> 20,328), marca atípicos IQR y ejecuta unión espacial EPSG:4326 (100% within).",
+          sale: "Tablas limpias y homogeneizadas (20,328 precios + 17,562 comercios en anillos logísticos).",
           cols: ["fecha", "ciudad", "producto", "precio", "atipico_iqr", "origen"],
           headers: ["Fecha ISO", "Plaza", "Producto", "Precio Limpio", "Atípico IQR", "Origen"]
         },
         oro: {
           badge: "🥇 3. CAPA ORO", carpeta: "data/oro/",
-          entra: "Capa Plata + FIX + INPC + anillos logísticos DENUE.",
-          hace: "Agrega por mes/plaza/producto, calcula USD, spread, MoM%, YoY%, media móvil 3M y sella linaje v3.0-E3.",
-          sale: "Dataset certificado CC BY 4.0 listo para pronósticos, MANOVA, Streamlit y este portal.",
+          entra: "Capa Plata + tipo de cambio FIX Banxico + INPC + entorno comercial DENUE.",
+          hace: "Agrega por anio_mes/plaza/producto (1,194 filas), normaliza $/kg, calcula USD, spread, MoM/YoY y sella _linaje_* + SHA-256 (3.0-E3).",
+          sale: "Dataset certificado CC BY 4.0 listo para pronósticos, MANOVA (N=778), Streamlit y este portal.",
           cols: ["anio_mes", "ciudad", "producto", "mxn", "usd", "spread_pct", "fix"],
           headers: ["Mes", "Plaza", "Producto", "MXN", "USD", "Spread %", "FIX"]
         }
@@ -1097,7 +1120,7 @@
         document.querySelectorAll("[data-click-capa]").forEach(el => {
           el.addEventListener("click", () => {
             state.capa = el.dataset.clickCapa;
-            document.querySelectorAll("#capas-buttons button").forEach(b => b.classList.toggle("active", b.dataset.capa === state.capa));
+            syncCapasUI();
             renderCapas();
           });
         });
@@ -1124,7 +1147,7 @@
       document.querySelectorAll("#capas-buttons button").forEach(btn => {
         btn.addEventListener("click", () => {
           state.capa = btn.dataset.capa;
-          document.querySelectorAll("#capas-buttons button").forEach(b => b.classList.toggle("active", b === btn));
+          syncCapasUI();
           renderCapas();
         });
       });
@@ -1294,7 +1317,7 @@
           el.addEventListener("mouseleave", hideTip);
         });
         document.getElementById("geo-summary").innerHTML = `<div style="font-size:0.83rem; color:var(--muted);">
-          <strong>${meta.total.toLocaleString("es-MX")} comercios</strong> · Distancia media: <strong>${meta.dist_media_km} km</strong> · Dentro polígono INEGI: <strong>${meta.pct_within}%</strong> · Fuente: API INEGI DENUE (radio urbano 2.5 a 4 km).
+          <strong>${meta.total.toLocaleString("es-MX")} comercios</strong> · Distancia media: <strong>${meta.dist_media_km} km</strong> · Dentro polígono INEGI: <strong>${meta.pct_within}%</strong> · Fuente: API INEGI DENUE (cobertura municipal completa BuscarAreaAct).
         </div>`;
         renderGeoTable();
       }

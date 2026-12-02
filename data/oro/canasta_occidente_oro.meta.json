@@ -1,12 +1,12 @@
 {
   "capa": "Oro",
   "descripcion": "Tabla analítica dimensional mensual integrada con precios mayoristas SNIIM, indicadores macro Banxico y densidad comercial geoespacial DENUE-INEGI",
-  "fecha_procesamiento_utc": "2026-12-01T21:55:24.518112+00:00",
-  "total_registros_mensuales": 969,
-  "total_meses_unicos": 59,
+  "fecha_procesamiento_utc": "2026-12-02T04:39:34.669540+00:00",
+  "total_registros_mensuales": 1194,
+  "total_meses_unicos": 60,
   "rango_periodos": {
     "min": "2022-01",
-    "max": "2026-11"
+    "max": "2026-12"
   },
   "plazas": [
     "Colima",
@@ -76,8 +76,8 @@
   ],
   "fuente_geoespacial_integrada": true,
   "archivo_linaje": "data/oro/linaje_oro.json",
-  "sha256_csv": "46b90e08ad40794f37e7499d4252f7f3eea37c9772c7e9addf5c47537f875307",
-  "sha256_artefacto": "0397db86bfd1cf8a9c3a5d102893a892fcb2c5567ebb64003c55b448c7e68850",
+  "sha256_csv": "6d2d494ac2ac0950039eaf0fad1dea93ce0a8ea0a4e3c13f610019623bb97a4e",
+  "sha256_artefacto": "f62de34815cfd8697dbb3d41dafdcc1cbde5fb32c25a6468f01500cd874431db",
   "formato_primario": "parquet",
   "archivos_salida": {
     "parquet": "data/oro/canasta_occidente_oro.parquet",

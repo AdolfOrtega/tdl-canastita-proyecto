@@ -303,11 +303,20 @@ def procesar_capa_plata_geo() -> pd.DataFrame:
     geojson_muns = json.loads(ruta_muns.read_text(encoding="utf-8"))
 
     df_validos, df_rechazados = filtrar_puerta_geoespacial(df_raw)
+    df_joined = ejecutar_union_espacial(df_validos, geojson_muns)
+
+    fuera_mask = df_joined["cvegeo_mun"].isna()
+    if bool(fuera_mask.any()):
+        df_fuera = df_joined[fuera_mask].copy()
+        df_fuera["motivo_rechazo"] = "fuera_poligono_municipal"
+        df_fuera["fecha_rechazo_utc"] = datetime.now(timezone.utc).isoformat()
+        df_rechazados = pd.concat([df_rechazados, df_fuera], ignore_index=True)
+        df_joined = df_joined[~fuera_mask].reset_index(drop=True)
+
     if not df_rechazados.empty:
         df_rechazados.to_csv(DIR_CUARENTENA / "rechazos_geo.csv", index=False, encoding="utf-8")
         logger.warning("Puerta 1 Geo envio %d registros a cuarentena.", len(df_rechazados))
 
-    df_joined = ejecutar_union_espacial(df_validos, geojson_muns)
     df_geo = clasificar_categoria_y_anillo(df_joined)
 
     ruta_csv = DIR_PLATA / "denue_occidente_geo.csv"

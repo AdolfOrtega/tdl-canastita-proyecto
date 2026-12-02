@@ -1,10 +1,10 @@
 {
   "esquema_linaje": "TDL-Canastita-Lineage-v2.0",
-  "fecha_generacion_utc": "2026-12-01T21:55:24.518112+00:00",
+  "fecha_generacion_utc": "2026-12-02T04:39:34.669540+00:00",
   "destino_oro": {
     "ruta": "data/oro/canasta_occidente_oro.csv",
-    "registros": 969,
-    "sha256_artefacto_primario": "46b90e08ad40794f37e7499d4252f7f3eea37c9772c7e9addf5c47537f875307",
+    "registros": 1194,
+    "sha256_artefacto_primario": "6d2d494ac2ac0950039eaf0fad1dea93ce0a8ea0a4e3c13f610019623bb97a4e",
     "columnas_linaje_fila": [
       "_linaje_fecha_captura_sniim",
       "_linaje_fuente_precios",
@@ -50,44 +50,44 @@
     {
       "ruta": "data/bronce/sniim_canasta/historico/sniim_occidente_historico_2022_2026.csv",
       "existe": true,
-      "sha256": "c8f0cba3db8dc887884d10096ee1982d1820d3c72975653b8f1838fb8545e321",
-      "tamano_bytes": 6760173,
-      "fecha_captura_utc": "2026-11-06T07:15:32.127530+00:00"
+      "sha256": "db9699c619ddaf562205caf9819075f4a017543739ffdcf2e819697de93ec500",
+      "tamano_bytes": 9197466,
+      "fecha_captura_utc": "2026-12-02T04:31:01.762144+00:00"
     },
     {
       "ruta": "data/bronce/macro_api/tipo_cambio/usd_mxn_historico_2022_2026.csv",
       "existe": true,
-      "sha256": "6b7eb214b71070d8f18864f212c71079dab5b1bfec552122108f2c77a4dc81e3",
+      "sha256": "c33d39ea3695f24132b368235b04f93b7e65ba0413b0cd1002f671454d85e9c2",
       "tamano_bytes": 220310,
-      "fecha_captura_utc": "2026-12-01T03:37:15.159495+00:00"
+      "fecha_captura_utc": "2026-12-02T04:26:56.294180+00:00"
     },
     {
       "ruta": "data/bronce/macro_api/inflacion/inpc_inflacion_mexico_historico.csv",
       "existe": true,
-      "sha256": "c90880c729ed461b41ae1950eb98a0c8fc589eece9fb218cd6fbd2bb74b4c6dc",
+      "sha256": "af9d12f83dfaf3972ccaa17c68863665a2cf653308692005727691afd9f16189",
       "tamano_bytes": 12163,
-      "fecha_captura_utc": "2026-12-01T03:37:16.767519+00:00"
+      "fecha_captura_utc": "2026-12-02T04:26:57.909847+00:00"
     },
     {
       "ruta": "data/bronce/denue_inegi/denue_occidente_raw.csv",
       "existe": true,
-      "sha256": "a69fdc6ea91dd2ac2d0f70f7e6e77a0ef0ff8a845d24f79b6fba70b59ca42c84",
-      "tamano_bytes": 3379352,
-      "fecha_captura_utc": "2026-11-20T04:04:32.882921+00:00"
+      "sha256": "97db5333bbc6ee4e8e41021bad648bac7e2d907c8ffa3636b56ad23cbad46a82",
+      "tamano_bytes": 6268948,
+      "fecha_captura_utc": "2026-12-01T22:39:50.271702+00:00"
     },
     {
       "ruta": "data/bronce/denue_inegi/municipios_occidente.geojson",
       "existe": true,
-      "sha256": "6c3f305bfb0fad08eb122afd0c26419bbbe494fa0feedfa55cbbe006f11322e3",
+      "sha256": "edae915826c304e5c6ed6f146f95fd88978fc02d1e049d29951b6b34ed78bf5a",
       "tamano_bytes": 339472,
-      "fecha_captura_utc": "2026-11-20T04:04:32.899406+00:00"
+      "fecha_captura_utc": "2026-12-01T22:39:50.299594+00:00"
     },
     {
       "ruta": "data/bronce/sniim_canasta/fecha=2026-12-01/sniim_reciente_2026-12-01.csv",
       "existe": true,
-      "sha256": "69f8ecc65472ec00ef801e30da23b2274a49c443786237805ec1990cb7133b4f",
-      "tamano_bytes": 721522,
-      "fecha_captura_utc": "2026-12-01T03:37:14.219193+00:00"
+      "sha256": "470296b23fa19bfae1f918eda0cddb9235ad9ad4e9b45ec4e46dfeaee1225711",
+      "tamano_bytes": 735918,
+      "fecha_captura_utc": "2026-12-02T04:26:55.235776+00:00"
     }
   ],
   "capturas_diarias_sniim_totales": 23,
@@ -95,16 +95,16 @@
     {
       "ruta": "data/plata/canasta_occidente_plata.csv",
       "existe": true,
-      "sha256": "41c03cac58a7416beecd7b59f25b80e9529e27edda0849796b70eef0bfa0213a",
-      "tamano_bytes": 8267042,
-      "fecha_procesamiento_utc": "2026-12-01T21:55:24.400787+00:00"
+      "sha256": "2dc0a8f2d6c71bc719c43839cc481df4881247c23402b9c0f1d6df7accd79f43",
+      "tamano_bytes": 10777795,
+      "fecha_procesamiento_utc": "2026-12-02T04:39:34.576397+00:00"
     },
     {
       "ruta": "data/plata/denue_occidente_geo.csv",
       "existe": true,
-      "sha256": "4cdc015084e1bb13104777ceb738adc60409df0a8b8fcdb9c638c7901be103f2",
-      "tamano_bytes": 4084331,
-      "fecha_procesamiento_utc": "2026-12-01T21:54:56.962544+00:00"
+      "sha256": "27dc34e830809743decdf91c04716e0297e53c04165c2e030766d1e23dbe4e37",
+      "tamano_bytes": 7494516,
+      "fecha_procesamiento_utc": "2026-12-02T04:39:13.434207+00:00"
     }
   ]
 }

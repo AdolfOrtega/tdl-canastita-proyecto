@@ -8,11 +8,11 @@
 ## 1. Segmento de Clientes y Mercado Direccionable (DENUE Validado)
 Nuestras entrevistas iniciales y el enriquecimiento espacial con **INEGI DENUE (`data/plata/denue_occidente_geo.csv`)** cuantifican el mercado directo alrededor de las tres centrales de abasto analizadas:
 
-- **Mercado total mapeado en el observatorio:** **`9,650` establecimientos** (`0` datos personales):
-  - **Cocinas económicas y restaurantes** (como *Restaurante Luisiana* en Colima): clientes sensibles a márgenes por platillo cuyo menú no puede cambiar semanalmente.
-  - **Abarroteras y tiendas de esquina**: sufren pérdida directa de margen o merma cuando la arpilla/reja duplica precio en bodega.
-  - **Comerciantes de tianguis y fruterías**: deciden diariamente si surten en bodega local de Colima o consolidan carga desde Guadalajara o Morelia.
-- **Mercado objetivo inicial (SAM Colima):** Focos prioritarios en el núcleo comercial de Colima (~1,500 a 2,000 establecimientos de cocina y abarrotes).
+- **Mercado total mapeado en el observatorio:** **`17,562` establecimientos** con cobertura municipal completa (`BuscarAreaAct`: Colima + Villa de Álvarez `3,917`, Guadalajara `7,473`, Morelia `6,172`; `0` datos personales):
+  - **Cocinas económicas y restaurantes** (`7,381` establecimientos, como *Restaurante Luisiana* en Colima): clientes sensibles a márgenes por platillo cuyo menú no puede cambiar semanalmente.
+  - **Abarroteras y tiendas de esquina** (`6,269` establecimientos): sufren pérdida directa de margen o merma cuando la arpilla/reja duplica precio en bodega.
+  - **Comerciantes de tianguis y fruterías** (`3,912` establecimientos): deciden diariamente si surten en bodega local de Colima o consolidan carga desde Guadalajara o Morelia.
+- **Mercado objetivo inicial (SAM Zona Conurbada Colima–Villa de Álvarez):** `3,917` establecimientos geolocalizados dentro del polígono oficial INEGI.
 
 ---
 

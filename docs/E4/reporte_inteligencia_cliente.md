@@ -2,12 +2,12 @@
 
 **Para:** Encargados de compras de cocinas económicas y restaurantes (*Restaurante Luisiana*), abarroteras y comerciantes de tianguis en Colima  
 **Elaborado por:** Adolfo Rodríguez y Andrea Tairi Velázquez Gallardo (TecNM Campus Colima)  
-**Vigencia de datos:** Enero 2022 - Diciembre 2026 (`969` registros mensuales certificados, Sello TDL `6/6`)
+**Vigencia de datos:** Enero 2022 - Diciembre 2026 (`1,194` registros mensuales certificados, Sello TDL `6/6`)
 
 ---
 
 ## Resumen Ejecutivo
-En nuestras entrevistas iniciales en cocina y comercios locales de Colima detectamos que surtir perecederos sin comparar plazas ni anticipar ciclos estacionales genera sobrecostos y merma de entre **\$2,500 y \$6,000 MXN mensuales**. Con datos oficiales del **SNIIM (Secretaría de Economía)**, **Banco de México** e **INEGI DENUE** (`9,650` negocios mapeados), identificamos **tres hallazgos concretos con incertidumbre honesta** para tomar mejores decisiones de compra en el invierno 2026–2027.
+En nuestras entrevistas iniciales en cocina y comercios locales de Colima detectamos que surtir perecederos sin comparar plazas ni anticipar ciclos estacionales genera sobrecostos y merma de entre **\$2,500 y \$6,000 MXN mensuales**. Con datos oficiales del **SNIIM (Secretaría de Economía)**, **Banco de México** e **INEGI DENUE** (`17,562` negocios mapeados en cobertura municipal completa), identificamos **tres hallazgos concretos con incertidumbre honesta** para tomar mejores decisiones de compra en el invierno 2026–2027.
 
 ---
 

@@ -72,3 +72,14 @@ def test_tablero_interaccion_filtros_mapa_y_pca():
     at.sidebar.checkbox[0].set_value(True).run()
     assert len(at.exception) == 0
     assert len(at.sidebar.selectbox[1].options) > 6
+
+
+def test_tablero_menu_lateral_capas_medallion():
+    """Valida el menu lateral dedicado para Capa Bronce, Capa Plata y Capa Oro."""
+    at = AppTest.from_file(str(RUTA_APP), default_timeout=30)
+    at.run()
+    assert len(at.sidebar.radio) >= 3
+
+    for opcion in at.sidebar.radio[2].options:
+        at.sidebar.radio[2].set_value(opcion).run()
+        assert len(at.exception) == 0, f"Excepcion al abrir {opcion}: {at.exception}"

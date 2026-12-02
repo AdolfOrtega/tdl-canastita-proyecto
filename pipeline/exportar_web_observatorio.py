@@ -233,11 +233,11 @@ def _exportar_geo_denue(raiz: Path) -> Dict[str, Any]:
             "anillos": anillos,
             "central": CENTRALES_COORD.get(str(plaza), {"lat": 19.2248, "lon": -103.7325}),
         }
-        sub = grp.sample(n=min(260, len(grp)), random_state=42)
+        sub = grp.sample(n=min(420, len(grp)), random_state=42)
         if str(plaza) == "Colima":
             teriyaki = grp[grp["nombre_comercial"].str.upper().str.contains("LA BARRA DEL TERIYAKI", na=False)]
             if not teriyaki.empty:
-                sub = pd.concat([teriyaki, sub]).drop_duplicates(subset=["id_denue"]).head(261)
+                sub = pd.concat([teriyaki, sub]).drop_duplicates(subset=["id_denue"]).head(421)
 
         lista_muestras = [
             {

@@ -1,10 +1,10 @@
 {
   "nombre_archivo": "denue_occidente_raw.csv",
-  "descripcion": "Establecimientos DENUE-INEGI alrededor de centrales de abasto de Colima, Guadalajara y Morelia (sin PII)",
+  "descripcion": "Establecimientos DENUE-INEGI con cobertura municipal completa (BuscarAreaAct) en Colima, Villa de Alvarez, Guadalajara y Morelia (sin PII)",
   "fuente": "INEGI DENUE API v1",
-  "fecha_captura_utc": "2026-11-20T04:04:32.882921+00:00",
+  "fecha_captura_utc": "2026-12-01T22:39:50.271702+00:00",
   "user_agent": "TDL-Observatorio/1.0 (proyecto academico; contacto: 23460528@colima.tecnm.mx)",
-  "total_registros": 9650,
+  "total_registros": 17562,
   "plazas_incluidas": [
     80,
     140,
@@ -26,7 +26,7 @@
     "CP",
     "Razon_social"
   ],
-  "sha256_archivo": "a69fdc6ea91dd2ac2d0f70f7e6e77a0ef0ff8a845d24f79b6fba70b59ca42c84",
+  "sha256_archivo": "97db5333bbc6ee4e8e41021bad648bac7e2d907c8ffa3636b56ad23cbad46a82",
   "columnas": [
     "id_denue",
     "nombre_comercial",

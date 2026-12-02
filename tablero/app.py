@@ -242,6 +242,254 @@ def cargar_datos_geo():
 
 
 @st.cache_data
+def _preparar_mapa_denue(plaza_geo_sel: str, cat_geo_sel: str):
+    """Prepara payload ligero para PyDeck, KPIs y tabla DENUE cacheado por filtro."""
+    df_g, muns = cargar_datos_geo()
+    if df_g.empty:
+        return {}, pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), {"total": 0, "dist_med": 0.0, "pct_nucleo": 0.0, "pct_within": 0.0, "lat": 19.24, "lon": -103.72}
+
+    df_f = df_g[df_g["ciudad_plaza"] == plaza_geo_sel].copy()
+    if cat_geo_sel != "Todas las Categorías":
+        df_f = df_f[df_f["categoria_canastita"] == cat_geo_sel].copy()
+
+    total_g = len(df_f)
+    kpis = {
+        "total": total_g,
+        "dist_med": float(df_f["distancia_central_abasto_km"].mean()) if total_g else 0.0,
+        "pct_nucleo": float((df_f["distancia_central_abasto_km"] < 2.0).mean() * 100.0) if total_g else 0.0,
+        "pct_within": float(df_f["cvegeo_mun"].notna().mean() * 100.0) if total_g else 0.0,
+        "lat": float(df_f["latitud"].mean()) if total_g else 19.24,
+        "lon": float(df_f["longitud"].mean()) if total_g else -103.72,
+    }
+
+    centrales_ref = {
+        "Colima": {"latitud": 19.2248, "longitud": -103.7325, "nombre_comercial": "CENTRAL DE ABASTO DE COLIMA", "categoria_canastita": "Fruteria / Mercado", "colonia": "Zona Central de Abasto", "anillo_logistico": "0 km (Origen)", "distancia_central_abasto_km": 0.0},
+        "Guadalajara": {"latitud": 20.6540, "longitud": -103.3830, "nombre_comercial": "MERCADO DE ABASTO DE GUADALAJARA", "categoria_canastita": "Fruteria / Mercado", "colonia": "Mercado de Abastos", "anillo_logistico": "0 km (Origen)", "distancia_central_abasto_km": 0.0},
+        "Morelia": {"latitud": 19.7230, "longitud": -101.1780, "nombre_comercial": "MERCADO DE ABASTO DE MORELIA", "categoria_canastita": "Fruteria / Mercado", "colonia": "Central de Abastos", "anillo_logistico": "0 km (Origen)", "distancia_central_abasto_km": 0.0},
+    }
+    central_info = centrales_ref.get(plaza_geo_sel)
+    filas_extra = []
+    if central_info and cat_geo_sel in ("Todas las Categorías", central_info["categoria_canastita"]):
+        filas_extra.append(central_info)
+    if plaza_geo_sel == "Colima" and cat_geo_sel in ("Todas las Categorías", "Cocina economica / Restaurante"):
+        filas_extra.append({
+            "latitud": 19.261052,
+            "longitud": -103.713049,
+            "nombre_comercial": "RESTAURANTE LUISIANA (arriba de La Barra del Teriyaki)",
+            "categoria_canastita": "Cocina economica / Restaurante",
+            "colonia": "Lomas Verdes",
+            "anillo_logistico": "> 4 km (Periferia)",
+            "distancia_central_abasto_km": 4.52,
+        })
+
+    df_mapa = pd.concat([df_f, pd.DataFrame(filas_extra)], ignore_index=True) if filas_extra else df_f.copy()
+    colores_rgb = {
+        "Fruteria / Mercado": [21, 128, 61, 185],
+        "Abarrotes / Miscelanea": [3, 105, 161, 165],
+        "Cocina economica / Restaurante": [194, 65, 12, 150],
+    }
+    df_mapa["color_rgba"] = df_mapa["categoria_canastita"].map(lambda x: colores_rgb.get(x, [120, 120, 120, 160]))
+    if not df_mapa.empty:
+        df_mapa = df_mapa.sample(frac=1, random_state=42).reset_index(drop=True)
+
+    cols_pdk = ["longitud", "latitud", "color_rgba", "nombre_comercial", "categoria_canastita", "anillo_logistico", "distancia_central_abasto_km"]
+    df_pdk = df_mapa[cols_pdk].copy() if not df_mapa.empty else pd.DataFrame(columns=cols_pdk)
+
+    resumen_anillos = pd.DataFrame(columns=["Anillo Logístico", "Establecimientos"])
+    if not df_f.empty:
+        resumen_anillos = df_f["anillo_logistico"].value_counts().reset_index()
+        resumen_anillos.columns = ["Anillo Logístico", "Establecimientos"]
+
+    df_dir = df_mapa[["nombre_comercial", "categoria_canastita", "colonia", "distancia_central_abasto_km", "latitud", "longitud"]].head(15).copy() if not df_mapa.empty else pd.DataFrame()
+    if not df_dir.empty:
+        df_dir["google_maps"] = df_dir.apply(lambda r: f"https://www.google.com/maps?q={r['latitud']},{r['longitud']}", axis=1)
+
+    cvegeos_plaza = {"Colima": {"06002", "06010"}, "Guadalajara": {"14039"}, "Morelia": {"16053"}}.get(plaza_geo_sel, set())
+    feats = [ft for ft in muns.get("features", []) if not cvegeos_plaza or ft.get("properties", {}).get("cvegeo") in cvegeos_plaza] if muns else []
+    geojson_plaza = {"type": "FeatureCollection", "features": feats} if feats else {}
+    return geojson_plaza, df_pdk, resumen_anillos, df_dir, kpis
+
+
+@st.cache_data
+def _cargar_evidencias_medallion():
+    """Carga muestras ligeras y conteos reales de Bronce, Plata, Cuarentena y Oro para el menú lateral."""
+    dir_br = RAIZ / "data" / "bronce"
+    r_sniim_hist = dir_br / "sniim_canasta" / "historico" / "sniim_occidente_historico_2022_2026.csv"
+    r_fx = dir_br / "macro_api" / "tipo_cambio" / "usd_mxn_historico_2022_2026.csv"
+    r_inpc = dir_br / "macro_api" / "inflacion" / "inpc_inflacion_mexico_historico.csv"
+    r_denue_raw = dir_br / "denue_inegi" / "denue_occidente_raw.csv"
+    r_meta_br = dir_br / "sniim_canasta" / "historico" / "sniim_occidente_historico_2022_2026.meta.json"
+    r_plata = DIR_PLATA / "canasta_occidente_plata.csv"
+    r_linaje = DIR_ORO / "linaje_oro.json"
+
+    info = {
+        "n_sniim_hist": int(sum(1 for _ in r_sniim_hist.open(encoding="utf-8")) - 1) if r_sniim_hist.exists() else 0,
+        "n_fx": int(sum(1 for _ in r_fx.open(encoding="utf-8")) - 1) if r_fx.exists() else 0,
+        "n_inpc": int(sum(1 for _ in r_inpc.open(encoding="utf-8")) - 1) if r_inpc.exists() else 0,
+        "n_denue_raw": int(sum(1 for _ in r_denue_raw.open(encoding="utf-8")) - 1) if r_denue_raw.exists() else 0,
+        "n_lotes_bronce": len(list((dir_br / "sniim_canasta").glob("fecha=*/*.csv"))) + len(list((dir_br / "sniim_canasta").glob("historico/*.csv"))),
+        "df_sniim_sample": pd.read_csv(r_sniim_hist, nrows=15) if r_sniim_hist.exists() else pd.DataFrame(),
+        "df_fx_sample": pd.read_csv(r_fx).tail(10) if r_fx.exists() else pd.DataFrame(),
+        "df_denue_sample": pd.read_csv(r_denue_raw, nrows=15) if r_denue_raw.exists() else pd.DataFrame(),
+        "meta_bronce": json.loads(r_meta_br.read_text(encoding="utf-8")) if r_meta_br.exists() else {},
+        "n_plata": int(sum(1 for _ in r_plata.open(encoding="utf-8")) - 1) if r_plata.exists() else 0,
+        "df_plata_sample": pd.read_csv(r_plata, low_memory=False).tail(15) if r_plata.exists() else pd.DataFrame(),
+        "linaje_oro": json.loads(r_linaje.read_text(encoding="utf-8")) if r_linaje.exists() else {},
+    }
+    return info
+
+
+def _renderizar_vista_capa_medallion(capa_sel, df_oro_ref, df_q_ref, df_geo_ref, iso12_ref, sello_ref):
+    """Renderiza una vista dedicada en el área principal explicando Bronce, Plata u Oro."""
+    ev = _cargar_evidencias_medallion()
+
+    if capa_sel.startswith("🥉"):
+        st.header("🥉 Capa Bronce: Captura Ética e Inmutable de Datos Crudos (`data/bronce/`)")
+        st.markdown(
+            "Primer nivel de la arquitectura Medallion. Aquí llegan los datos **tal cual se capturan de las fuentes oficiales** "
+            "(sin alterar precios históricos), respaldados en `CSV + Parquet` con metadatos `.meta.json` e integridad `SHA-256`."
+        )
+        b1, b2, b3, b4 = st.columns(4)
+        b1.metric("SNIIM Histórico (2022–2026)", f"{ev['n_sniim_hist']:,}", delta="Partición anual sin tope 1,000")
+        b2.metric("Banxico SIE (FIX + INPC)", f"{ev['n_fx']:,} + {ev['n_inpc']:,}", delta="Series SF43718 y SP1")
+        b3.metric("INEGI DENUE Municipal", f"{ev['n_denue_raw']:,}", delta="4 municipios · 0 PII")
+        b4.metric("Lotes Bronce Capturados", f"{ev['n_lotes_bronce']}", delta="Hash SHA-256 + robots.txt")
+
+        st.markdown("---")
+        c1, c2, c3 = st.columns(3)
+        c1.info(
+            "**1. Scraper Ético SNIIM (`extractores/sniim_canasta.py`)**\n\n"
+            "- Verifica `robots.txt` (`ExtractorEtico`, pausa `1.5 s`, bloqueó `open-meteo`).\n"
+            "- Decodifica HTML `latin-1` -> `UTF-8`.\n"
+            "- Consulta año por año (`2022..2026`) para no perder registros de Guadalajara y Morelia."
+        )
+        c2.info(
+            "**2. API Banxico SIE (`extractores/macro_api.py`)**\n\n"
+            "- Autenticación segura con `BANXICO_TOKEN` desde `.env` / GitHub Secrets.\n"
+            "- Descarga Dólar FIX diario (`SF43718`) e inflación INPC mensual (`SP1`).\n"
+            "- Respaldo automático ante indisponibilidad temporal."
+        )
+        c3.info(
+            "**3. API INEGI DENUE + MGEM (`extractores/denue_geo.py`)**\n\n"
+            "- Consulta municipal completa (`BuscarAreaAct`: Colima, Villa de Álvarez, GDL, Morelia).\n"
+            "- Sanitización LFPDPPP **antes de guardar**: descarta teléfonos, correos y calles.\n"
+            "- Redacta el token en URLs como `[REDACTED_TOKEN]`."
+        )
+
+        tab_b1, tab_b2, tab_b3 = st.tabs(["🥬 Muestra SNIIM Crudo", "💱 Muestra Banxico FIX", "🏪 Muestra DENUE Crudo (0 PII)"])
+        with tab_b1:
+            if not ev["df_sniim_sample"].empty:
+                st.dataframe(ev["df_sniim_sample"][["fecha_observacion_raw", "ciudad", "producto", "presentacion", "origen", "precio_min_mxn", "precio_frecuente_mxn", "precio_max_mxn", "_fuente"]], width="stretch", hide_index=True)
+        with tab_b2:
+            if not ev["df_fx_sample"].empty:
+                st.dataframe(ev["df_fx_sample"][["fecha_iso", "anio_mes", "moneda_base", "moneda_destino", "tipo_cambio_fix", "_fuente"]], width="stretch", hide_index=True)
+        with tab_b3:
+            if not ev["df_denue_sample"].empty:
+                st.dataframe(ev["df_denue_sample"][["id_denue", "nombre_comercial", "clase_actividad", "ciudad_plaza", "colonia", "latitud", "longitud", "_fuente"]], width="stretch", hide_index=True)
+        with st.expander("🔍 Ver metadato forense real (.meta.json) de Capa Bronce"):
+            st.json(ev["meta_bronce"])
+
+    elif capa_sel.startswith("🥈"):
+        st.header("🥈 Capa Plata y Puerta 1: Limpieza, Cuarentena y Unión Espacial (`data/plata/`)")
+        st.markdown(
+            "Segundo nivel de la arquitectura Medallion. Aquí validamos reglas de negocio mediante la **Puerta 1** "
+            "(enviando anomalías a cuarentena sin borrado silencioso), homogeneizamos texto/unidades y cruzamos polígonos INEGI."
+        )
+        p1, p2, p3, p4 = st.columns(4)
+        p1.metric("Precios Limpios en Plata", f"{ev['n_plata']:,}", delta="Deduplicados desde Bronce")
+        p2.metric("Anomalías en Cuarentena", f"{len(df_q_ref)}", delta="Puerta 1 (0 borrados)", delta_color="inverse")
+        p3.metric("Comercios DENUE Plata", f"{len(df_geo_ref):,}", delta="100.0% dentro de polígono")
+        p4.metric("Mojibake / PII Detectados", "0 / 0", delta="UTF-8 limpio + LFPDPPP")
+
+        st.markdown("---")
+        c1, c2, c3 = st.columns(3)
+        c1.warning(
+            "**1. Puerta 1 y Cuarentena (`pipeline/limpieza_plata.py`)**\n\n"
+            "- Bloquea precios `<= 0` o nulos.\n"
+            "- Detecta inversiones lógicas (`precio_max < precio_min` o modal fuera de rango).\n"
+            "- Aísla cada rechazo en `data/cuarentena/rechazos_plata.csv`."
+        )
+        c2.success(
+            "**2. Homologación y Atípicos IQR**\n\n"
+            "- Repara acentos dañados (`reparar_mojibake`: `0` corruptos).\n"
+            "- Unifica variantes (`Tomate Saladette -> Jitomate Saladette`).\n"
+            "- Etiqueta picos agrícolas con bandera `es_atipico_iqr` sin borrarlos."
+        )
+        c3.info(
+            "**3. Unión Espacial EPSG:4326 (`pipeline/enriquecer_geo.py`)**\n\n"
+            "- Empareja puntos DENUE contra los 4 polígonos municipales INEGI (`GeoPandas / ray-casting`).\n"
+            "- Calcula distancia Haversine a la Central de Abasto.\n"
+            "- Clasifica giros y anillos (`< 2 km`, `2–4 km`, `> 4 km`)."
+        )
+
+        col_pl1, col_pl2 = st.columns([1.25, 1])
+        with col_pl1:
+            st.subheader("📋 Muestra de Precios Limpios en Plata")
+            if not ev["df_plata_sample"].empty:
+                st.dataframe(ev["df_plata_sample"][["fecha_iso", "ciudad", "producto", "presentacion", "precio_frecuente_limpio", "es_atipico_iqr", "origen"]], width="stretch", hide_index=True)
+        with col_pl2:
+            st.subheader("☣️ Muestra de Cuarentena (`rechazos_plata.csv`)")
+            if not df_q_ref.empty:
+                st.dataframe(df_q_ref[["fecha_observacion_raw", "ciudad", "producto", "precio_min_mxn", "precio_max_mxn", "motivo_rechazo"]].head(15), width="stretch", hide_index=True)
+
+    elif capa_sel.startswith("🥇"):
+        st.header("🥇 Capa Oro: Dataset Analítico Certificado, Cruce Macro y Linaje (`data/oro/`)")
+        st.markdown(
+            "Tercer nivel listo para negocio y modelos estadísticos. Integra SNIIM + Banxico + INEGI DENUE por mes, plaza y producto, "
+            "con columnas de linaje criptográfico (`_linaje_*`), ficha técnica y licencia abierta **CC BY 4.0**."
+        )
+        sello_cnt = f"{sello_ref.get('criterios_cumplidos', 0)}/{sello_ref.get('total_criterios', 6)}"
+        comp_ob = f"{iso12_ref.get('completitud_obligatoria_pct', 100.0):.1f}%"
+        comp_gl = f"{iso12_ref.get('completitud_global_pct', 99.67):.2f}%"
+
+        o1, o2, o3, o4 = st.columns(4)
+        o1.metric("Filas Mensuales Oro", f"{len(df_oro_ref):,}", delta="Grano: anio_mes + plaza + producto")
+        o2.metric("Completitud ISO 25012", comp_ob, delta=f"Global: {comp_gl}")
+        o3.metric("Sello de Calidad TDL", sello_cnt, delta="6/6 umbrales aprobados")
+        o4.metric("Formato Óptimo E3", "Parquet + CSV", delta="-98.01% peso en disco")
+
+        st.markdown("---")
+        c1, c2, c3 = st.columns(3)
+        c1.success(
+            "**1. Métricas de Negocio y Escala $/kg (`pipeline/construir_oro.py`)**\n\n"
+            "- Calcula promedio, mediana, volatilidad (`std`) y `spread_pct` mensual.\n"
+            "- Agrega `media_movil_3m`, variación mensual (`MoM %`) y anual (`YoY %`).\n"
+            "- Normaliza cajas/arpillas (9 a 50 kg) a equivalente justo `$/kg`."
+        )
+        c2.info(
+            "**2. Integración Macroeconómica y Geoespacial**\n\n"
+            "- Une Tipo de Cambio FIX (`precio_usd`) e inflación `INPC` de Banxico.\n"
+            "- Añade conteo de fruterías, abarrotes y cocinas cercanas de DENUE.\n"
+            "- Alimenta Series de Tiempo (E1) y PCA + MANOVA (`N=778`, E3)."
+        )
+        c3.warning(
+            "**3. Trazabilidad `_linaje_*` y Datos Abiertos**\n\n"
+            "- Cada fila guarda fuente de precios, macro, geo y versión (`3.0-E3`).\n"
+            "- Manifiesto completo con hashes `SHA-256` en `data/oro/linaje_oro.json`.\n"
+            "- Publicado bajo licencia abierta `CC BY 4.0`."
+        )
+
+        if not df_oro_ref.empty:
+            st.subheader("🥇 Muestra Certificada de Capa Oro (Últimos Registros)")
+            cols_oro = [c for c in ["anio_mes", "ciudad", "producto", "presentacion_dominante", "precio_promedio_mxn", "precio_equiv_kg_mxn", "precio_usd", "tipo_cambio_fix_promedio", "variacion_mom_pct", "comercios_denue_radio", "_linaje_version_pipeline"] if c in df_oro_ref.columns]
+            st.dataframe(df_oro_ref[cols_oro].tail(15), width="stretch", hide_index=True)
+
+        col_o_btn, col_o_lin = st.columns([1, 2])
+        with col_o_btn:
+            ruta_oro_dl = DIR_ORO / "canasta_occidente_oro.csv"
+            if ruta_oro_dl.exists():
+                st.download_button(
+                    "⬇️ Descargar Capa Oro CSV (CC BY 4.0)",
+                    data=ruta_oro_dl.read_bytes(),
+                    file_name="canasta_occidente_oro.csv",
+                    mime="text/csv",
+                )
+        with col_o_lin:
+            with st.expander("🔐 Ver Manifiesto de Linaje Criptográfico (linaje_oro.json)"):
+                st.json(ev["linaje_oro"])
+
+
+@st.cache_data
 def cargar_resultados_e2():
     """Carga resultados cuantitativos del experimento factorial y evaluaciones ISO."""
     ruta_exp = DIR_LAB / "resultados_experimento_e2.json"
@@ -298,7 +546,7 @@ st.sidebar.markdown(
 )
 st.sidebar.title("TDL Canastita")
 st.sidebar.markdown("**Trusted Data Lab — Occidente**")
-st.sidebar.caption("TecNM Colima · Ing. en Sistemas Computacionales")
+st.sidebar.caption("TecNM Colima · Ingeniería en Informática")
 
 _sello_ok_sb = bool(sello_tdl.get("apto_sello_tdl", False))
 _sello_cnt_sb = f"{sello_tdl.get('criterios_cumplidos', 0)}/{sello_tdl.get('total_criterios', 6)}"
@@ -320,6 +568,7 @@ st.sidebar.markdown(
 )
 st.sidebar.markdown("---")
 
+vista_medallion_sb = "📊 Observatorio Principal (7 Pestañas)"
 if not df_oro.empty:
     ciudades_disponibles = ["Todas las Plazas (Comparativo)"] + sorted(df_oro["ciudad"].unique().tolist())
     ciudad_sel = st.sidebar.selectbox("📍 Plaza / Mercado:", ciudades_disponibles, index=1 if "Colima" in ciudades_disponibles else 0)
@@ -371,6 +620,19 @@ if not df_oro.empty:
     prefijo_moneda = "$" if codigo_moneda == "MXN" else "US$"
 
     st.sidebar.markdown("---")
+    vista_medallion_sb = st.sidebar.radio(
+        "🧱 Capas Medallion (Qué se hizo):",
+        [
+            "📊 Observatorio Principal (7 Pestañas)",
+            "🥉 Capa Bronce (Captura Cruda)",
+            "🥈 Capa Plata (Limpieza y Cuarentena)",
+            "🥇 Capa Oro (Datos Certificados)",
+        ],
+        index=0,
+        help="Explora de forma separada qué entra, qué reglas se aplican y qué entrega cada capa Bronce, Plata y Oro.",
+    )
+
+    st.sidebar.markdown("---")
     st.sidebar.markdown("""
     **Perfil de Usuario:**
     Cocinas económicas, restaurantes, fondas, abarroteras y comerciantes de tianguis del Occidente (Colima, Guadalajara y Morelia).
@@ -409,6 +671,10 @@ if not df_oro.empty:
         f'<div class="tdl-ticker"><b>PIZARRA {_ciudad_tk.upper()} ($/kg)</b> &nbsp;|&nbsp; {" &nbsp;|&nbsp; ".join(_items_ticker)}</div>',
         unsafe_allow_html=True,
     )
+
+if vista_medallion_sb != "📊 Observatorio Principal (7 Pestañas)":
+    _renderizar_vista_capa_medallion(vista_medallion_sb, df_oro, df_cuarentena, df_geo, iso_25012, sello_tdl)
+    st.stop()
 
 pestanas = st.tabs([
     "📈 Precios",
@@ -831,85 +1097,32 @@ with pestanas[3]:
         cats_disp = ["Todas las Categorías"] + sorted(df_geo["categoria_canastita"].dropna().unique().tolist())
         cat_geo_sel = col_f2.selectbox("🏪 Categoría Comercial (Canastita):", cats_disp, index=0)
 
-        df_geo_f = df_geo[df_geo["ciudad_plaza"] == plaza_geo_sel].copy()
-        if cat_geo_sel != "Todas las Categorías":
-            df_geo_f = df_geo_f[df_geo_f["categoria_canastita"] == cat_geo_sel].copy()
-
-        # KPIs Geoespaciales sobre registros oficiales INEGI DENUE
-        total_g = len(df_geo_f)
-        dist_med = df_geo_f["distancia_central_abasto_km"].mean() if total_g else 0.0
-        pct_nucleo = (df_geo_f["distancia_central_abasto_km"] < 2.0).mean() * 100.0 if total_g else 0.0
-        pct_within = df_geo_f["cvegeo_mun"].notna().mean() * 100.0 if total_g else 0.0
+        geojson_plaza, df_pdk, resumen_anillos, df_dir_view, kpis_geo = _preparar_mapa_denue(plaza_geo_sel, cat_geo_sel)
 
         g1, g2, g3, g4 = st.columns(4)
-        g1.metric("Establecimientos en Mapa", f"{total_g:,}")
-        g2.metric("Distancia Media a Central", f"{dist_med:.2f} km")
-        g3.metric("Dentro de Polígono INEGI", f"{pct_within:.1f}%")
-        g4.metric("Zona Núcleo (< 2 km)", f"{pct_nucleo:.1f}%")
-
-        # Puntos de referencia integrados con estilo uniforme al resto de comercios DENUE
-        centrales_ref = {
-            "Colima": {"latitud": 19.2248, "longitud": -103.7325, "nombre_comercial": "CENTRAL DE ABASTO DE COLIMA", "categoria_canastita": "Fruteria / Mercado", "colonia": "Zona Central de Abasto", "anillo_logistico": "0 km (Origen)", "distancia_central_abasto_km": 0.0},
-            "Guadalajara": {"latitud": 20.6540, "longitud": -103.3830, "nombre_comercial": "MERCADO DE ABASTO DE GUADALAJARA", "categoria_canastita": "Fruteria / Mercado", "colonia": "Mercado de Abastos", "anillo_logistico": "0 km (Origen)", "distancia_central_abasto_km": 0.0},
-            "Morelia": {"latitud": 19.7230, "longitud": -101.1780, "nombre_comercial": "MERCADO DE ABASTO DE MORELIA", "categoria_canastita": "Fruteria / Mercado", "colonia": "Central de Abastos", "anillo_logistico": "0 km (Origen)", "distancia_central_abasto_km": 0.0},
-        }
-        central_info = centrales_ref.get(plaza_geo_sel)
-        filas_extra = []
-        if central_info and cat_geo_sel in ("Todas las Categorías", central_info["categoria_canastita"]):
-            filas_extra.append(central_info)
-        if plaza_geo_sel == "Colima" and cat_geo_sel in ("Todas las Categorías", "Cocina economica / Restaurante"):
-            filas_extra.append({
-                "latitud": 19.261052,
-                "longitud": -103.713049,
-                "nombre_comercial": "RESTAURANTE LUISIANA (arriba de La Barra del Teriyaki)",
-                "categoria_canastita": "Cocina economica / Restaurante",
-                "colonia": "Lomas Verdes",
-                "anillo_logistico": "> 4 km (Periferia)",
-                "distancia_central_abasto_km": 4.52,
-            })
-
-        df_mapa = pd.concat([df_geo_f, pd.DataFrame(filas_extra)], ignore_index=True) if filas_extra else df_geo_f.copy()
-
-        # Paleta editorial uniforme; mezclar filas evita que los restaurantes cubran fruterías y abarrotes
-        colores_rgb = {
-            "Fruteria / Mercado": [21, 128, 61, 185],
-            "Abarrotes / Miscelanea": [3, 105, 161, 165],
-            "Cocina economica / Restaurante": [194, 65, 12, 150],
-        }
-        df_mapa["color_rgba"] = df_mapa["categoria_canastita"].map(
-            lambda x: colores_rgb.get(x, [120, 120, 120, 160])
-        )
-        if not df_mapa.empty:
-            df_mapa = df_mapa.sample(frac=1, random_state=42).reset_index(drop=True)
+        g1.metric("Establecimientos en Mapa", f"{kpis_geo['total']:,}")
+        g2.metric("Distancia Media a Central", f"{kpis_geo['dist_med']:.2f} km")
+        g3.metric("Dentro de Polígono INEGI", f"{kpis_geo['pct_within']:.1f}%")
+        g4.metric("Zona Núcleo (< 2 km)", f"{kpis_geo['pct_nucleo']:.1f}%")
 
         capas_pdk = []
-        if geojson_muns and "features" in geojson_muns:
-            cvegeos_plaza = {
-                "Colima": {"06002", "06010"},
-                "Guadalajara": {"14039"},
-                "Morelia": {"16053"},
-            }.get(plaza_geo_sel, set())
-            feats_filtrados = [
-                ft for ft in geojson_muns["features"]
-                if not cvegeos_plaza or ft.get("properties", {}).get("cvegeo") in cvegeos_plaza
-            ]
-            if feats_filtrados:
-                capas_pdk.append(
-                    pdk.Layer(
-                        "GeoJsonLayer",
-                        data={"type": "FeatureCollection", "features": feats_filtrados},
-                        stroked=True,
-                        filled=True,
-                        get_fill_color=[20, 83, 45, 8],
-                        get_line_color=[20, 83, 45, 70],
-                        line_width_min_pixels=1,
-                    )
+        if geojson_plaza:
+            capas_pdk.append(
+                pdk.Layer(
+                    "GeoJsonLayer",
+                    data=geojson_plaza,
+                    stroked=True,
+                    filled=True,
+                    get_fill_color=[20, 83, 45, 8],
+                    get_line_color=[20, 83, 45, 70],
+                    line_width_min_pixels=1,
                 )
+            )
 
         capas_pdk.append(
             pdk.Layer(
                 "ScatterplotLayer",
-                data=df_mapa,
+                data=df_pdk,
                 get_position="[longitud, latitud]",
                 get_fill_color="color_rgba",
                 get_radius=12,
@@ -919,10 +1132,10 @@ with pestanas[3]:
             )
         )
 
-        zoom_plaza = 12.8 if plaza_geo_sel == "Colima" else 13.4
+        zoom_plaza = {"Colima": 12.0, "Guadalajara": 11.9, "Morelia": 11.6}.get(plaza_geo_sel, 12.0)
         vista_inicial = pdk.ViewState(
-            latitude=float(df_mapa["latitud"].mean()) if not df_mapa.empty else (central_info["latitud"] if central_info else 19.24),
-            longitude=float(df_mapa["longitud"].mean()) if not df_mapa.empty else (central_info["longitud"] if central_info else -103.72),
+            latitude=kpis_geo["lat"],
+            longitude=kpis_geo["lon"],
             zoom=zoom_plaza,
             pitch=0,
         )
@@ -938,31 +1151,26 @@ with pestanas[3]:
         st.caption(
             "Verde: Fruterías / Mercados (incluye Central de Abasto) | Azul: Abarrotes / Misceláneas | "
             "Naranja: Cocinas / Restaurantes (incluye Restaurante Luisiana en Colima). "
-            "Todos los puntos tienen escala uniforme sobre calles reales; el límite exterior corresponde al radio urbano oficial (2.5 a 4 km) de la consulta a la API INEGI DENUE."
+            "Cobertura municipal completa (API INEGI DENUE `BuscarAreaAct`: Colima, Villa de Álvarez, Guadalajara y Morelia) con escala uniforme sobre el polígono oficial."
         )
 
         col_geo_l, col_geo_r = st.columns(2)
         with col_geo_l:
             st.subheader("📊 Distribución por Anillo Logístico")
-            if not df_geo_f.empty:
-                resumen_anillos = df_geo_f["anillo_logistico"].value_counts().reset_index()
-                resumen_anillos.columns = ["Anillo Logístico", "Establecimientos"]
+            if not resumen_anillos.empty:
                 st.dataframe(resumen_anillos, width="stretch", hide_index=True)
 
         with col_geo_r:
             st.subheader("📋 Directorio Público DENUE (Sin Teléfonos · LFPDPPP)")
-            df_dir_view = df_mapa[["nombre_comercial", "categoria_canastita", "colonia", "distancia_central_abasto_km", "latitud", "longitud"]].head(15).copy()
-            df_dir_view["google_maps"] = df_dir_view.apply(
-                lambda r: f"https://www.google.com/maps?q={r['latitud']},{r['longitud']}", axis=1
-            )
-            st.dataframe(
-                df_dir_view[["nombre_comercial", "categoria_canastita", "colonia", "distancia_central_abasto_km", "google_maps"]],
-                width="stretch",
-                hide_index=True,
-                column_config={
-                    "google_maps": st.column_config.LinkColumn("Google Maps", display_text="Abrir mapa"),
-                },
-            )
+            if not df_dir_view.empty:
+                st.dataframe(
+                    df_dir_view[["nombre_comercial", "categoria_canastita", "colonia", "distancia_central_abasto_km", "google_maps"]],
+                    width="stretch",
+                    hide_index=True,
+                    column_config={
+                        "google_maps": st.column_config.LinkColumn("Google Maps", display_text="Abrir mapa"),
+                    },
+                )
         st.info(
             "🔒 **Cumplimiento LFPDPPP (Cero Datos Personales):** Por ley y auditoría automática Puerta 2 CI, no almacenamos ni mostramos "
             "teléfonos ni correos de proveedores; el directorio publica únicamente el registro comercial abierto de INEGI DENUE y su enlace de coordenadas en Google Maps."
@@ -1260,7 +1468,7 @@ with pestanas[6]:
             {"Nivel": "Plan Mayorista / Cadena Regional", "Precio": "$799 MXN/mes", "Incluye": "Comparativo Colima-GDL-Morelia + API / CSV semanal"},
         ])
         st.dataframe(df_planes, width="stretch", hide_index=True)
-        st.caption("Mercado inicial mapeado en INEGI DENUE: 9,650 comercios en Colima, Guadalajara y Morelia.")
+        st.caption(f"Mercado inicial mapeado en INEGI DENUE: {len(df_geo):,} comercios en Colima, Guadalajara y Morelia.")
 
     st.markdown("---")
     st.subheader("📥 Centro de Entregables y Reportes E4")

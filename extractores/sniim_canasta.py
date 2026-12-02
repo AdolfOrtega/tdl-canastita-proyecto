@@ -161,36 +161,62 @@ def extraer_sniim_reciente(extractor=None, dias_ventana=35, parser="lxml"):
     return todos
 
 
-def extraer_sniim_historico(extractor=None, fecha_inicio="01/01/2022", fecha_final="05/11/2026", parser="lxml"):
-    """Descarga la serie historica desde 2022 (>= 36 meses) para los 6 productos base."""
+def extraer_sniim_historico(extractor=None, fecha_inicio="01/01/2022", fecha_final="30/11/2026", parser="lxml"):
+    """
+    Descarga la serie historica completa particionando por anio calendario para evitar
+    el tope de 1,000 filas por pagina del portal SNIIM en Guadalajara y Morelia.
+    """
     ext = extractor or ExtractorEtico(pausa=1.5)
     captura_ts = datetime.now(timezone.utc).isoformat()
-    todos = []
+    dt_ini = datetime.strptime(fecha_inicio, "%d/%m/%Y")
+    dt_fin = datetime.strptime(fecha_final, "%d/%m/%Y")
 
-    for dest_id, info in PLAZAS_OCCIDENTE.items():
-        for prod_id, (nombre_prod, calidad_prod) in PRODUCTOS_CANASTA.items():
-            params = {
-                "fechaInicio": fecha_inicio,
-                "fechaFinal": fecha_final,
-                "ProductoId": str(prod_id),
-                "OrigenId": "-1",
-                "Origen": "Todos",
-                "DestinoId": str(dest_id),
-                "Destino": info["ciudad"],
-                "PreciosPorId": "1",
-                "RegistrosPorPagina": "1000",
-            }
-            resp = ext.get(URL_SNIIM, params=params)
-            html = resp.content.decode("latin-1", errors="replace")
-            filas = parsear_tabla_sniim(
-                html,
-                info,
-                captura_ts,
-                resp.url,
-                producto_fijo=nombre_prod,
-                calidad_fija=calidad_prod,
-                parser=parser,
-            )
-            todos.extend(filas)
+    todos = []
+    claves_vistas = set()
+
+    for anio in range(dt_ini.year, dt_fin.year + 1):
+        sub_ini = dt_ini if anio == dt_ini.year else datetime(anio, 1, 1)
+        sub_fin = dt_fin if anio == dt_fin.year else datetime(anio, 12, 31)
+        if sub_ini > sub_fin:
+            continue
+        f_ini_str = sub_ini.strftime("%d/%m/%Y")
+        f_fin_str = sub_fin.strftime("%d/%m/%Y")
+
+        for dest_id, info in PLAZAS_OCCIDENTE.items():
+            for prod_id, (nombre_prod, calidad_prod) in PRODUCTOS_CANASTA.items():
+                params = {
+                    "fechaInicio": f_ini_str,
+                    "fechaFinal": f_fin_str,
+                    "ProductoId": str(prod_id),
+                    "OrigenId": "-1",
+                    "Origen": "Todos",
+                    "DestinoId": str(dest_id),
+                    "Destino": info["ciudad"],
+                    "PreciosPorId": "1",
+                    "RegistrosPorPagina": "1000",
+                }
+                resp = ext.get(URL_SNIIM, params=params)
+                html = resp.content.decode("latin-1", errors="replace")
+                filas = parsear_tabla_sniim(
+                    html,
+                    info,
+                    captura_ts,
+                    resp.url,
+                    producto_fijo=nombre_prod,
+                    calidad_fija=calidad_prod,
+                    parser=parser,
+                )
+                for reg in filas:
+                    clave = (
+                        reg["fecha_observacion_raw"],
+                        reg["plaza_id"],
+                        reg["producto"],
+                        reg["presentacion"],
+                        reg["origen"],
+                        reg["precio_frecuente_mxn"],
+                    )
+                    if clave not in claves_vistas:
+                        claves_vistas.add(clave)
+                        todos.append(reg)
 
     return todos

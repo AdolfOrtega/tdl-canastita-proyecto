@@ -3,7 +3,7 @@
   "descripcion": "Poligonos municipales oficiales del Marco Geoestadistico Nacional INEGI (Colima, Villa de Alvarez, Guadalajara, Morelia)",
   "fuente": "INEGI Marco Geoestadistico WSCatGeo",
   "crs": "EPSG:4326",
-  "fecha_captura_utc": "2026-11-20T04:04:32.899406+00:00",
+  "fecha_captura_utc": "2026-12-01T22:39:50.299594+00:00",
   "total_poligonos": 4,
   "cvegeo_municipios": [
     "06002",
@@ -11,5 +11,5 @@
     "14039",
     "16053"
   ],
-  "sha256_archivo": "6c3f305bfb0fad08eb122afd0c26419bbbe494fa0feedfa55cbbe006f11322e3"
+  "sha256_archivo": "edae915826c304e5c6ed6f146f95fd88978fc02d1e049d29951b6b34ed78bf5a"
 }
