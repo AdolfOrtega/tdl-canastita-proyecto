@@ -10,7 +10,7 @@
 ## 1. Arquitectura General y Tres Puertas de Calidad
 **TDL Canastita** sigue una arquitectura **Medallion** desacoplada (`Bronce -> Plata -> Oro`) resguardada por **tres puertas de calidad**:
 
-1. **Puerta 1 (`pipeline/limpieza_plata.py` — Validación de Datos):** Valida esquema, tipos, rangos lógicos (`precio_min <= precio_frecuente <= precio_max`), reparación de codificación UTF-8/latin-1 (`reparar_mojibake`) y duplicados. Todo registro inválido se aísla con motivo explícito en `data/cuarentena/rechazos_plata.csv` (**18 rechazos** auditados, cero borrado silencioso).
+1. **Puerta 1 (`pipeline/limpieza_plata.py` — Validación de Datos):** Valida esquema, tipos, rangos lógicos (`precio_min <= precio_frecuente <= precio_max`), reparación de codificación UTF-8/latin-1 (`reparar_mojibake`) y duplicados. Todo registro inválido se aísla con motivo explícito en `data/cuarentena/rechazos_plata.csv` (**26 rechazos únicos** auditados, cero borrado silencioso; entregando **`22,062` filas limpias** en Capa Plata desde `20,217` históricos + lotes recientes SNIIM).
 2. **Puerta 2 (`.github/workflows/ci_calidad.yml` — Integración Continua):** Se ejecuta en cada `push` a `main`: verifica compilación (`py_compile`), ejecuta la suite completa de pruebas (`pytest --cov=pipeline --cov=calidad --cov-fail-under=60`, logrando **>= 80% de cobertura**), y corre la puerta de seguridad (`evaluar_iso_25010_25012.py --verificar-seguridad`, validando **0 secretos**, **0 PII**, **0 rutas locales** y **100% de completitud obligatoria en Oro**).
 3. **Puerta 3 (`laboratorio/` — Supuestos Estadísticos):** Ningún hallazgo se publica sin validar supuestos paramétricos o conmutar a pruebas no paramétricas equivalentes (ADF/Ljung-Box en E1; Shapiro-Wilk/Levene/Durbin-Watson en E2; Mardia/Henze-Zirkler/Mahalanobis + Traza de Pillai y PERMANOVA en E3).
 
@@ -32,7 +32,7 @@
 
 | Etapa | Técnica y Script | Supuestos y Validación (Puerta 3) | Hallazgos Numéricos Clave |
 | :--- | :--- | :--- | :--- |
-| **E1** | Series de tiempo 59 meses (`Train 51 / Test 8`) en [laboratorio/pronostico_series_tiempo.py](../../laboratorio/pronostico_series_tiempo.py) | ADF en niveles y 1ra diferencia (`p < 0.001`); Ljung-Box sobre residuos | Limón gana **Holt-Winters** (`MAPE 11.39%`, subida `$37.37 -> $44.29`); Aguacate gana **Holt** (`MAPE 9.69%`, FIX `r=+0.570`); Jitomate gana **ARIMA(1,1,1)** (`MAPE 24.47%`). |
+| **E1** | Series de tiempo sobre hasta `59` meses cerrados (`<= 2026-11`, `Train 51 / Test 8`; `6` insumos base) en [laboratorio/pronostico_series_tiempo.py](../../laboratorio/pronostico_series_tiempo.py) | ADF en niveles y 1ra diferencia (`Aguacate I(1)`, resto `I(0)`); Ljung-Box sobre residuos | Papa **ARIMA(1,1,1)** (`MAPE 2.09%`); Aguacate **Holt** (`9.35%`, FIX `r=+0.571`); Chile **SES** (`9.73%`); Limón #5 **Holt-Winters** (`15.58%`, `$28.12 -> $35.04`); Cebolla **SES** (`16.91%`); Jitomate **ARIMA** (`23.38%`, INPC `r=+0.437`). |
 | **E2** | Factorial `2^3` (3 bloques, 24 corridas), ANOVA 2 vías (3x3), `2^4` vs `2^(4-1)` en [laboratorio/experimento_factorial_2k.py](../../laboratorio/experimento_factorial_2k.py) | Shapiro-Wilk `W=0.9658 (p=0.565)`, Levene `p=0.639`, `DW=2.02` | `1 hilo` vence a `4 hilos` (`F=500.52, p<0.001`) por contención del GIL; óptimo `1 hilo + lxml + Parquet` confirmado (`1.1996 s`, `-16.84%` vs base); `2^(4-1)` Resolución IV ahorra `50%` corridas. |
 | **E3** | Matriz `7x7` (`N=856`, rango `7`), Mardia, HZ, Yeo-Johnson, Mahalanobis, PCA y MANOVA en [laboratorio/analisis_multivariado_e3.py](../../laboratorio/analisis_multivariado_e3.py) | Mardia/HZ detectan no normalidad (`p<0.001`, Q-Q `r=0.8137`, 55 picos agrícolas); respaldo con **Pillai** + **PERMANOVA** (`999` perm.) | PCA estandarizado retiene **`61.20%`** en `PC1+PC2`; MANOVA separa Colima, GDL y Morelia (`Wilks=0.22673`, `Pillai=0.88533`, `p<0.001`; PERMANOVA `pseudo-F=148.69, p=0.001`), evitando inflación Tipo I de `30.17%`. |
 
@@ -41,7 +41,7 @@
 ## 4. Sistema de Calidad (IEEE 730, ISO/IEC SQuaRE, PSP, MoProSoft y Sello TDL)
 - **Plan SQA & Normas:** Plan estructurado bajo **IEEE 730** ([docs/E1/plan_sqa_ieee730.md](../E1/plan_sqa_ieee730.md)). Evaluación automatizada en [calidad/evaluar_iso_25010_25012.py](../../calidad/evaluar_iso_25010_25012.py): **ISO/IEC 25010** con 8 características medidas e **ISO/IEC 25012** sobre Capa Oro con `100.0%` de completitud en columnas obligatorias.
 - **Retrospectiva PSP y Modelos de Proceso:** Bitácoras individuales `tiempo-*.csv` y `defectos-*.csv` desde E0 hasta E4 analizadas con [calidad/retrospectiva_psp.py](../../calidad/retrospectiva_psp.py). En E0–E3 se registraron `79.75 h` netas (`93.52%` exactitud media de estimación, `34` defectos cerrados, subida de *Review Yield* de `0.0%` en E2 a `57.14%` en E3), complementadas con los cierres de E4 (`20` defectos Adolfo, `16` defectos Andrea). Autoevaluación en **MoProSoft** (Nivel 2 global, Nivel 3 en `DMS`) y **CMMI** (`PLAN`, `RDM`, `TS`, `VV`, `PQA`, `CM`, `MPM`).
-- **Auditoría y Sello TDL (`6 / 6`):** Verificados con `python calidad/auditor_tdl.py . --sello`: `0` hallazgos críticos/mayores/menores abiertos, `0` issues externos en GitHub, `>= 95%` disponibilidad operativa en últimos 14 días (`calidad/bitacora_captura.csv` con `85` registros acumulados), `>= 95%` completitud Oro, `>= 60%` cobertura `pytest`, `0` secretos y reproducibilidad total.
+- **Auditoría y Sello TDL (`6 / 6`):** Verificados con `python calidad/auditor_tdl.py . --sello`: `0` hallazgos críticos/mayores/menores abiertos, `0` issues externos en GitHub, `>= 95%` disponibilidad operativa en últimos 14 días (`calidad/bitacora_captura.csv` con `93` registros acumulados y `78` corridas diarias al `100%`), `>= 95%` completitud Oro (`1,284` filas en `60` meses), `39 / 39` pruebas `pytest` (`81.4%` cobertura), `0` secretos y reproducibilidad total.
 
 ---
 
@@ -66,12 +66,13 @@ python laboratorio/pronostico_series_tiempo.py
 python laboratorio/experimento_factorial_2k.py
 python laboratorio/analisis_multivariado_e3.py
 
-# 4. Verificar ISO 25010/25012, seguridad, retrospectiva PSP, Sello TDL y pytest
+# 4. Exportar portal web standalone y verificar ISO 25010/25012, seguridad, PSP, Sello TDL y pytest
+python pipeline/exportar_web_observatorio.py
 python calidad/evaluar_iso_25010_25012.py
 python calidad/evaluar_iso_25010_25012.py --verificar-seguridad
 python calidad/retrospectiva_psp.py
 python calidad/auditor_tdl.py . --sello
-pytest -v --cov=pipeline --cov=calidad --cov-fail-under=60 tests/
+python -m pytest -v --cov=pipeline --cov=calidad --cov-fail-under=60 tests/
 
 # 5. Lanzar el observatorio interactivo (7 pestanas)
 streamlit run tablero/app.py

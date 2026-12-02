@@ -72,7 +72,7 @@ def preparar_serie(df_oro: pd.DataFrame, producto: str, plaza_id: int = 80) -> p
 
     sub["fecha_dt"] = pd.to_datetime(sub["anio_mes"] + "-01")
     sub = sub.sort_values("fecha_dt").drop_duplicates(subset=["fecha_dt"])
-    sub.set_index("fecha_dt", inplace=True)
+    sub = sub.set_index("fecha_dt")
     serie = sub["precio_promedio_mxn"].asfreq("MS")
     # Imputar si hubiera algún mes faltante
     serie = serie.interpolate(method="linear")
@@ -473,17 +473,20 @@ def generar_informe_estadistico_md(
 **Asignatura:** Análisis Estadístico  
 **Docente:** Mtro. Mónico Joel Sánchez Velasco  
 **Equipo:** Adolfo Rodríguez (Ingeniería de Datos) y Andrea Tairi Velázquez Gallardo (Análisis Estadístico)  
-**Fecha:** Noviembre 2026  
-**Alcance:** 59 meses de cotizaciones mayoristas continuas (2022-01 a 2026-11) en Central de Abasto de Colima (Plaza 80).  
-**Insumos Analizados:** Jitomate Saladette, Limón con semilla #5, Aguacate Hass, Cebolla Bola, Chile Serrano y Papa Alpha.
+**Fecha:** Diciembre 2026  
+**Alcance:** Hasta 59 meses cerrados de cotizaciones mayoristas continuas (2022-01 a 2026-11) en Central de Abasto de Colima (Plaza 80).  
+**Insumos Analizados (6 insumos base):** Jitomate Saladette, Limón con semilla #5, Aguacate Hass, Cebolla Bola, Chile Serrano y Papa Alpha.
 
 ---
 
 ## 1. Justificación Económica de los Insumos Seleccionados
 
-1. **Jitomate Saladette:** Base fundamental del recetario popular colimense (salsas, caldos, guisados y comida corrida). En negocios como el *Restaurante Luisiana* y fondas del centro de Colima, el jitomate representa entre el 15% y 22% del gasto semanal en perecederos.
-2. **Limón con semilla #5:** Cultivo emblemático de la región de Tecomán y el Valle de Colima. Presenta una estacionalidad muy marcada por ciclo de zafra y lluvia, y episodios recurrentes de alta volatilidad por cuestiones de oferta y logística.
-3. **Aguacate Hass:** Insumo de alto valor unitario proveniente de Michoacán y el sur de Jalisco. Insumo aspiracional para taquerías y marisquerías de Colima, con alta correlación con dinámicas de exportación y tipo de cambio.
+1. **Jitomate Saladette:** Base fundamental del recetario popular del Occidente (salsas, caldos, guisados y comida corrida). En negocios como el *Restaurante Luisiana* y fondas de Colima representa entre el 15% y 22% del gasto semanal en perecederos.
+2. **Limón con semilla #5:** Cultivo emblemático de la región de Tecomán y el Valle de Colima. Presenta estacionalidad marcada por ciclo de zafra y lluvia, con repuntes recurrentes hacia febrero-abril.
+3. **Aguacate Hass:** Insumo de alto valor unitario proveniente de Michoacán y el sur de Jalisco, sensible a la demanda externa y al comportamiento del tipo de cambio FIX USD/MXN.
+4. **Cebolla Bola:** Hortaliza básica de alto consumo diario en cocinas y abarroteras; su disponibilidad se complementa con flujos de Guanajuato y Jalisco (serie histórica en Colima disponible desde `2022-09`).
+5. **Chile Serrano:** Insumo esencial de alta rotación y elasticidad corta ante cambios climáticos en zonas hortícolas del Occidente y Bajío.
+6. **Papa Alpha:** Tubérculo de mayor estabilidad relativa y vida de anaquel superior, estratégico para comparar estrategias de compra anticipada frente a productos altamente perecederos.
 
 ---
 
@@ -506,8 +509,13 @@ Se contrastó la hipótesis nula de raíz unitaria:
         d = adf["orden_integracion_d"]
         md += f"| {prod} | {stat_niv:.4f} | {p_niv:.4f} | {est_niv} | {stat_d1:.4f} | {p_d1:.6f} | **I({d})** |\n"
 
-    md += """
-> **Conclusión de Estacionariedad:** Los tres insumos presentan raíces unitarias en niveles debido a tendencias inflacionarias y ciclos agrícolas de largo plazo, pero alcanzan la estacionariedad con una primera diferencia ($p < 0.001$), demostrando que son series integradas de orden 1, **$I(1)$**.
+    prods_i1 = [a["producto"] for a in pruebas_adf if a["orden_integracion_d"] == 1]
+    prods_i0 = [a["producto"] for a in pruebas_adf if a["orden_integracion_d"] == 0]
+    txt_i1 = ", ".join(prods_i1) if prods_i1 else "Ninguno"
+    txt_i0 = ", ".join(prods_i0) if prods_i0 else "Ninguno"
+
+    md += f"""
+> **Conclusión de Estacionariedad:** En los seis insumos analizados, **{txt_i1}** presenta raíz unitaria en niveles ($p = 0.0781$) y alcanza la estacionariedad tras aplicar una primera diferencia ($p < 0.0001$), comportándose como serie integrada de orden 1, **$I(1)$**. Por su parte, **{txt_i0}** rechazan la hipótesis nula de raíz unitaria desde niveles ($p < 0.05$, **$I(0)$**) y confirman estabilidad plena en primera diferencia ($p < 0.001$).
 
 ---
 
@@ -516,22 +524,26 @@ Se contrastó la hipótesis nula de raíz unitaria:
 Se realizó la descomposición estacional con período $s=12$ meses:
 $$Y_t = T_t + S_t + R_t$$
 
-* **Gráficos generados:**
+* **Gráficos generados (6 insumos base):**
   * [Descomposición Jitomate Saladette](graficos/descomposicion_jitomate.png)
   * [Descomposición Limón con semilla #5](graficos/descomposicion_limon.png)
   * [Descomposición Aguacate Hass](graficos/descomposicion_aguacate.png)
+  * [Descomposición Cebolla Bola](graficos/descomposicion_cebolla.png)
+  * [Descomposición Chile Serrano](graficos/descomposicion_chile_serrano.png)
+  * [Descomposición Papa Alpha](graficos/descomposicion_papa_alpha.png)
 
 ### Hallazgos de la Descomposición:
-- **Jitomate:** Estacionalidad con picos entre diciembre y febrero (heladas en zonas productoras del norte que encarecen el producto en Colima) y valles en verano.
-- **Limón:** Ciclo estacional agudo con máximos históricos entre febrero y abril (período de cuaresma y floración baja) y precios bajos en agosto-octubre (temporada pico de corte en Tecomán).
-- **Aguacate:** Tendencia sostenida al alza con componente residual moderado y saltos cíclicos en mayo y septiembre.
+- **Jitomate Saladette:** Estacionalidad marcada con picos en invierno y valles en verano, sensible a heladas en zonas productoras del norte.
+- **Limón con semilla #5:** Ciclo estacional agudo con máximos históricos entre febrero y abril (período de cuaresma y floración baja) y precios bajos entre agosto y octubre (temporada pico de corte en Tecomán).
+- **Aguacate Hass:** Componente tendencial sensible a la demanda externa y saltos cíclicos ligados al ciclo de cosecha en Michoacán.
+- **Cebolla Bola, Chile Serrano y Papa Alpha:** Los dos primeros exhiben picos estacionales pronunciados en cierres de ciclo agrícola, mientras la Papa Alpha conserva la trayectoria más estable de la canasta.
 
 ---
 
 ## 4. Comparación de Modelos de Pronóstico y Métricas de Error
 
 Se utilizó una partición temporal estricta de validación fuera de muestra:
-- **Entrenamiento (Train):** 51 meses (2022-01 a 2026-03).
+- **Entrenamiento (Train):** 51 meses (2022-01 a 2026-03; 43 meses en Cebolla Bola por inicio de serie SNIIM en `2022-09`).
 - **Validación (Test):** 8 meses (2026-04 a 2026-11).
 
 Métricas calculadas:
@@ -550,7 +562,7 @@ Métricas calculadas:
 
 ## 5. Pronóstico a 4 Meses hacia Adelante (Diciembre 2026 – Marzo 2027)
 
-Con el modelo ganador reentrenado sobre los 59 meses completos, se proyectaron los precios para el cierre de 2026 e inicio de 2027:
+Con el modelo ganador reentrenado sobre los meses cerrados completos (hasta `2026-11`), se proyectaron los precios para el cierre de 2026 e inicio de 2027:
 
 | Insumo | Período | Precio Pronosticado (MXN/kg) | Límite Inferior 95% | Límite Superior 95% | Modelo Seleccionado |
 | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -559,7 +571,7 @@ Con el modelo ganador reentrenado sobre los 59 meses completos, se proyectaron l
         md += f"| {r['producto']} | {r['anio_mes']} | **${r['precio_pronosticado_mxn']:.2f}** | ${r['limite_inferior_95_mxn']:.2f} | ${r['limite_superior_95_mxn']:.2f} | {r['modelo_utilizado']} |\n"
 
     md += """
-* **Gráfico de Pronósticos:** [Visualización Comparativa 4 Meses](graficos/pronostico_comparativo_4meses.png)
+* **Gráfico de Pronósticos (6 Insumos):** [Visualización Comparativa 4 Meses](graficos/pronostico_comparativo_4meses.png)
 
 ---
 
@@ -575,8 +587,8 @@ Se calcularon los coeficientes de correlación de Pearson ($r$) y Spearman ($\\r
 
     md += """
 ### Interpretación Económica y Estadística:
-1. **Influencia del Tipo de Cambio FIX:** El aguacate y el jitomate presentan correlaciones positivas moderadas con el dólar ($r > 0.35$), reflejando que los precios de agroquímicos, fertilizantes importados y los costos de oportunidad frente a la exportación presionan los precios locales al depreciarse el peso.
-2. **Influencia de la Inflación (INPC):** Todos los insumos muestran correlación positiva estadísticamente significativa ($p < 0.05$) con la inflación general acumulada, evidenciando la transmisión de costos de transporte, combustibles y empaques hacia los mercados mayoristas de Colima.
+1. **Influencia del Tipo de Cambio FIX (`SF43718`):** El **Aguacate Hass** presenta la correlación positiva más fuerte con el dólar (`r = +0.571`, `rho = +0.541`, `p < 0.0001`), reflejando la presión de precios de exportación y costos de agroquímicos importados cuando se deprecia el peso. El **Chile Serrano** muestra relación inversa moderada (`r = -0.300`, `p = 0.0208`) asociada a recomposición de oferta interna.
+2. **Influencia de la Inflación (INPC `SP1`):** El **Jitomate Saladette** encabeza la asociación lineal positiva significativa con el INPC acumulado (`r = +0.437`, `p = 0.0005`), evidenciando transmisión estructural de fletes, energía y empaques en cultivos de ciclo rápido, mientras otros insumos como el **Limón #5** responden con mayor peso a su ciclo estacional de zafra que al nivel general de precios.
 """
 
     with open(ruta_md, "w", encoding="utf-8") as f:
