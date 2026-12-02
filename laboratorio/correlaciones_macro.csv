@@ -1,4 +1,7 @@
 producto,corr_pearson_tc_fix,p_valor_tc_fix,corr_spearman_tc_fix,corr_pearson_inpc,p_valor_inpc,corr_spearman_inpc
-Jitomate Saladette,-0.305,0.0187,-0.295,0.377,0.0033,0.304
-Limon con semilla #5,-0.172,0.193,-0.322,0.128,0.3351,0.268
-Aguacate Hass,0.57,0.0,0.537,-0.288,0.0271,-0.257
+Jitomate Saladette,-0.299,0.0212,-0.282,0.437,0.0005,0.38
+Limon con semilla #5,-0.172,0.1914,-0.336,0.099,0.4572,0.217
+Aguacate Hass,0.571,0.0,0.541,-0.286,0.028,-0.251
+Cebolla Bola,-0.094,0.5112,-0.086,-0.071,0.6212,-0.02
+Chile Serrano,-0.3,0.0208,-0.317,0.186,0.1587,0.136
+Papa Alpha,-0.225,0.0873,-0.165,0.077,0.5608,-0.147

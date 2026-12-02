@@ -1,9 +1,9 @@
 {
-  "fecha_evaluacion_utc": "2026-12-02T04:31:29.704045+00:00",
+  "fecha_evaluacion_utc": "2026-12-02T05:10:51.847601+00:00",
   "norma": "ISO/IEC 25012",
-  "registros_oro": 1194,
+  "registros_oro": 1284,
   "completitud_obligatoria_pct": 100.0,
-  "completitud_global_pct": 98.71,
+  "completitud_global_pct": 98.77,
   "trazabilidad_pct": 100.0,
   "comprensibilidad_diccionario_pct": 100.0,
   "caracteristicas": [
@@ -22,7 +22,7 @@
     {
       "caracteristica": "Completitud",
       "categoria": "Inherente",
-      "valor": "100.0% obligatoria / 98.71% global en 1194 filas",
+      "valor": "100.0% obligatoria / 98.77% global en 1284 filas",
       "puntaje_pct": 100.0
     },
     {
@@ -64,7 +64,7 @@
     {
       "caracteristica": "Eficiencia",
       "categoria": "Inherente / Sist.",
-      "valor": "Oro Parquet reduce 78.13% frente a CSV (83.9 vs 383.9 KB)",
+      "valor": "Oro Parquet reduce 78.66% frente a CSV (88.1 vs 412.7 KB)",
       "puntaje_pct": 95.0
     },
     {

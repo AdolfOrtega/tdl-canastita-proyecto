@@ -2,7 +2,7 @@
 
 **Para:** Encargados de compras de cocinas económicas y restaurantes (*Restaurante Luisiana*), abarroteras y comerciantes de tianguis en Colima  
 **Elaborado por:** Adolfo Rodríguez y Andrea Tairi Velázquez Gallardo (TecNM Campus Colima)  
-**Vigencia de datos:** Enero 2022 - Diciembre 2026 (`1,194` registros mensuales certificados, Sello TDL `6/6`)
+**Vigencia de datos:** Enero 2022 - Diciembre 2026 (`1,284` registros mensuales certificados, Sello TDL `6/6`)
 
 ---
 

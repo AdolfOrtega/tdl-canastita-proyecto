@@ -1,5 +1,5 @@
 {
-  "fecha_analisis_utc": "2026-12-02T04:31:23.842127+00:00",
+  "fecha_analisis_utc": "2026-12-02T05:10:46.527126+00:00",
   "variables": [
     "precio_promedio_mxn",
     "precio_usd",
@@ -18,69 +18,69 @@
     "Papa Alpha"
   ],
   "carga": {
-    "registros_oro_totales": 1194,
-    "registros_canasta_base": 982,
-    "registros_completos_e3": 778,
-    "registros_excluidos_rezago_estructural": 204,
+    "registros_oro_totales": 1284,
+    "registros_canasta_base": 1072,
+    "registros_completos_e3": 856,
+    "registros_excluidos_rezago_estructural": 216,
     "nulos_previos_por_variable": {
       "precio_promedio_mxn": 0,
       "precio_usd": 0,
       "volatilidad_precio_std": 0,
       "spread_pct": 0,
-      "variacion_mom_pct": 17,
-      "variacion_yoy_pct": 204,
+      "variacion_mom_pct": 18,
+      "variacion_yoy_pct": 216,
       "num_observaciones": 0
     },
     "periodo_min": "2023-01",
     "periodo_max": "2026-12",
     "conteo_por_ciudad": {
       "Colima": 280,
-      "Guadalajara": 261,
-      "Morelia": 237
+      "Guadalajara": 288,
+      "Morelia": 288
     },
     "conteo_por_producto": {
       "Aguacate Hass": 144,
-      "Cebolla Bola": 64,
-      "Chile Serrano": 142,
-      "Jitomate Saladette": 142,
+      "Cebolla Bola": 136,
+      "Chile Serrano": 144,
+      "Jitomate Saladette": 144,
       "Limon con semilla #5": 144,
-      "Papa Alpha": 142
+      "Papa Alpha": 144
     }
   },
   "normalidad": {
     "mardia_original": {
-      "n": 778,
+      "n": 856,
       "p": 7,
-      "b1p_asimetria": 52.4547,
-      "chi2_asimetria": 6801.6225,
+      "b1p_asimetria": 52.8251,
+      "chi2_asimetria": 7536.387,
       "gl_asimetria": 84,
       "p_asimetria": 0.0,
-      "b2p_curtosis": 140.9652,
-      "z_curtosis": 96.8669,
+      "b2p_curtosis": 143.3609,
+      "z_curtosis": 104.7288,
       "p_curtosis": 0.0,
       "es_normal_alpha05": false
     },
     "henze_zirkler_original": {
-      "beta": 1.4604,
-      "estadistico_hz": 22.4298,
+      "beta": 1.4732,
+      "estadistico_hz": 22.8117,
       "p_valor": 0.0,
       "es_normal_alpha05": false
     },
     "mardia_yeo_johnson": {
-      "n": 778,
+      "n": 856,
       "p": 7,
-      "b1p_asimetria": 12.5786,
-      "chi2_asimetria": 1631.0265,
+      "b1p_asimetria": 13.6318,
+      "chi2_asimetria": 1944.8068,
       "gl_asimetria": 84,
       "p_asimetria": 0.0,
-      "b2p_curtosis": 72.4879,
-      "z_curtosis": 11.7881,
+      "b2p_curtosis": 73.6985,
+      "z_curtosis": 13.9426,
       "p_curtosis": 0.0,
       "es_normal_alpha05": false
     },
     "henze_zirkler_yeo_johnson": {
-      "beta": 1.4604,
-      "estadistico_hz": 5.8215,
+      "beta": 1.4732,
+      "estadistico_hz": 6.0992,
       "p_valor": 0.0,
       "es_normal_alpha05": false
     }
@@ -88,30 +88,30 @@
   "mahalanobis": {
     "grados_libertad_p": 7,
     "rango_matriz_cov": 7,
-    "num_condicion_cov": 58418.86,
-    "d2_media": 6.991,
-    "d2_mediana": 4.0716,
-    "d2_maximo": 167.2128,
+    "num_condicion_cov": 62051.39,
+    "d2_media": 6.9918,
+    "d2_mediana": 3.8852,
+    "d2_maximo": 177.6254,
     "umbral_chi2_95": 14.0671,
     "umbral_chi2_99": 18.4753,
-    "observaciones_sobre_chi2_99": 53,
-    "pct_sobre_chi2_99": 6.81,
-    "correlacion_qq_chi2": 0.8178
+    "observaciones_sobre_chi2_99": 55,
+    "pct_sobre_chi2_99": 6.43,
+    "correlacion_qq_chi2": 0.8137
   },
   "pca": {
     "kaiser_componentes_seleccionados": 3,
-    "varianza_pc1_pct": 42.58,
-    "varianza_pc2_pct": 18.45,
-    "varianza_pc1_pc2_pct": 61.03,
-    "varianza_pc1_pc3_pct": 76.87,
+    "varianza_pc1_pct": 41.92,
+    "varianza_pc2_pct": 19.28,
+    "varianza_pc1_pc2_pct": 61.2,
+    "varianza_pc1_pc3_pct": 77.14,
     "eigenvalores": [
-      2.9804,
-      1.2918,
-      1.1089,
-      0.7846,
-      0.6018,
-      0.2297,
-      0.0028
+      2.9347,
+      1.3494,
+      1.1158,
+      0.7671,
+      0.5889,
+      0.2414,
+      0.0027
     ],
     "ortonormalidad_max_error": 0.0,
     "nombres_negocio": {
@@ -124,83 +124,83 @@
     "manova_plazas_wilks": {
       "factor": "Plaza (Colima, Guadalajara, Morelia)",
       "estadistico": "Wilks' lambda",
-      "valor": 0.18653,
-      "f_valor": 144.5064,
+      "valor": 0.22673,
+      "f_valor": 133.113,
       "num_df": 14.0,
-      "den_df": 1538.0,
+      "den_df": 1694.0,
       "p_valor": 0.0,
       "significativo_05": true
     },
     "manova_plazas_pillai": {
       "factor": "Plaza (Colima, Guadalajara, Morelia)",
       "estadistico": "Pillai's trace",
-      "valor": 0.95138,
-      "f_valor": 99.8001,
+      "valor": 0.88533,
+      "f_valor": 96.2186,
       "num_df": 14.0,
-      "den_df": 1540.0,
+      "den_df": 1696.0,
       "p_valor": 0.0,
       "significativo_05": true
     },
     "permanova_plazas": {
       "n_permutaciones": 999,
       "k_grupos": 3,
-      "pseudo_f": 152.3439,
+      "pseudo_f": 148.691,
       "p_valor_permutacion": 0.001,
       "significativo_05": true
     },
     "permanova_productos": {
       "n_permutaciones": 999,
       "k_grupos": 6,
-      "pseudo_f": 7.6266,
+      "pseudo_f": 8.4477,
       "p_valor_permutacion": 0.001,
       "significativo_05": true
     },
     "anovas_univariados_ciudad": [
       {
         "variable": "precio_promedio_mxn",
-        "f_univariado": 245.5586,
+        "f_univariado": 214.0937,
         "p_valor": 0.0,
         "significativo_alpha05": true,
         "significativo_bonferroni": true
       },
       {
         "variable": "precio_usd",
-        "f_univariado": 239.1468,
+        "f_univariado": 209.5687,
         "p_valor": 0.0,
         "significativo_alpha05": true,
         "significativo_bonferroni": true
       },
       {
         "variable": "volatilidad_precio_std",
-        "f_univariado": 112.1831,
+        "f_univariado": 121.4898,
         "p_valor": 0.0,
         "significativo_alpha05": true,
         "significativo_bonferroni": true
       },
       {
         "variable": "spread_pct",
-        "f_univariado": 204.4376,
+        "f_univariado": 212.2905,
         "p_valor": 0.0,
         "significativo_alpha05": true,
         "significativo_bonferroni": true
       },
       {
         "variable": "variacion_mom_pct",
-        "f_univariado": 0.7269,
-        "p_valor": 0.48373169,
+        "f_univariado": 0.9636,
+        "p_valor": 0.38193369,
         "significativo_alpha05": false,
         "significativo_bonferroni": false
       },
       {
         "variable": "variacion_yoy_pct",
-        "f_univariado": 0.31,
-        "p_valor": 0.73351891,
+        "f_univariado": 0.5539,
+        "p_valor": 0.57493684,
         "significativo_alpha05": false,
         "significativo_bonferroni": false
       },
       {
         "variable": "num_observaciones",
-        "f_univariado": 669.3002,
+        "f_univariado": 609.3971,
         "p_valor": 0.0,
         "significativo_alpha05": true,
         "significativo_bonferroni": true
@@ -219,22 +219,22 @@
         "num_observaciones": 8.414
       },
       "Guadalajara": {
-        "precio_promedio_mxn": 580.417,
-        "precio_usd": 32.119,
-        "volatilidad_precio_std": 76.879,
-        "spread_pct": 60.107,
-        "variacion_mom_pct": 3.851,
-        "variacion_yoy_pct": 10.247,
-        "num_observaciones": 27.655
+        "precio_promedio_mxn": 575.168,
+        "precio_usd": 31.793,
+        "volatilidad_precio_std": 74.848,
+        "spread_pct": 59.527,
+        "variacion_mom_pct": 4.217,
+        "variacion_yoy_pct": 12.448,
+        "num_observaciones": 26.802
       },
       "Morelia": {
-        "precio_promedio_mxn": 495.0,
-        "precio_usd": 27.269,
-        "volatilidad_precio_std": 32.7,
-        "spread_pct": 24.397,
-        "variacion_mom_pct": 1.801,
-        "variacion_yoy_pct": 7.104,
-        "num_observaciones": 20.603
+        "precio_promedio_mxn": 414.247,
+        "precio_usd": 22.815,
+        "volatilidad_precio_std": 27.163,
+        "spread_pct": 25.449,
+        "variacion_mom_pct": 2.099,
+        "variacion_yoy_pct": 8.247,
+        "num_observaciones": 20.365
       }
     }
   }

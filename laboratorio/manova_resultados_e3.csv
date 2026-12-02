@@ -1,9 +1,9 @@
 factor,estadistico,valor,f_valor,num_df,den_df,p_valor,significativo_05
-"Plaza (Colima, Guadalajara, Morelia)",Wilks' lambda,0.18653,144.5064,14.0,1538.0,0.0,True
-"Plaza (Colima, Guadalajara, Morelia)",Pillai's trace,0.95138,99.8001,14.0,1540.0,0.0,True
-"Plaza (Colima, Guadalajara, Morelia)",Hotelling-Lawley trace,3.62173,198.7431,14.0,1227.0,0.0,True
-"Plaza (Colima, Guadalajara, Morelia)",Roy's greatest root,3.40457,374.5022,7.0,770.0,0.0,True
-Producto (6 insumos base),Wilks' lambda,0.70833,7.871,35.0,3224.7,0.0,True
-Producto (6 insumos base),Pillai's trace,0.32018,7.5258,35.0,3850.0,0.0,True
-Producto (6 insumos base),Hotelling-Lawley trace,0.37273,8.1437,35.0,2167.5,0.0,True
-Producto (6 insumos base),Roy's greatest root,0.22941,25.2346,7.0,770.0,0.0,True
+"Plaza (Colima, Guadalajara, Morelia)",Wilks' lambda,0.22673,133.113,14.0,1694.0,0.0,True
+"Plaza (Colima, Guadalajara, Morelia)",Pillai's trace,0.88533,96.2186,14.0,1696.0,0.0,True
+"Plaza (Colima, Guadalajara, Morelia)",Hotelling-Lawley trace,2.91619,176.2736,14.0,1351.8,0.0,True
+"Plaza (Colima, Guadalajara, Morelia)",Roy's greatest root,2.7355,331.3866,7.0,848.0,0.0,True
+Producto (6 insumos base),Wilks' lambda,0.72276,8.1451,35.0,3552.8,0.0,True
+Producto (6 insumos base),Pillai's trace,0.30301,7.815,35.0,4240.0,0.0,True
+Producto (6 insumos base),Hotelling-Lawley trace,0.34902,8.4035,35.0,2389.5,0.0,True
+Producto (6 insumos base),Roy's greatest root,0.21441,25.9741,7.0,848.0,0.0,True

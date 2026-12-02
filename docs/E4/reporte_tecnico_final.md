@@ -24,7 +24,7 @@
   - **Tiempo total:** `1.2970 s` -> **`0.9761 s`** (**`-24.74%`**).
   - **Peso en disco:** `10,610.00 KB` -> **`210.86 KB`** (**`-98.01%`**).
   - **Integridad:** Paridad exacta de **`4,846` filas** y `0.0%` de error de parseo.
-- **Publicación Abierta:** Capa Oro (`1,194` registros mensuales con linaje en [data/oro/linaje_oro.json](../../data/oro/linaje_oro.json)) publicada bajo licencia **`CC BY 4.0`** ([LICENSE-DATA.md](../../LICENSE-DATA.md)) con ficha técnica ([docs/E3/datasheet_canasta_oro.md](../E3/datasheet_canasta_oro.md)) y diccionario v3.0 ([pipeline/diccionario_datos.md](../../pipeline/diccionario_datos.md)).
+- **Publicación Abierta:** Capa Oro (`1,284` registros mensuales con linaje en [data/oro/linaje_oro.json](../../data/oro/linaje_oro.json)) publicada bajo licencia **`CC BY 4.0`** ([LICENSE-DATA.md](../../LICENSE-DATA.md)) con ficha técnica ([docs/E3/datasheet_canasta_oro.md](../E3/datasheet_canasta_oro.md)) y diccionario v3.0 ([pipeline/diccionario_datos.md](../../pipeline/diccionario_datos.md)).
 
 ---
 
@@ -34,7 +34,7 @@
 | :--- | :--- | :--- | :--- |
 | **E1** | Series de tiempo 59 meses (`Train 51 / Test 8`) en [laboratorio/pronostico_series_tiempo.py](../../laboratorio/pronostico_series_tiempo.py) | ADF en niveles y 1ra diferencia (`p < 0.001`); Ljung-Box sobre residuos | Limón gana **Holt-Winters** (`MAPE 11.39%`, subida `$37.37 -> $44.29`); Aguacate gana **Holt** (`MAPE 9.69%`, FIX `r=+0.570`); Jitomate gana **ARIMA(1,1,1)** (`MAPE 24.47%`). |
 | **E2** | Factorial `2^3` (3 bloques, 24 corridas), ANOVA 2 vías (3x3), `2^4` vs `2^(4-1)` en [laboratorio/experimento_factorial_2k.py](../../laboratorio/experimento_factorial_2k.py) | Shapiro-Wilk `W=0.9658 (p=0.565)`, Levene `p=0.639`, `DW=2.02` | `1 hilo` vence a `4 hilos` (`F=500.52, p<0.001`) por contención del GIL; óptimo `1 hilo + lxml + Parquet` confirmado (`1.1996 s`, `-16.84%` vs base); `2^(4-1)` Resolución IV ahorra `50%` corridas. |
-| **E3** | Matriz `7x7` (`N=778`, rango `7`), Mardia, HZ, Yeo-Johnson, Mahalanobis, PCA y MANOVA en [laboratorio/analisis_multivariado_e3.py](../../laboratorio/analisis_multivariado_e3.py) | Mardia/HZ detectan no normalidad (`p<0.001`, Q-Q `r=0.8178`, 53 picos agrícolas); respaldo con **Pillai** + **PERMANOVA** (`999` perm.) | PCA estandarizado retiene **`61.03%`** en `PC1+PC2`; MANOVA separa Colima, GDL y Morelia (`Wilks=0.18653`, `Pillai=0.95138`, `p<0.001`; PERMANOVA `pseudo-F=152.34, p=0.001`), evitando inflación Tipo I de `30.17%`. |
+| **E3** | Matriz `7x7` (`N=856`, rango `7`), Mardia, HZ, Yeo-Johnson, Mahalanobis, PCA y MANOVA en [laboratorio/analisis_multivariado_e3.py](../../laboratorio/analisis_multivariado_e3.py) | Mardia/HZ detectan no normalidad (`p<0.001`, Q-Q `r=0.8137`, 55 picos agrícolas); respaldo con **Pillai** + **PERMANOVA** (`999` perm.) | PCA estandarizado retiene **`61.20%`** en `PC1+PC2`; MANOVA separa Colima, GDL y Morelia (`Wilks=0.22673`, `Pillai=0.88533`, `p<0.001`; PERMANOVA `pseudo-F=148.69, p=0.001`), evitando inflación Tipo I de `30.17%`. |
 
 ---
 

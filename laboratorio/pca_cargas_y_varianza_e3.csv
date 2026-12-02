@@ -1,8 +1,8 @@
 componente,nombre_negocio,eigenvalor,varianza_explicada_pct,varianza_acumulada_pct,criterio_kaiser_mayor_1,peso_precio_promedio_mxn,carga_precio_promedio_mxn,peso_precio_usd,carga_precio_usd,peso_volatilidad_precio_std,carga_volatilidad_precio_std,peso_spread_pct,carga_spread_pct,peso_variacion_mom_pct,carga_variacion_mom_pct,peso_variacion_yoy_pct,carga_variacion_yoy_pct,peso_num_observaciones,carga_num_observaciones
-PC1,"Indice de Nivel de Precio, Volatilidad y Escala",2.9804,42.58,42.58,True,0.5095,0.8795,0.5102,0.8807,0.4753,0.8205,0.3165,0.5465,0.1346,0.2323,0.186,0.3212,0.3184,0.5497
-PC2,Indice de Choque Estacional e Inflacionario (MoM/YoY),1.2918,18.45,61.03,True,0.0823,0.0935,0.0882,0.1003,-0.032,-0.0363,-0.3687,-0.419,0.5445,0.6189,0.5993,0.6811,-0.4391,-0.4991
-PC3,Indice de Amplitud Mayorista (Spread %) y Riesgo,1.1089,15.84,76.87,True,-0.427,-0.4497,-0.4245,-0.447,0.2016,0.2123,0.6066,0.6388,0.3572,0.3762,0.2846,0.2997,0.1421,0.1497
-PC4,Indice de Contraste Impulso Mensual vs Anual,0.7846,11.21,88.08,False,0.0453,0.0401,0.0417,0.0369,-0.3464,-0.3068,-0.1501,-0.133,0.686,0.6076,-0.4011,-0.3552,0.4714,0.4176
-PC5,Indice de Liquidez y Densidad de Plaza,0.6018,8.6,96.68,False,-0.0425,-0.033,-0.0407,-0.0316,-0.35,-0.2715,-0.196,-0.152,-0.2943,-0.2283,0.5983,0.4641,0.6254,0.4851
-PC6,Componente Residual de Spread vs Volatilidad,0.2297,3.28,99.96,False,-0.2225,-0.1066,-0.2153,-0.1032,0.7,0.3355,-0.5787,-0.2774,0.0229,0.011,-0.0803,-0.0385,0.2688,0.1288
-PC7,Componente Tipo de Cambio Efectivo (MXN vs USD),0.0028,0.04,100.0,False,-0.7057,-0.0375,0.7085,0.0376,-0.0044,-0.0002,0.0031,0.0002,-0.001,-0.0001,-0.0045,-0.0002,0.0005,0.0
+PC1,"Indice de Nivel de Precio, Volatilidad y Escala",2.9347,41.92,41.92,True,0.5135,0.8797,0.5145,0.8814,0.48,0.8223,0.3099,0.531,0.139,0.2382,0.187,0.3204,0.3013,0.5161
+PC2,Indice de Choque Estacional e Inflacionario (MoM/YoY),1.3494,19.28,61.2,True,0.113,0.1313,0.118,0.1371,-0.0673,-0.0782,-0.4132,-0.48,0.5106,0.5931,0.5751,0.668,-0.4545,-0.528
+PC3,Indice de Amplitud Mayorista (Spread %) y Riesgo,1.1158,15.94,77.14,True,-0.4146,-0.438,-0.4113,-0.4345,0.1767,0.1866,0.561,0.5926,0.4278,0.4519,0.328,0.3464,0.1495,0.1579
+PC4,Indice de Contraste Impulso Mensual vs Anual,0.7671,10.96,88.1,False,0.0626,0.0549,0.0599,0.0524,-0.3749,-0.3283,-0.2058,-0.1803,0.6322,0.5537,-0.3583,-0.3138,0.5307,0.4648
+PC5,Indice de Liquidez y Densidad de Plaza,0.5889,8.41,96.51,False,-0.0356,-0.0273,-0.0332,-0.0255,-0.3029,-0.2325,-0.1947,-0.1494,-0.3697,-0.2837,0.6266,0.4809,0.5819,0.4466
+PC6,Componente Residual de Spread vs Volatilidad,0.2414,3.45,99.96,False,-0.2223,-0.1092,-0.2111,-0.1037,0.7082,0.348,-0.5815,-0.2857,0.024,0.0118,-0.0756,-0.0371,0.2451,0.1204
+PC7,Componente Tipo de Cambio Efectivo (MXN vs USD),0.0027,0.04,100.0,False,-0.705,-0.0364,0.7092,0.0366,-0.0064,-0.0003,0.0045,0.0002,-0.0012,-0.0001,-0.0041,-0.0002,-0.0009,-0.0

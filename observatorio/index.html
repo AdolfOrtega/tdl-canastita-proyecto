@@ -455,14 +455,14 @@
             <div class="eyebrow">2. Demostrar · Estadística</div>
             <h4>¿Cómo sabes que es cierto?</h4>
             <p style="font-size:0.85rem; color:var(--muted); margin:0.45rem 0 0 0;">
-              Series de tiempo E1 (Holt-Winters, Holt, ARIMA), experimento factorial 2³ E2 (contención GIL en 4 hilos <code>p&lt;0.001</code>) y análisis multivariado E3 (PCA <strong>61.03%</strong> + MANOVA <code>Wilks=0.1865</code> + PERMANOVA <code>p=0.001</code>).
+              Series de tiempo E1 (Holt-Winters, Holt, ARIMA), experimento factorial 2³ E2 (contención GIL en 4 hilos <code>p&lt;0.001</code>) y análisis multivariado E3 (PCA <strong>61.20%</strong> + MANOVA <code>Wilks=0.2267</code> + PERMANOVA <code>p=0.001</code>).
             </p>
           </div>
           <div class="card">
             <div class="eyebrow">3. Certificar · Calidad</div>
             <h4>¿Por qué confiar en tu sistema?</h4>
             <p style="font-size:0.85rem; color:var(--muted); margin:0.45rem 0 0 0;">
-              Tres puertas automáticas: Cuarentena (30 anomalías bloqueadas), CI GitHub Actions (<strong>39/39 pruebas</strong>, <strong>81% cobertura</strong>, 0 secretos/PII), <strong>ISO 25010 (98.3%)</strong>, <strong>ISO 25012 (99.7%)</strong> y <strong>Sello TDL 6/6</strong>.
+              Tres puertas automáticas: Cuarentena (33 anomalías bloqueadas), CI GitHub Actions (<strong>39/39 pruebas</strong>, <strong>81% cobertura</strong>, 0 secretos/PII), <strong>ISO 25010 (98.2%)</strong>, <strong>ISO 25012 (99.7%)</strong> y <strong>Sello TDL 6/6</strong>.
             </p>
           </div>
         </div>
@@ -595,7 +595,7 @@
 
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
-              <h3>Mapa Multivariado PCA (PC1 vs PC2 · N = 778)</h3>
+              <h3>Mapa Multivariado PCA (PC1 vs PC2 · N = 856)</h3>
               <div class="pill-group">
                 <button class="pill-btn active" data-pca-color="ciudad" type="button">Por Plaza</button>
                 <button class="pill-btn" data-pca-color="producto" type="button">Por Producto</button>
@@ -1070,7 +1070,7 @@
           badge: "1. CAPA BRONCE", carpeta: "data/bronce/",
           entra: "HTML vivo SNIIM (partición anual 2022–2026), JSON Banxico SIE (SF43718 FIX / SP1 INPC) e INEGI DENUE/MGEM municipal.",
           hace: "Verifica robots.txt (ExtractorEtico 1.5 s), decodifica latin-1, aplica sanitización LFPDPPP (0 PII) y guarda metadatos .meta.json con SHA-256.",
-          sale: "Respaldos crudos originales CSV + Parquet (18,469 hist. SNIIM + 1,218 días FIX + 17,562 comercios).",
+          sale: "Respaldos crudos originales CSV + Parquet (20,217 hist. SNIIM + 1,218 días FIX + 17,562 comercios).",
           cols: ["fecha", "ciudad", "producto", "min", "frec", "max", "origen"],
           headers: ["Fecha", "Plaza", "Producto", "Mín", "Frecuente", "Máx", "Origen"]
         },
@@ -1078,23 +1078,23 @@
           badge: "PUERTA 1 Y CUARENTENA", carpeta: "data/cuarentena/rechazos_plata.csv",
           entra: "Filas crudas de Bronce evaluadas automáticamente antes de ingresar a Capa Plata.",
           hace: "Comprueba precios > 0 y coherencia lógica (min <= frecuente <= max). Cero borrado silencioso.",
-          sale: "30 anomalías aisladas con motivo_rechazo explícito y timestamp para auditoría.",
+          sale: "33 anomalías aisladas con motivo_rechazo explícito y timestamp para auditoría.",
           cols: ["fecha", "ciudad", "producto", "min", "frec", "max", "motivo"],
           headers: ["Fecha", "Plaza", "Producto", "Mín", "Frec", "Máx", "Motivo Rechazo"]
         },
         plata: {
           badge: "2. CAPA PLATA + GEO", carpeta: "data/plata/",
           entra: "Registros aprobados por Puerta 1 y puntos DENUE municipales con polígonos INEGI.",
-          hace: "Repara mojibake UTF-8 (0 corruptos), deduplica (52,519 -> 20,328), marca atípicos IQR y ejecuta unión espacial EPSG:4326 (100% within).",
-          sale: "Tablas limpias y homogeneizadas (20,328 precios + 17,562 comercios en anillos logísticos).",
+          hace: "Repara mojibake UTF-8 (0 corruptos), deduplica (54,509 -> 22,062), marca atípicos IQR y ejecuta unión espacial EPSG:4326 (100% within).",
+          sale: "Tablas limpias y homogeneizadas (22,062 precios + 17,562 comercios en anillos logísticos).",
           cols: ["fecha", "ciudad", "producto", "precio", "atipico_iqr", "origen"],
           headers: ["Fecha ISO", "Plaza", "Producto", "Precio Limpio", "Atípico IQR", "Origen"]
         },
         oro: {
           badge: "3. CAPA ORO", carpeta: "data/oro/",
           entra: "Capa Plata + tipo de cambio FIX Banxico + INPC + entorno comercial DENUE.",
-          hace: "Agrega por anio_mes/plaza/producto (1,194 filas), normaliza $/kg, calcula USD, spread, MoM/YoY y sella _linaje_* + SHA-256 (3.0-E3).",
-          sale: "Dataset certificado CC BY 4.0 listo para pronósticos, MANOVA (N=778), Streamlit y este portal.",
+          hace: "Agrega por anio_mes/plaza/producto (1,284 filas), normaliza $/kg, calcula USD, spread, MoM/YoY y sella _linaje_* + SHA-256 (3.0-E3).",
+          sale: "Dataset certificado CC BY 4.0 listo para pronósticos, MANOVA (N=856), Streamlit y este portal.",
           cols: ["anio_mes", "ciudad", "producto", "mxn", "usd", "spread_pct", "fix"],
           headers: ["Mes", "Plaza", "Producto", "MXN", "USD", "Spread %", "FIX"]
         }
@@ -1154,7 +1154,7 @@
 
       // ================= VISTA 4: PRONOSTICOS =================
       const pronBtns = document.getElementById("pron-prod-buttons");
-      ["Jitomate Saladette", "Limon con semilla #5", "Aguacate Hass"].forEach(p => {
+      [...new Set(D.e1.pronosticos.map(r => r.p))].forEach(p => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "pill-btn" + (p === state.pronProd ? " active" : "");
@@ -1170,8 +1170,9 @@
 
       function renderPronosticos() {
         const prod = state.pronProd;
-        const hist = D.oro.registros.filter(r => r.c === "Colima" && r.p === prod).slice(-24);
         const pron = D.e1.pronosticos.filter(r => r.p === prod);
+        const minPronM = pron.length ? pron[0].m : "9999-99";
+        const hist = D.oro.registros.filter(r => r.c === "Colima" && r.p === prod && r.m < minPronM).slice(-24);
         const met = D.e1.metricas.filter(r => r.p === prod).sort((a, b) => a.mape - b.mape);
         const corr = D.e1.correlaciones.find(r => r.p === prod) || {};
         const adf = (D.e1.adf || []).find(a => a.producto === prod);

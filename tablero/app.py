@@ -144,16 +144,26 @@ def _estilizar_figura(fig, ax) -> None:
     ax.grid(True, linestyle=":", color="#d6d0c4", alpha=0.9)
 
 
+def _mtime_seguro(*rutas: Path):
+    """Devuelve marcas de tiempo de modificacion para invalidar @st.cache_data si cambian archivos."""
+    return tuple(round(r.stat().st_mtime, 3) if r.exists() else 0.0 for r in rutas)
+
+
 def _formatear_eje_fechas(ax) -> None:
-    """Evita encimamiento de etiquetas de fechas sin emitir Future/UserWarnings."""
-    ax.xaxis.set_major_locator(mticker.MaxNLocator(6))
+    """Evita encimamiento y saltos irregulares de etiquetas en ejes temporales."""
+    xmin, xmax = ax.get_xlim()
+    if (xmax - xmin) >= 500:
+        ax.xaxis.set_major_locator(mdates.YearLocator())
+    else:
+        ax.xaxis.set_major_locator(mticker.MaxNLocator(6))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
     ax.tick_params(axis="x", rotation=22)
 
 
 @st.cache_data
-def cargar_datos_oro():
+def cargar_datos_oro(mtime_key=None):
     """Carga la tabla dimensional mensual de Capa Oro enriquecida con precio equivalente/kg."""
+    _ = mtime_key
     ruta_csv = DIR_ORO / "canasta_occidente_oro.csv"
     if not ruta_csv.exists():
         st.error("No se encontró el archivo de Capa Oro. Ejecuta primero `python pipeline/construir_oro.py`.")
@@ -193,8 +203,9 @@ def cargar_datos_oro():
 
 
 @st.cache_data
-def cargar_pronosticos():
+def cargar_pronosticos(mtime_key=None):
     """Carga proyecciones a 4 meses, metricas de modelos, correlaciones macro y ADF."""
+    _ = mtime_key
     ruta_pron = DIR_LAB / "pronosticos_futuro.csv"
     ruta_met = DIR_LAB / "metricas_modelos.csv"
     ruta_corr = DIR_LAB / "correlaciones_macro.csv"
@@ -213,8 +224,9 @@ def cargar_pronosticos():
 
 
 @st.cache_data
-def cargar_cuarentena():
+def cargar_cuarentena(mtime_key=None):
     """Carga registros rechazados por Puerta 1 desde data/cuarentena/."""
+    _ = mtime_key
     ruta_q = DIR_CUARENTENA / "rechazos_plata.csv"
     if ruta_q.exists():
         return pd.read_csv(ruta_q)
@@ -222,8 +234,9 @@ def cargar_cuarentena():
 
 
 @st.cache_data
-def cargar_bitacora():
+def cargar_bitacora(mtime_key=None):
     """Carga el historial de corridas programadas para medicion SQA."""
+    _ = mtime_key
     ruta_b = DIR_CALIDAD / "bitacora_captura.csv"
     if ruta_b.exists():
         return pd.read_csv(ruta_b)
@@ -231,8 +244,9 @@ def cargar_bitacora():
 
 
 @st.cache_data
-def cargar_datos_geo():
+def cargar_datos_geo(mtime_key=None):
     """Carga comercios DENUE enriquecidos y poligonos municipales INEGI."""
+    _ = mtime_key
     ruta_geo = DIR_PLATA / "denue_occidente_geo.csv"
     ruta_muns = RAIZ / "data" / "bronce" / "denue_inegi" / "municipios_occidente.geojson"
     df_g = pd.read_csv(ruta_geo) if ruta_geo.exists() else pd.DataFrame()
@@ -241,9 +255,9 @@ def cargar_datos_geo():
 
 
 @st.cache_data
-def _preparar_mapa_denue(plaza_geo_sel: str, cat_geo_sel: str):
+def _preparar_mapa_denue(plaza_geo_sel: str, cat_geo_sel: str, mtime_key=None):
     """Prepara payload ligero para PyDeck, KPIs y tabla DENUE cacheado por filtro."""
-    df_g, muns = cargar_datos_geo()
+    df_g, muns = cargar_datos_geo(mtime_key=mtime_key)
     if df_g.empty:
         return {}, pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), {"total": 0, "dist_med": 0.0, "pct_nucleo": 0.0, "pct_within": 0.0, "lat": 19.24, "lon": -103.72}
 
@@ -310,8 +324,9 @@ def _preparar_mapa_denue(plaza_geo_sel: str, cat_geo_sel: str):
 
 
 @st.cache_data
-def _cargar_evidencias_medallion():
+def _cargar_evidencias_medallion(mtime_key=None):
     """Carga muestras ligeras y conteos reales de Bronce, Plata, Cuarentena y Oro para el menú lateral."""
+    _ = mtime_key
     dir_br = RAIZ / "data" / "bronce"
     r_sniim_hist = dir_br / "sniim_canasta" / "historico" / "sniim_occidente_historico_2022_2026.csv"
     r_fx = dir_br / "macro_api" / "tipo_cambio" / "usd_mxn_historico_2022_2026.csv"
@@ -340,7 +355,13 @@ def _cargar_evidencias_medallion():
 
 def _renderizar_vista_capa_medallion(capa_sel, df_oro_ref, df_q_ref, df_geo_ref, iso12_ref, sello_ref):
     """Renderiza una vista dedicada en el área principal explicando Bronce, Plata u Oro."""
-    ev = _cargar_evidencias_medallion()
+    ev = _cargar_evidencias_medallion(
+        mtime_key=_mtime_seguro(
+            DIR_PLATA / "canasta_occidente_plata.csv",
+            DIR_ORO / "linaje_oro.json",
+            RAIZ / "data" / "bronce" / "denue_inegi" / "denue_occidente_raw.csv",
+        )
+    )
 
     if capa_sel.startswith("Capa Bronce"):
         st.header("Capa Bronce: Captura de Datos Crudos (`data/bronce/`)")
@@ -489,8 +510,9 @@ def _renderizar_vista_capa_medallion(capa_sel, df_oro_ref, df_q_ref, df_geo_ref,
 
 
 @st.cache_data
-def cargar_resultados_e2():
+def cargar_resultados_e2(mtime_key=None):
     """Carga resultados cuantitativos del experimento factorial y evaluaciones ISO."""
+    _ = mtime_key
     ruta_exp = DIR_LAB / "resultados_experimento_e2.json"
     ruta_25010 = DIR_CALIDAD / "resultados_iso_25010.json"
     ruta_25012 = DIR_CALIDAD / "resultados_iso_25012.json"
@@ -501,8 +523,9 @@ def cargar_resultados_e2():
 
 
 @st.cache_data
-def cargar_resultados_e3():
+def cargar_resultados_e3(mtime_key=None):
     """Carga proyecciones PCA, MANOVA, benchmark de optimizacion y Sello TDL (E3)."""
+    _ = mtime_key
     ruta_mv = DIR_LAB / "resultados_multivariado_e3.json"
     ruta_proj = DIR_LAB / "pca_proyeccion_oro_e3.csv"
     ruta_pca_meta = DIR_LAB / "pca_cargas_y_varianza_e3.csv"
@@ -519,13 +542,14 @@ def cargar_resultados_e3():
     return mv, df_proj, df_pca_m, bench, sello, psp_res
 
 
-df_oro = cargar_datos_oro()
-df_pron, df_metricas, df_corr, adf_data = cargar_pronosticos()
-df_cuarentena = cargar_cuarentena()
-df_bitacora = cargar_bitacora()
-df_geo, geojson_muns = cargar_datos_geo()
-exp_e2, iso_25010, iso_25012 = cargar_resultados_e2()
-mv_e3, df_pca_proj, df_pca_meta, bench_e3, sello_tdl, psp_e3 = cargar_resultados_e3()
+df_oro = cargar_datos_oro(mtime_key=_mtime_seguro(DIR_ORO / "canasta_occidente_oro.csv", DIR_PLATA / "canasta_occidente_plata.csv"))
+df_pron, df_metricas, df_corr, adf_data = cargar_pronosticos(mtime_key=_mtime_seguro(DIR_LAB / "pronosticos_futuro.csv", DIR_LAB / "metricas_modelos.csv", DIR_LAB / "correlaciones_macro.csv", DIR_LAB / "pruebas_estacionariedad_adf.json"))
+df_cuarentena = cargar_cuarentena(mtime_key=_mtime_seguro(DIR_CUARENTENA / "rechazos_plata.csv"))
+df_bitacora = cargar_bitacora(mtime_key=_mtime_seguro(DIR_CALIDAD / "bitacora_captura.csv"))
+_mtime_geo = _mtime_seguro(DIR_PLATA / "denue_occidente_geo.csv", RAIZ / "data" / "bronce" / "denue_inegi" / "municipios_occidente.geojson")
+df_geo, geojson_muns = cargar_datos_geo(mtime_key=_mtime_geo)
+exp_e2, iso_25010, iso_25012 = cargar_resultados_e2(mtime_key=_mtime_seguro(DIR_LAB / "resultados_experimento_e2.json", DIR_CALIDAD / "resultados_iso_25010.json", DIR_CALIDAD / "resultados_iso_25012.json"))
+mv_e3, df_pca_proj, df_pca_meta, bench_e3, sello_tdl, psp_e3 = cargar_resultados_e3(mtime_key=_mtime_seguro(DIR_LAB / "resultados_multivariado_e3.json", DIR_LAB / "pca_proyeccion_oro_e3.csv", DIR_CALIDAD / "solicitud_sello_tdl.json"))
 
 # ----------------- BARRA LATERAL (SIDEBAR) -----------------
 st.sidebar.markdown(
@@ -763,10 +787,13 @@ with pestanas[0]:
             with col_sem1:
                 if precio_actual < q25 or (pd.notna(ult["variacion_mom_pct"]) and ult["variacion_mom_pct"] < -8.0):
                     st.success("### COMPRA FAVORABLE\nPrecio en zona baja histórica.")
+                    texto_recomendacion = "Cotización en zona baja histórica (< P25 o caída mensual fuerte): conviene asegurar volumen para insumos conservables o pactar precio semanal con proveedor."
                 elif precio_actual > q75 or (pd.notna(ult["variacion_mom_pct"]) and ult["variacion_mom_pct"] > 12.0):
                     st.error("### ALERTA DE COSTOS\nPrecio por encima del percentil 75.")
+                    texto_recomendacion = "Cotización en zona alta (> P75 o alza mensual brusca): comprar inventario justo a tiempo para evitar merma y comparar precio equivalente en Guadalajara o Morelia."
                 else:
                     st.warning("### PRECIO ESTABLE\nPrecio en rango habitual de mercado.")
+                    texto_recomendacion = "Cotización dentro del rango habitual (entre P25 y P75): mantener rotación regular de compra semanal sin sobreinventario."
 
             with col_sem2:
                 nota_pres = (
@@ -777,8 +804,7 @@ with pestanas[0]:
                 st.markdown(f"""
                 - **Precio actual observado:** `{prefijo_moneda}{precio_actual:.2f} {sufijo_unidad}` en **{ult['nombre_plaza']}**{nota_pres}.
                 - **Umbrales históricos de referencia ({len(df_filtrado_plaza)} meses):** Percentil 25: `{prefijo_moneda}{q25:.2f}` | Mediana: `{prefijo_moneda}{hist_precios.median():.2f}` | Percentil 75: `{prefijo_moneda}{q75:.2f}`.
-                - **Impacto para cocinas económicas y tianguis:**  
-                  Si el semáforo marca Verde, conviene asegurar volumen o pactar precio semanal; si marca Rojo, comprar justo a tiempo para evitar merma.
+                - **Recomendación operativa:** {texto_recomendacion}
                 """)
 
             st.markdown("---")
@@ -858,9 +884,10 @@ with pestanas[1]:
     if df_pron.empty or df_metricas.empty:
         st.info("Ejecuta `python laboratorio/pronostico_series_tiempo.py` para generar los modelos y pronósticos.")
     else:
+        prods_pron_disp = df_pron["producto"].dropna().unique().tolist()
         prod_lab_sel = st.selectbox(
             "Selecciona el insumo a inspeccionar:",
-            ["Jitomate Saladette", "Limon con semilla #5", "Aguacate Hass"],
+            prods_pron_disp,
             index=0,
         )
 
@@ -879,12 +906,12 @@ with pestanas[1]:
 
         # Gráfico de Serie Histórica + Pronóstico a 4 Meses
         st.subheader(f"Proyección a 4 Meses: {prod_lab_sel} (Colima)")
-        sub_hist = df_oro[(df_oro["plaza_id"] == 80) & (df_oro["producto"] == prod_lab_sel)].sort_values("fecha_dt")
+        fechas_p_dt = pd.to_datetime(sub_pron["fecha"])
+        sub_hist = df_oro[(df_oro["plaza_id"] == 80) & (df_oro["producto"] == prod_lab_sel) & (df_oro["fecha_dt"] < fechas_p_dt.min())].sort_values("fecha_dt")
 
         fig_pron, ax_pron = plt.subplots(figsize=(10, 4.5))
         ax_pron.plot(sub_hist["fecha_dt"], sub_hist["precio_promedio_mxn"], label="Histórico Observado (2022-2026)", color="#15803d", lw=2.2)
 
-        fechas_p_dt = pd.to_datetime(sub_pron["fecha"])
         fechas_linea = [sub_hist["fecha_dt"].iloc[-1]] + list(fechas_p_dt)
         precios_linea = [sub_hist["precio_promedio_mxn"].iloc[-1]] + list(sub_pron["precio_pronosticado_mxn"])
 
@@ -1096,7 +1123,7 @@ with pestanas[3]:
         cats_disp = ["Todas las Categorías"] + sorted(df_geo["categoria_canastita"].dropna().unique().tolist())
         cat_geo_sel = col_f2.selectbox("Categoría Comercial (Canastita):", cats_disp, index=0)
 
-        geojson_plaza, df_pdk, resumen_anillos, df_dir_view, kpis_geo = _preparar_mapa_denue(plaza_geo_sel, cat_geo_sel)
+        geojson_plaza, df_pdk, resumen_anillos, df_dir_view, kpis_geo = _preparar_mapa_denue(plaza_geo_sel, cat_geo_sel, mtime_key=_mtime_geo)
 
         g1, g2, g3, g4 = st.columns(4)
         g1.metric("Establecimientos en Mapa", f"{kpis_geo['total']:,}")

@@ -5,16 +5,16 @@
   "fuentes_origen": [
     "SNIIM_SE"
   ],
-  "fecha_captura_utc": "2026-12-02T04:26:55.235776+00:00",
+  "fecha_captura_utc": "2026-12-02T05:05:31.208309+00:00",
   "user_agent": "TDL-Observatorio/1.0 (proyecto academico; contacto: 23460528@colima.tecnm.mx)",
-  "total_registros": 1500,
+  "total_registros": 1775,
   "total_periodos_mensuales": 3,
   "primer_periodo": "2026-10",
   "ultimo_periodo": "2026-12",
   "formato_optimizado_e3": "parquet",
-  "tamano_csv_bytes": 735918,
-  "tamano_parquet_bytes": 18210,
-  "ahorro_parquet_pct": 97.53,
+  "tamano_csv_bytes": 873978,
+  "tamano_parquet_bytes": 19355,
+  "ahorro_parquet_pct": 97.79,
   "columnas": [
     "fecha_observacion_raw",
     "anio_mes",

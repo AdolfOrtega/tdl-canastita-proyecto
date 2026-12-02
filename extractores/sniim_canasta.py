@@ -41,11 +41,14 @@ PLAZAS_OCCIDENTE = {
 }
 
 # IDs de los 6 insumos en el SNIIM para armar la serie historica desde 2022
+# Se incluye Cebolla Bola grande (182) porque Morelia la reporta bajo ese ID desde 2022
+# y Guadalajara migro de 183 a 182 a partir de 2025.
 PRODUCTOS_CANASTA = {
     133: ("Aguacate Hass", "Primera"),
     421: ("Limon c/semilla # 5", "Primera"),
     839: ("Tomate Saladette", "Primera"),
     183: ("Cebolla Bola", "Primera"),
+    182: ("Cebolla Bola grande", "Primera"),
     246: ("Chile Serrano", "Primera"),
     740: ("Papa Alpha", "Primera"),
 }
@@ -130,7 +133,7 @@ def parsear_tabla_sniim(html, plaza_info, captura_ts, url_origen, producto_fijo=
 
 
 def extraer_sniim_reciente(extractor=None, dias_ventana=35, parser="lxml"):
-    """Descarga los registros recientes de las 3 plazas para la corrida diaria."""
+    """Descarga los registros recientes de las 3 plazas sin truncamiento de los 6 insumos base."""
     ext = extractor or ExtractorEtico(pausa=1.5)
     captura_ts = datetime.now(timezone.utc).isoformat()
 
@@ -140,6 +143,22 @@ def extraer_sniim_reciente(extractor=None, dias_ventana=35, parser="lxml"):
     f_fin_str = fecha_fin.strftime("%d/%m/%Y")
 
     todos = []
+    claves_vistas = set()
+
+    def _agregar_dedup(filas):
+        for reg in filas:
+            clave = (
+                reg["fecha_observacion_raw"],
+                reg["plaza_id"],
+                reg["producto"],
+                reg["presentacion"],
+                reg["origen"],
+                reg["precio_frecuente_mxn"],
+            )
+            if clave not in claves_vistas:
+                claves_vistas.add(clave)
+                todos.append(reg)
+
     for dest_id, info in PLAZAS_OCCIDENTE.items():
         params = {
             "fechaInicio": f_ini_str,
@@ -155,13 +174,31 @@ def extraer_sniim_reciente(extractor=None, dias_ventana=35, parser="lxml"):
         resp = ext.get(URL_SNIIM, params=params)
         # El HTML del SNIIM viene en latin-1
         html = resp.content.decode("latin-1", errors="replace")
-        filas = parsear_tabla_sniim(html, info, captura_ts, resp.url, parser=parser)
-        todos.extend(filas)
+        _agregar_dedup(parsear_tabla_sniim(html, info, captura_ts, resp.url, parser=parser))
+
+        # Consulta puntual por cada producto base para evitar cortes alfabeticos de 500 filas en GDL/Morelia
+        for prod_id, (nombre_prod, calidad_prod) in PRODUCTOS_CANASTA.items():
+            params_p = dict(params)
+            params_p["ProductoId"] = str(prod_id)
+            params_p["RegistrosPorPagina"] = "1000"
+            resp_p = ext.get(URL_SNIIM, params=params_p)
+            html_p = resp_p.content.decode("latin-1", errors="replace")
+            _agregar_dedup(
+                parsear_tabla_sniim(
+                    html_p,
+                    info,
+                    captura_ts,
+                    resp_p.url,
+                    producto_fijo=nombre_prod,
+                    calidad_fija=calidad_prod,
+                    parser=parser,
+                )
+            )
 
     return todos
 
 
-def extraer_sniim_historico(extractor=None, fecha_inicio="01/01/2022", fecha_final="30/11/2026", parser="lxml"):
+def extraer_sniim_historico(extractor=None, fecha_inicio="01/01/2022", fecha_final="01/12/2026", parser="lxml"):
     """
     Descarga la serie historica completa particionando por anio calendario para evitar
     el tope de 1,000 filas por pagina del portal SNIIM en Guadalajara y Morelia.

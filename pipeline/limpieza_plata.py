@@ -33,6 +33,7 @@ MAPEO_PRODUCTOS = {
     "LimÃ³n c/semilla # 5": "Limon con semilla #5",
     "Aguacate Hass": "Aguacate Hass",
     "Cebolla Bola": "Cebolla Bola",
+    "Cebolla Bola grande": "Cebolla Bola",
     "Chile Serrano": "Chile Serrano",
     "Papa Alpha": "Papa Alpha",
 }

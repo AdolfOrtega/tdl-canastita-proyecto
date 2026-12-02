@@ -48,6 +48,9 @@ PRODUCTOS_CLAVE = [
     "Jitomate Saladette",
     "Limon con semilla #5",
     "Aguacate Hass",
+    "Cebolla Bola",
+    "Chile Serrano",
+    "Papa Alpha",
 ]
 
 
@@ -61,8 +64,9 @@ def cargar_datos_oro() -> pd.DataFrame:
 
 
 def preparar_serie(df_oro: pd.DataFrame, producto: str, plaza_id: int = 80) -> pd.Series:
-    """Extrae y formatea una serie temporal mensual continua para un producto en Colima."""
+    """Extrae y formatea una serie temporal mensual cerrada (<= 2026-11) en Colima."""
     sub = df_oro[(df_oro["plaza_id"] == plaza_id) & (df_oro["producto"] == producto)].copy()
+    sub = sub[sub["anio_mes"] <= "2026-11"].copy()
     if sub.empty:
         raise ValueError(f"No se encontraron datos para {producto} en plaza {plaza_id}")
 
@@ -307,7 +311,7 @@ def analizar_correlacion_macro(df_oro: pd.DataFrame, plaza_id: int = 80) -> pd.D
     """Calcula coeficientes de correlación de Pearson y Spearman con variables exógenas."""
     filas = []
     for prod in PRODUCTOS_CLAVE:
-        sub = df_oro[(df_oro["plaza_id"] == plaza_id) & (df_oro["producto"] == prod)].dropna(
+        sub = df_oro[(df_oro["plaza_id"] == plaza_id) & (df_oro["producto"] == prod) & (df_oro["anio_mes"] <= "2026-11")].dropna(
             subset=["precio_promedio_mxn", "tipo_cambio_fix_promedio", "inpc_mensual"]
         )
         if len(sub) < 10:
@@ -337,16 +341,24 @@ def graficar_series_y_pronosticos(
 ) -> None:
     """Genera gráfico comparativo multiserie histórico + pronóstico a 4 meses."""
     DIR_GRAFICOS.mkdir(parents=True, exist_ok=True)
-    fig, axes = plt.subplots(3, 1, figsize=(11, 10), sharex=False)
-    colores = {"Jitomate Saladette": "#d62728", "Limon con semilla #5": "#2ca02c", "Aguacate Hass": "#1f77b4"}
+    fig, axes = plt.subplots(3, 2, figsize=(13, 10.5), sharex=False)
+    axes_flat = axes.flatten()
+    colores = {
+        "Jitomate Saladette": "#d62728",
+        "Limon con semilla #5": "#2ca02c",
+        "Aguacate Hass": "#1f77b4",
+        "Cebolla Bola": "#9467bd",
+        "Chile Serrano": "#ff7f0e",
+        "Papa Alpha": "#8c564b",
+    }
 
     for i, prod in enumerate(PRODUCTOS_CLAVE):
-        ax = axes[i]
+        ax = axes_flat[i]
         serie = series_dict[prod]
         pron = pronosticos_df[pronosticos_df["producto"] == prod].copy()
         pron["fecha_dt"] = pd.to_datetime(pron["fecha"])
 
-        ax.plot(serie.index, serie.values, label="Histórico observado", color=colores[prod], lw=2)
+        ax.plot(serie.index, serie.values, label="Histórico observado", color=colores.get(prod, "#15803d"), lw=2)
 
         # Línea de pronóstico conectando con el último punto observado
         fechas_linea = [serie.index[-1]] + list(pron["fecha_dt"])
@@ -363,9 +375,9 @@ def graficar_series_y_pronosticos(
             label="Intervalo de confianza 95%",
         )
 
-        ax.set_title(f"{prod} — Central de Abasto de Colima (2022-2026 + Pronóstico 2027)", fontsize=11, fontweight="bold")
+        ax.set_title(f"{prod} - Central de Abasto de Colima (2022-2026 + Pronóstico 2027)", fontsize=10, fontweight="bold")
         ax.set_ylabel("Precio (MXN / kg)")
-        ax.legend(loc="upper left", frameon=True, fontsize=9)
+        ax.legend(loc="upper left", frameon=True, fontsize=8.5)
         ax.grid(True, linestyle=":", alpha=0.6)
 
     plt.tight_layout()
@@ -386,6 +398,9 @@ def ejecutar_laboratorio_completo() -> Dict:
         "Jitomate Saladette": "jitomate",
         "Limon con semilla #5": "limon",
         "Aguacate Hass": "aguacate",
+        "Cebolla Bola": "cebolla",
+        "Chile Serrano": "chile_serrano",
+        "Papa Alpha": "papa_alpha",
     }
 
     pruebas_adf = []
@@ -460,7 +475,7 @@ def generar_informe_estadistico_md(
 **Equipo:** Adolfo Rodríguez (Ingeniería de Datos) y Andrea Tairi Velázquez Gallardo (Análisis Estadístico)  
 **Fecha:** Noviembre 2026  
 **Alcance:** 59 meses de cotizaciones mayoristas continuas (2022-01 a 2026-11) en Central de Abasto de Colima (Plaza 80).  
-**Insumos Analizados:** Jitomate Saladette, Limón con semilla #5 y Aguacate Hass.
+**Insumos Analizados:** Jitomate Saladette, Limón con semilla #5, Aguacate Hass, Cebolla Bola, Chile Serrano y Papa Alpha.
 
 ---
 

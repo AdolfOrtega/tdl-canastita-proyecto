@@ -1,10 +1,10 @@
 {
   "capa": "Plata",
   "descripcion": "Datos limpios, normalizados y con banderas IQR de la canasta agropecuaria de Occidente",
-  "fecha_procesamiento_utc": "2026-12-02T04:39:34.576397+00:00",
-  "total_registros": 20328,
-  "total_en_cuarentena": 30,
-  "total_atipicos_iqr": 864,
+  "fecha_procesamiento_utc": "2026-12-02T05:18:28.470499+00:00",
+  "total_registros": 22062,
+  "total_en_cuarentena": 33,
+  "total_atipicos_iqr": 977,
   "rango_fechas": {
     "min": "2022-01-03",
     "max": "2026-12-01"
@@ -75,7 +75,7 @@
     "Ciruela huesuda Roja",
     "Ciruela Roja"
   ],
-  "sha256_artefacto": "3e0fb852e04ff82023f65a4c6cd04d159bdcf08ed159cf06a7ad176c99eb4c25",
+  "sha256_artefacto": "5e02600ec4d5dde3351936cb5e814713c2d145ca7d4cf1d4e6a88f9165fe7633",
   "optimizacion_e3": "1_hilo_lxml_parquet",
   "formato_primario": "parquet",
   "archivos_salida": {
