@@ -1,9 +1,9 @@
 {
   "capa": "Plata",
   "descripcion": "Datos limpios, normalizados y con banderas IQR de la canasta agropecuaria de Occidente",
-  "fecha_procesamiento_utc": "2026-12-02T05:18:28.470499+00:00",
-  "total_registros": 22062,
-  "total_en_cuarentena": 33,
+  "fecha_procesamiento_utc": "2026-12-02T11:39:12.081028+00:00",
+  "total_registros": 22070,
+  "total_en_cuarentena": 41,
   "total_atipicos_iqr": 977,
   "rango_fechas": {
     "min": "2022-01-03",
@@ -73,13 +73,14 @@
     "Guanabana",
     "Chile Pasilla",
     "Ciruela huesuda Roja",
-    "Ciruela Roja"
+    "Ciruela Roja",
+    "Cereza"
   ],
-  "sha256_artefacto": "5e02600ec4d5dde3351936cb5e814713c2d145ca7d4cf1d4e6a88f9165fe7633",
+  "sha256_artefacto": "b1ba7123da12b5e64a6e17e7e916e7e6f79e8c63d8be8c09f2629095170ab7e6",
   "optimizacion_e3": "1_hilo_lxml_parquet",
   "formato_primario": "parquet",
   "archivos_salida": {
-    "parquet": "data\\plata\\canasta_occidente_plata.parquet",
-    "csv": "data\\plata\\canasta_occidente_plata.csv"
+    "parquet": "data/plata/canasta_occidente_plata.parquet",
+    "csv": "data/plata/canasta_occidente_plata.csv"
   }
 }

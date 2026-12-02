@@ -1,10 +1,10 @@
 {
   "esquema_linaje": "TDL-Canastita-Lineage-v2.0",
-  "fecha_generacion_utc": "2026-12-02T05:18:28.567170+00:00",
+  "fecha_generacion_utc": "2026-12-02T11:39:12.162261+00:00",
   "destino_oro": {
     "ruta": "data/oro/canasta_occidente_oro.csv",
-    "registros": 1284,
-    "sha256_artefacto_primario": "141c383eb6efd4800a3704c0850be54cd3994c48fb2ddfe9121fe89e604f0a6f",
+    "registros": 1289,
+    "sha256_artefacto_primario": "1be80ef6a6bdfea4684acfef8e69c1734e5f7d0268b5a14ce0b0ed3a9d49842b",
     "columnas_linaje_fila": [
       "_linaje_fecha_captura_sniim",
       "_linaje_fuente_precios",
@@ -50,29 +50,29 @@
     {
       "ruta": "data/bronce/sniim_canasta/historico/sniim_occidente_historico_2022_2026.csv",
       "existe": true,
-      "sha256": "291727eb7931400a194de95457c2a95bb0bccb86368a4e72648b7b9b3562785a",
-      "tamano_bytes": 10066481,
+      "sha256": "f36032fdf75d608102c3c84f51a85ce6b170928944429758f91238dd98350cb1",
+      "tamano_bytes": 10046263,
       "fecha_captura_utc": "2026-12-02T05:10:36.326687+00:00"
     },
     {
       "ruta": "data/bronce/macro_api/tipo_cambio/usd_mxn_historico_2022_2026.csv",
       "existe": true,
-      "sha256": "6df51e010d440067439c92a95cc3a4954915f6d83893e03949417096ab207b63",
+      "sha256": "4f18c76e7305c6ddb995556666ef231c8bfa900d3c5fbd80bb8cbd990e102047",
       "tamano_bytes": 220310,
-      "fecha_captura_utc": "2026-12-02T05:05:32.246614+00:00"
+      "fecha_captura_utc": "2026-12-02T11:38:32.886838+00:00"
     },
     {
       "ruta": "data/bronce/macro_api/inflacion/inpc_inflacion_mexico_historico.csv",
       "existe": true,
-      "sha256": "517bf19367f3fdbfbbe04ec7a755c7bad76066c0716dcef620df360f6577553a",
+      "sha256": "b2ffb343ade8f27a1909494dd764b0e01a29695a5f5d6a2d8e7f2b66b20282ed",
       "tamano_bytes": 12163,
-      "fecha_captura_utc": "2026-12-02T05:05:33.865969+00:00"
+      "fecha_captura_utc": "2026-12-02T11:38:34.472101+00:00"
     },
     {
       "ruta": "data/bronce/denue_inegi/denue_occidente_raw.csv",
       "existe": true,
-      "sha256": "97db5333bbc6ee4e8e41021bad648bac7e2d907c8ffa3636b56ad23cbad46a82",
-      "tamano_bytes": 6268948,
+      "sha256": "15a813906e2a74859326ffc326854304f51b22a1a30a10a7ba4f063d4a8d58fc",
+      "tamano_bytes": 6251385,
       "fecha_captura_utc": "2026-12-01T22:39:50.271702+00:00"
     },
     {
@@ -83,28 +83,28 @@
       "fecha_captura_utc": "2026-12-01T22:39:50.299594+00:00"
     },
     {
-      "ruta": "data/bronce/sniim_canasta/fecha=2026-12-01/sniim_reciente_2026-12-01.csv",
+      "ruta": "data/bronce/sniim_canasta/fecha=2026-12-02/sniim_reciente_2026-12-02.csv",
       "existe": true,
-      "sha256": "2fde0a44b4369d93846c5e5eeb97067602b80c1dfc5e456f720ec0deea27939a",
-      "tamano_bytes": 873978,
-      "fecha_captura_utc": "2026-12-02T05:05:31.208309+00:00"
+      "sha256": "c25cb568a89c356ec25e4f7c5678971c33a42466bf38ae7cd803abae30d5a9a7",
+      "tamano_bytes": 853554,
+      "fecha_captura_utc": "2026-12-02T11:38:31.695441+00:00"
     }
   ],
-  "capturas_diarias_sniim_totales": 23,
+  "capturas_diarias_sniim_totales": 24,
   "capas_plata_intermedias": [
     {
       "ruta": "data/plata/canasta_occidente_plata.csv",
       "existe": true,
-      "sha256": "70f907cfcea40f8908990240c170f6ca2c798e4aeac7f9bd0100e54d28535c16",
-      "tamano_bytes": 11685874,
-      "fecha_procesamiento_utc": "2026-12-02T05:18:28.470499+00:00"
+      "sha256": "af9e81b7989f2e08ca7b5b287ff8a928dc9cf573820e8d872e8c3c47c84c1fb6",
+      "tamano_bytes": 11667927,
+      "fecha_procesamiento_utc": "2026-12-02T11:39:12.081028+00:00"
     },
     {
       "ruta": "data/plata/denue_occidente_geo.csv",
       "existe": true,
-      "sha256": "27dc34e830809743decdf91c04716e0297e53c04165c2e030766d1e23dbe4e37",
-      "tamano_bytes": 7494516,
-      "fecha_procesamiento_utc": "2026-12-02T05:18:07.770178+00:00"
+      "sha256": "f23f543d02600507d815cbf8f236d9a1cc09e6add9750f855af00a98fcef1fd0",
+      "tamano_bytes": 7476953,
+      "fecha_procesamiento_utc": "2026-12-02T11:38:47.514096+00:00"
     }
   ]
 }

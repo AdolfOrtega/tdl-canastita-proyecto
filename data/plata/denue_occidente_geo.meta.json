@@ -1,7 +1,7 @@
 {
   "capa": "Plata Geoespacial",
   "descripcion": "Comercios DENUE integrados mediante union espacial con poligonos municipales INEGI",
-  "fecha_procesamiento_utc": "2026-12-02T05:18:07.770178+00:00",
+  "fecha_procesamiento_utc": "2026-12-02T11:38:47.514096+00:00",
   "motor_union_espacial": "geopandas_shapely",
   "crs": "EPSG:4326",
   "total_establecimientos": 17562,
@@ -18,6 +18,6 @@
     "Abarrotes / Miscelanea": 6269,
     "Fruteria / Mercado": 3912
   },
-  "sha256_csv": "27dc34e830809743decdf91c04716e0297e53c04165c2e030766d1e23dbe4e37",
+  "sha256_csv": "f23f543d02600507d815cbf8f236d9a1cc09e6add9750f855af00a98fcef1fd0",
   "sha256_geojson": "bcd8996362cf99991eaa8fd859a6179339d4277d7b1ac1f22651aed8aae2f1c0"
 }
