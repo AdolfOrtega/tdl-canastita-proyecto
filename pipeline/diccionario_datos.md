@@ -3,8 +3,8 @@
 **Proyecto:** Trusted Data Lab — Canastita (Occidente)  
 **Institución:** Instituto Tecnológico de Colima (TecNM)  
 **Equipo:** Adolfo Rodríguez (Ingeniería de Datos) y Andrea Tairi Velázquez Gallardo (Análisis Estadístico)  
-**Fecha:** Noviembre 2026  
-**Versión:** 3.0 (Entrega E3 — Dataset Abierto y Optimización)
+**Fecha:** Diciembre 2026  
+**Versión:** 3.1 (Consolidación E3/E4 — Dataset Abierto y Cobertura Municipal Completa)
 
 ---
 
@@ -23,7 +23,7 @@ El observatorio sigue el patrón de arquitectura Medallion para garantizar el li
 
 * **Archivo:** `data/plata/canasta_occidente_plata.csv` (y `.parquet` en entornos con soporte).
 * **Grano:** Una cotización mayorista diaria por mercado, producto, variedad/calidad y origen.
-* **Total registros:** ~14,923 observaciones limpias (2022-01 a 2026-11).
+* **Total registros:** `22,062+` observaciones limpias (periodo continuo `2022-01` a `2026-12`).
 
 | Nombre de Columna | Tipo de Dato | Nulos Permitidos | Descripción de Negocio | Rango o Valores Válidos | Ejemplo |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -55,7 +55,7 @@ El observatorio sigue el patrón de arquitectura Medallion para garantizar el li
 
 * **Archivo:** `data/oro/canasta_occidente_oro.csv` (y `.parquet` en entornos con soporte).
 * **Grano:** Una observación mensual agregada por mercado (`plaza_id`) y producto agropecuario (`producto`).
-* **Total registros:** ~961 registros mensuales consolidados (2022-01 a 2026-11).
+* **Total registros:** `1,289` registros mensuales consolidados (`2022-01` a `2026-12`, `60` meses).
 
 | Nombre de Columna | Tipo de Dato | Nulos Permitidos | Fórmula o Método de Derivación | Descripción de Negocio | Ejemplo |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -81,11 +81,11 @@ El observatorio sigue el patrón de arquitectura Medallion para garantizar el li
 | `variacion_yoy_pct` | Float | Sí (<12 meses)| $\frac{P_t - P_{t-12}}{P_{t-12}} \times 100$ | Tasa de variación porcentual anualizada. | `-8.50` |
 | `media_movil_3m` | Float | No | Rolling 3 meses de $P_{\text{promedio}}$ | Tendencia suavizada trimestral del insumo. | `26.80` |
 | `inflacion_mensual_pct` | Float | Sí (1er mes) | $\frac{\text{INPC}_t - \text{INPC}_{t-1}}{\text{INPC}_{t-1}} \times 100$ | Tasa de inflación mensual general de la economía. | `+0.45` |
-| `comercios_denue_radio` | Integer | No | $\text{Count}(id\_denue)$ por `plaza_id` | Total de establecimientos comerciales de la cadena agroalimentaria captados en la ciudad sede. | `2881` |
-| `fruterias_mercados_cercanos` | Integer | No | Suma donde categoría = Frutería / Mercado | Puntos de abasto minorista de fruta y verdura cercanos a la plaza. | `170` |
-| `cocinas_restaurantes_cercanos` | Integer | No | Suma donde categoría = Cocina / Restaurante | Establecimientos de comida preparada que demandan insumos frescos. | `1785` |
-| `abarrotes_cercanos` | Integer | No | Suma donde categoría = Abarrotes | Misceláneas y tiendas de abarrotes de barrio en el radio analizado. | `926` |
-| `distancia_media_abasto_km` | Float | No | $\text{Media}(\text{Haversine}(lat, lon, \text{Central}))$ | Distancia promedio (km) desde los comercios hasta la Central de Abasto. | `2.145` |
+| `comercios_denue_radio` | Integer | No | $\text{Count}(id\_denue)$ por `plaza_id` | Total de establecimientos comerciales de la cadena agroalimentaria captados en la ciudad sede. | `3917` |
+| `fruterias_mercados_cercanos` | Integer | No | Suma donde categoría = Frutería / Mercado | Puntos de abasto minorista de fruta y verdura en el municipio sede. | `217` |
+| `cocinas_restaurantes_cercanos` | Integer | No | Suma donde categoría = Cocina / Restaurante | Establecimientos de comida preparada que demandan insumos frescos. | `2385` |
+| `abarrotes_cercanos` | Integer | No | Suma donde categoría = Abarrotes | Misceláneas y tiendas de abarrotes de barrio en el municipio sede. | `1315` |
+| `distancia_media_abasto_km` | Float | No | $\text{Media}(\text{Haversine}(lat, lon, \text{Central}))$ | Distancia promedio (km) desde los comercios hasta la Central de Abasto. | `4.23` |
 | `cvegeo_sede` | String | No | Moda de `cvegeo_mun` tras unión espacial | Clave geoestadística municipal oficial del INEGI (Marco Geoestadístico). | `"06002"` |
 | `_linaje_fuente_precios` | String | No | Constante de origen de cotizaciones | Identificador de la fuente oficial de precios mayoristas. | `"SNIIM_SE"` |
 | `_linaje_fuente_macro` | String | No | Constante de origen macroeconómico | Series oficiales de Banco de México integradas (`SF43718`, `SP1`). | `"BANXICO_SIE_SF43718_SP1"` |
@@ -99,7 +99,8 @@ El observatorio sigue el patrón de arquitectura Medallion para garantizar el li
 ## 3b. Capa Plata Geoespacial (`data/plata/denue_occidente_geo.csv` y `.geojson`)
 
 * **Grano:** Un establecimiento comercial único (`id_denue`) sanitizado de datos personales (LFPDPPP) y enriquecido por unión espacial `within` con el Marco Geoestadístico Nacional INEGI (CRS `EPSG:4326`).
-* **Fuentes:** API DENUE v1 (`frutas`, `abarrotes`, `restaurante`) + INEGI WSCatGeo municipios (`06002`, `06010`, `14039`, `16053`).
+* **Total registros:** `17,562` unidades económicas únicas (`Colima + Villa de Álvarez`: `3,917`; `Guadalajara`: `7,473`; `Morelia`: `6,172`) con `0` PII (LFPDPPP).
+* **Fuentes:** API DENUE v1 (`BuscarAreaAct` municipal completo en claves `06002`, `06010`, `14039`, `16053` por `frutas`, `abarrotes`, `restaurante`) + INEGI WSCatGeo polígonos municipales.
 
 | Nombre de Columna | Tipo de Dato | Descripción de Negocio / Regla de Derivación | Ejemplo |
 | :--- | :--- | :--- | :--- |

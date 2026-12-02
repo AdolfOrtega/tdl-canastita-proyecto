@@ -30,3 +30,18 @@
 ## 3. Impacto en Calidad de Datos (ISO/IEC 25012)
 - La paridad exacta de filas entre `html.parser` y `lxml` (`4,846` == `4,846`) garantiza cero perdida de registros en el scraping del SNIIM.
 - La completitud obligatoria de Capa Oro se mantiene en **`100.0%`** con `0` discrepancias numericas entre CSV y Parquet.
+
+---
+
+## 4. Mejoras Medidas de Calidad, Cobertura y Errores en Pre-Auditoria (Sesiones #54–#55)
+
+| Dimension / Hallazgo | Antes (Pre-Optimizacion E1 / Piloto E2) | Despues (Consolidado E3/E4) | Mejora Medida |
+| :--- | :---: | :---: | :---: |
+| **Tiempo completo de pipeline** (`Scraping + Medallion I/O`) | `1.2970 s` | **`0.9761 s`** | **`-24.74%`** |
+| **Peso en disco** (`Bronce + Plata + Oro`) | `10,610.00 KB` | **`210.86 KB`** (`Parquet`) | **`-98.01%`** |
+| **Tasa de error de parseo / paridad de filas** | `0.0%` (`4,846` filas) | **`0.0%`** (`4,846` == `4,846`) | **`100%` integridad** |
+| **Codificacion UTF-8 (productos con mojibake)** | `19` nombres corruptos detectados | **`0` corruptos** (`reparar_mojibake`) | **`-100%` errores texto** |
+| **Registros corruptos silenciados** (`P_max < P_min`) | Riesgo de descarte sin rastro | **`26` rechazos unicos** en Cuarentena | **`100%` trazabilidad Puerta 1** |
+| **Completitud historica SNIIM** (tope `1,000` filas por consulta) | `13,647` filas (huecos en Cebolla GDL/Morelia) | **`20,217` hist. + `22,062+` Plata** (particion anual + ID `182`) | **`+48.1%` cobertura historica** |
+| **Cobertura geoespacial DENUE** (`0` PII LFPDPPP) | `9,650` comercios (radio `2.5 km`) | **`17,562` comercios** (`BuscarAreaAct` 4 municipios, `100.0% within`) | **`+82.0%` cobertura regional** |
+| **Calidad global ISO/IEC 25010 e ISO/IEC 25012** | Baseline E1 sin medicion automatizada | **`98.23%`** (`25010`) / **`99.67%`** (`25012`, `100%` obligatoria) | **Sello TDL `6/6`** |

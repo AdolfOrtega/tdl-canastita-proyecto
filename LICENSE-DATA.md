@@ -1,8 +1,9 @@
 # Licencia de Datos Abiertos — TDL Canastita (Occidente)
 
-**Producto de Datos:** `canasta_occidente_oro` (`data/oro/canasta_occidente_oro.csv`, `.parquet`) y `denue_occidente_geo` (`data/plata/denue_occidente_geo.csv`, `.geojson`)  
+**Producto de Datos:** `canasta_occidente_oro` (`data/oro/canasta_occidente_oro.csv`, `.parquet` — `1,289` filas mensuales `2022–2026`) y `denue_occidente_geo` (`data/plata/denue_occidente_geo.csv`, `.geojson` — `17,562` unidades económicas municipales sin PII)  
 **Autores y Responsables:** Adolfo Rodríguez (`23460528@colima.tecnm.mx`) y Andrea Tairi Velázquez Gallardo (`23460539@colima.tecnm.mx`) — Tecnológico Nacional de México, Campus Colima  
 **Licencia Aplicable:** **Creative Commons Atribución 4.0 Internacional (`CC BY 4.0`)**  
+**Última revisión:** 2 de diciembre de 2026  
 *(Compatible con la Licencia de Libre Uso MX para Datos Abiertos del Gobierno de México)*
 
 ---
