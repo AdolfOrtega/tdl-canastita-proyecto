@@ -353,7 +353,7 @@ def _cargar_evidencias_medallion(mtime_key=None):
     return info
 
 
-def _renderizar_vista_capa_medallion(capa_sel, df_oro_ref, df_q_ref, df_geo_ref, iso12_ref, sello_ref):
+def _renderizar_vista_capa_medallion(capa_sel, df_oro_ref, df_q_ref, df_geo_ref, iso12_ref, sello_ref, mv_ref=None):
     """Renderiza una vista dedicada en el área principal explicando Bronce, Plata u Oro."""
     ev = _cargar_evidencias_medallion(
         mtime_key=_mtime_seguro(
@@ -476,11 +476,12 @@ def _renderizar_vista_capa_medallion(capa_sel, df_oro_ref, df_q_ref, df_geo_ref,
             "- Agrega `media_movil_3m`, variación mensual (`MoM %`) y anual (`YoY %`).\n"
             "- Normaliza cajas/arpillas (9 a 50 kg) a equivalente justo `$/kg`."
         )
+        mv_n_oro = (mv_ref or {}).get("carga", {}).get("registros_completos_e3", 856)
         c2.info(
             "**2. Integración Macroeconómica y Geoespacial**\n\n"
             "- Une Tipo de Cambio FIX (`precio_usd`) e inflación `INPC` de Banxico.\n"
             "- Añade conteo de fruterías, abarrotes y cocinas cercanas de DENUE.\n"
-            "- Alimenta Series de Tiempo (E1) y PCA + MANOVA (`N=778`, E3)."
+            f"- Alimenta Series de Tiempo (E1, 6 insumos) y PCA + MANOVA (`N={mv_n_oro}`, E3)."
         )
         c3.warning(
             "**3. Trazabilidad `_linaje_*` y Datos Abiertos**\n\n"
@@ -600,7 +601,7 @@ if not df_oro.empty:
     mostrar_secundarios = st.sidebar.checkbox(
         "Incluir catálogo diario secundario SNIIM (+53)",
         value=False,
-        help="La captura diaria automática de SNIIM también ingesta otros productos de nov–dic 2026; por defecto mostramos los 6 insumos históricos base (59 meses).",
+        help="La captura diaria automática de SNIIM también ingesta otros productos de nov–dic 2026; por defecto mostramos los 6 insumos históricos base (60 meses, 2022–2026).",
     )
     productos_base = [p for p in PRODUCTOS_BASE_CANASTITA if p in productos_unicos]
     if mostrar_secundarios:
@@ -696,7 +697,7 @@ if not df_oro.empty:
     )
 
 if vista_medallion_sb != "Observatorio Principal (7 Pestañas)":
-    _renderizar_vista_capa_medallion(vista_medallion_sb, df_oro, df_cuarentena, df_geo, iso_25012, sello_tdl)
+    _renderizar_vista_capa_medallion(vista_medallion_sb, df_oro, df_cuarentena, df_geo, iso_25012, sello_tdl, mv_ref=mv_e3)
     st.stop()
 
 pestanas = st.tabs([
@@ -877,8 +878,8 @@ with pestanas[0]:
 with pestanas[1]:
     st.header("Laboratorio Estadístico y Pronósticos a Futuro (2027)")
     st.markdown("""
-    Modelado predictivo sobre 59 meses de cotizaciones mayoristas en la Central de Abasto de Colima (Plaza 80).  
-    Se compararon 4 familias de modelos (**SES, Holt, Holt-Winters, ARIMA**) utilizando validación fuera de muestra.
+    Modelado predictivo sobre hasta 59 meses cerrados (2022-01 a 2026-11) de los 6 insumos base en la Central de Abasto de Colima (Plaza 80).  
+    Se compararon 4 familias de modelos (**SES, Holt, Holt-Winters, ARIMA**) utilizando validación fuera de muestra (8 meses de prueba).
     """)
 
     if df_pron.empty or df_metricas.empty:
@@ -1337,11 +1338,14 @@ with pestanas[5]:
         st.pyplot(fig_pca)
         plt.close(fig_pca)
 
+        _cent_pca = manova_info.get("centroides_plaza", {})
+        _sp_col = _cent_pca.get("Colima", {}).get("spread_pct", 23.7)
+        _sp_gdl = _cent_pca.get("Guadalajara", {}).get("spread_pct", 59.5)
         st.success(
             "**Interpretación ejecutiva para comercios y cocinas de Occidente (Colima, Guadalajara y Morelia):** "
             "Hacia la derecha (**PC1 alto**) se agrupan las operaciones de alto flujo y mayor volumen por lote "
             "(**Guadalajara** y **Morelia**, donde predominan presentaciones por caja/arpilla y mayor número de cotizaciones mensuales), "
-            "mientras **Colima** se concentra a la izquierda con cotizaciones por kilogramo y menor dispersión intrames (`spread 24.1%` vs `58.9%` en GDL). "
+            f"mientras **Colima** se concentra a la izquierda con cotizaciones por kilogramo y menor dispersión intrames (`spread {_sp_col:.1f}%` vs `{_sp_gdl:.1f}%` en GDL). "
             "Hacia arriba (**PC2 alto**) emergen los meses de choque inflacionario/estacional (`MoM` y `YoY`), validando con MANOVA (`Wilks p < 0.001`, `Pillai p < 0.001`) "
             "que cada plaza opera bajo un perfil multivariado distinto."
         )
@@ -1356,14 +1360,15 @@ with pestanas[5]:
 
         with col_s2:
             st.subheader("Dataset Abierto (CC BY 4.0)")
-            st.markdown("""
-            Descarga la tabla certificada de **Capa Oro** con linaje `_linaje_*` y ficha técnica (`docs/E3/datasheet_canasta_oro.md`).
-            - **Licencia:** `CC BY 4.0` / Libre Uso MX (`LICENSE-DATA.md`).
-            - **Retrospectiva PSP (E0–E3):** `{:.2f} h` equipo · `{}` defectos gestionados.
-            """.format(
-                psp_e3.get("totales_acumulados", {}).get("horas_equipo", 0.0),
-                psp_e3.get("totales_acumulados", {}).get("defectos_totales", 0),
-            ))
+            _psp_e3_t = psp_e3.get("totales_acumulados", {}) if psp_e3 else {}
+            _psp_e4_t = psp_e3.get("totales_proyecto_e0_e4", _psp_e3_t) if psp_e3 else {}
+            st.markdown(
+                f"""
+                Descarga la tabla certificada de **Capa Oro** con linaje `_linaje_*` y ficha técnica (`docs/E3/datasheet_canasta_oro.md`).
+                - **Licencia:** `CC BY 4.0` / Libre Uso MX (`LICENSE-DATA.md`).
+                - **Retrospectiva PSP:** E0–E3 `{_psp_e3_t.get('horas_equipo', 79.75):.2f} h` ({_psp_e3_t.get('defectos_totales', 34)} def.) · Cierre E0–E4 `{_psp_e4_t.get('horas_equipo', 84.25):.2f} h` ({_psp_e4_t.get('defectos_totales', 36)} def.).
+                """
+            )
             ruta_oro_csv = DIR_ORO / "canasta_occidente_oro.csv"
             if ruta_oro_csv.exists():
                 st.download_button(
@@ -1386,7 +1391,47 @@ with pestanas[6]:
     mv_manova_e4 = mv_e3.get("manova", {}) if mv_e3 else {}
     wilks_e4 = mv_manova_e4.get("manova_plazas_wilks", {})
     pillai_e4 = mv_manova_e4.get("manova_plazas_pillai", {})
+    permanova_e4 = mv_manova_e4.get("permanova_plazas", {})
+    cent_e4 = mv_manova_e4.get("centroides_plaza", {})
     psp_tot_e4 = psp_e3.get("totales_proyecto_e0_e4", psp_e3.get("totales_acumulados", {})) if psp_e3 else {}
+
+    def _info_prod_e4(nombre_prod, mape_def, p_ini_def, p_fin_def, ic_l_def, ic_h_def, r_fix_def, r_inpc_def):
+        """Obtiene metricas E1, pronostico y correlaciones Banxico del insumo con fallback."""
+        mape_v, mod_v = mape_def, "Modelo"
+        if not df_metricas.empty:
+            sub_m = df_metricas[df_metricas["producto"] == nombre_prod]
+            if not sub_m.empty:
+                top_m = sub_m.sort_values(by=["mape", "rmse"]).iloc[0]
+                mape_v = float(top_m["mape"])
+                mod_v = str(top_m["modelo"]).split("(")[0].strip()
+        p_i, p_f, ic_l, ic_h = p_ini_def, p_fin_def, ic_l_def, ic_h_def
+        if not df_pron.empty:
+            sub_p = df_pron[df_pron["producto"] == nombre_prod].sort_values("anio_mes")
+            if not sub_p.empty:
+                p_i = float(sub_p.iloc[0]["precio_pronosticado_mxn"])
+                p_f = float(sub_p.iloc[-1]["precio_pronosticado_mxn"])
+                ic_l = float(sub_p.iloc[-1]["limite_inferior_95_mxn"])
+                ic_h = float(sub_p.iloc[-1]["limite_superior_95_mxn"])
+        r_f, r_in = r_fix_def, r_inpc_def
+        if not df_corr.empty:
+            sub_c = df_corr[df_corr["producto"] == nombre_prod]
+            if not sub_c.empty:
+                r_f = float(sub_c.iloc[0]["corr_pearson_tc_fix"])
+                r_in = float(sub_c.iloc[0]["corr_pearson_inpc"])
+        return {"mod": mod_v, "mape": mape_v, "ini": p_i, "fin": p_f, "ic_l": ic_l, "ic_h": ic_h, "r_fix": r_f, "r_inpc": r_in}
+
+    lim_e4 = _info_prod_e4("Limon con semilla #5", 15.58, 28.12, 35.04, 17.05, 53.03, 0.258, -0.044)
+    agu_e4 = _info_prod_e4("Aguacate Hass", 9.35, 50.95, 50.06, 18.57, 81.55, 0.571, 0.256)
+    pap_e4 = _info_prod_e4("Papa Alpha", 2.09, 30.88, 31.12, 19.90, 42.35, -0.045, 0.226)
+    jit_e4 = _info_prod_e4("Jitomate Saladette", 23.38, 30.25, 27.37, 15.50, 39.25, 0.145, 0.437)
+    n_prods_e4 = int(df_pron["producto"].nunique()) if not df_pron.empty else 6
+
+    sp_col_e4 = cent_e4.get("Colima", {}).get("spread_pct", 23.7)
+    obs_col_e4 = cent_e4.get("Colima", {}).get("num_observaciones", 8.4)
+    sp_gdl_e4 = cent_e4.get("Guadalajara", {}).get("spread_pct", 59.5)
+    obs_gdl_e4 = cent_e4.get("Guadalajara", {}).get("num_observaciones", 26.8)
+    sp_mor_e4 = cent_e4.get("Morelia", {}).get("spread_pct", 25.4)
+    obs_mor_e4 = cent_e4.get("Morelia", {}).get("num_observaciones", 20.4)
 
     p_col1, p_col2, p_col3 = st.columns(3)
     with p_col1:
@@ -1411,9 +1456,9 @@ with pestanas[6]:
             <div class="tdl-card">
                 <h4>2. ¿Cómo sabes que es cierto?</h4>
                 <ul>
-                    <li><strong>Series de Tiempo (E1):</strong> 4 familias evaluadas fuera de muestra (Limón Holt-Winters MAPE <code>11.39%</code>, Aguacate Holt <code>9.69%</code>, Jitomate ARIMA <code>24.47%</code>).</li>
+                    <li><strong>Series de Tiempo (E1, {n_prods_e4} insumos):</strong> 4 familias fuera de muestra (Papa ARIMA MAPE <code>{pap_e4['mape']:.2f}%</code>, Aguacate Holt <code>{agu_e4['mape']:.2f}%</code>, Limón HW <code>{lim_e4['mape']:.2f}%</code>, Jitomate ARIMA <code>{jit_e4['mape']:.2f}%</code>).</li>
                     <li><strong>Experimento 2³ (E2):</strong> 1 hilo vence a 4 hilos por contención GIL (<code>F=500.52, p&lt;0.001</code>), supuestos Puerta 3 aprobados y 50% ahorro en <code>2^(4-1)</code>.</li>
-                    <li><strong>Multivariado (E3):</strong> PCA <code>{mv_pca_e4.get('varianza_pc1_pc2_pct', 63.19):.2f}%</code> en 2 ejes, MANOVA <code>Wilks={wilks_e4.get('valor', 0.1339):.4f}</code>, <code>Pillai={pillai_e4.get('valor', 1.0301):.4f}</code> y PERMANOVA <code>p=0.001</code>.</li>
+                    <li><strong>Multivariado (E3):</strong> PCA <code>{mv_pca_e4.get('varianza_pc1_pc2_pct', 61.20):.2f}%</code> en 2 ejes, MANOVA <code>Wilks={wilks_e4.get('valor', 0.2267):.4f}</code>, <code>Pillai={pillai_e4.get('valor', 0.8853):.4f}</code> y PERMANOVA <code>p={permanova_e4.get('p_valor_permutacion', 0.001):.3f}</code>.</li>
                 </ul>
             </div>
             """,
@@ -1442,20 +1487,20 @@ with pestanas[6]:
     with h1:
         st.info(
             "**1. Limón #5 al alza hacia Cuaresma**\n\n"
-            "Holt-Winters proyecta incremento estacional en Colima de **$37.37** (dic 2026) a **$44.29 / kg** (mar 2027), "
-            "con intervalo honesto al 95% de `[$26.68, $61.91]`. Conviene asegurar precio o compra escalonada antes de febrero."
+            f"Holt-Winters (`MAPE {lim_e4['mape']:.2f}%`) proyecta repunte estacional en Colima de **${lim_e4['ini']:.2f}** (dic 2026) a **${lim_e4['fin']:.2f} / kg** (mar 2027), "
+            f"con intervalo honesto al 95% de `[${lim_e4['ic_l']:.2f}, ${lim_e4['ic_h']:.2f}]`. Conviene asegurar precio o compra escalonada antes de febrero."
         )
     with h2:
         st.info(
-            "**2. Aguacate ligado al Dólar FIX**\n\n"
-            "Muestra correlación positiva significativa con el tipo de cambio USD/MXN (`r = +0.570`, `p < 0.001`) "
-            "y tendencia estable (`$49.68 -> $48.72 / kg`, MAPE `9.69%`), explicando cuando el ajuste viene de exportación y no de abuso local."
+            "**2. Aguacate ligado al Dólar FIX y Jitomate al INPC**\n\n"
+            f"El Aguacate muestra la correlación más alta con el USD/MXN FIX (`r = {agu_e4['r_fix']:+.3f}`, `p < 0.001`) "
+            f"y tendencia estable (`${agu_e4['ini']:.2f} -> ${agu_e4['fin']:.2f} / kg`, MAPE `{agu_e4['mape']:.2f}%`), mientras el Jitomate responde al INPC (`r = {jit_e4['r_inpc']:+.3f}`)."
         )
     with h3:
         st.info(
             "**3. Dos perfiles regionales claros**\n\n"
-            "Colima opera mayormente por kilogramo (`spread 24.1%`, `8.6` obs/mes), mientras Guadalajara y Morelia operan "
-            "por caja/arpilla (`spread 58.9%`, `23.1` obs/mes). Aunque `MoM` y `YoY` no difieren aislados (`p > 0.51`), su perfil conjunto sí (`MANOVA p < 0.001`)."
+            f"Colima opera mayormente por kilogramo (`spread {sp_col_e4:.1f}%`, `{obs_col_e4:.1f}` obs/mes), mientras Guadalajara (`spread {sp_gdl_e4:.1f}%`, `{obs_gdl_e4:.1f}` obs/mes) "
+            f"y Morelia (`spread {sp_mor_e4:.1f}%`, `{obs_mor_e4:.1f}` obs/mes) operan por caja/arpilla. Aunque `MoM` y `YoY` no difieren aislados (`p > 0.38`), su perfil conjunto sí (`MANOVA Wilks={wilks_e4.get('valor', 0.2267):.4f}, p < 0.001`)."
         )
 
     st.markdown("---")

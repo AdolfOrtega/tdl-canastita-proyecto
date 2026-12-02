@@ -196,7 +196,7 @@ def _exportar_e1_pronosticos(raiz: Path) -> Dict[str, Any]:
 
 
 def _exportar_e3_multivariado(raiz: Path) -> Dict[str, Any]:
-    """Extrae proyeccion PCA (619 observaciones) y resumen MANOVA/Mardia/PERMANOVA."""
+    """Extrae proyeccion PCA (856 observaciones) y resumen MANOVA/Mardia/PERMANOVA."""
     df_pca = pd.read_csv(raiz / "laboratorio" / "pca_proyeccion_oro_e3.csv")
     res_mv = _leer_json(raiz / "laboratorio" / "resultados_multivariado_e3.json")
 

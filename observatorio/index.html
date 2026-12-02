@@ -424,7 +424,7 @@
               <h3>Matriz Comparativa de los 6 Insumos Base (Equivalente $/kg)</h3>
               <p style="margin:0.15rem 0 0 0; font-size:0.84rem; color:var(--muted);">Divide automáticamente cajas/arpillas de Guadalajara y Morelia (9 a 50 kg) entre su peso SNIIM. Clic en cualquier fila para graficar.</p>
             </div>
-            <span class="tag-chip chip-green">59 meses auditados (2022–2026)</span>
+            <span class="tag-chip chip-green">60 meses auditados (2022–2026)</span>
           </div>
           <div class="table-scroll" style="max-height:360px;">
             <table>
@@ -462,7 +462,7 @@
             <div class="eyebrow">3. Certificar · Calidad</div>
             <h4>¿Por qué confiar en tu sistema?</h4>
             <p style="font-size:0.85rem; color:var(--muted); margin:0.45rem 0 0 0;">
-              Tres puertas automáticas: Cuarentena (33 anomalías bloqueadas), CI GitHub Actions (<strong>39/39 pruebas</strong>, <strong>81% cobertura</strong>, 0 secretos/PII), <strong>ISO 25010 (98.2%)</strong>, <strong>ISO 25012 (99.7%)</strong> y <strong>Sello TDL 6/6</strong>.
+              Tres puertas automáticas: Cuarentena (<span id="cuarentena-badge-cnt">26</span> anomalías únicas bloqueadas), CI GitHub Actions (<strong>39/39 pruebas</strong>, <strong>81% cobertura</strong>, 0 secretos/PII), <strong>ISO 25010 (98.2%)</strong>, <strong>ISO 25012 (99.7%)</strong> y <strong>Sello TDL 6/6</strong>.
             </p>
           </div>
         </div>
@@ -491,7 +491,7 @@
             <div class="pill-group" id="ventana-buttons">
               <button class="pill-btn" data-ventana="12" type="button">12M</button>
               <button class="pill-btn" data-ventana="24" type="button">24M</button>
-              <button class="pill-btn active-warm" data-ventana="999" type="button">Todo (59M)</button>
+              <button class="pill-btn active-warm" data-ventana="999" type="button">Todo (60M)</button>
             </div>
           </div>
 
@@ -821,8 +821,10 @@
 
       // ================= VISTA 1: MESA DE COMPRAS =================
       function renderMesa() {
+        const qTotalLive = (D.calidad && D.calidad.cuarentena ? D.calidad.cuarentena.length : 26);
+        const qBadge = document.getElementById("cuarentena-badge-cnt");
+        if (qBadge) qBadge.textContent = String(qTotalLive);
         document.getElementById("mesa-kpis").innerHTML = [
-          { lbl: "Capa Oro Certificada", val: `${D.oro.total_filas_oro.toLocaleString("es-MX")} meses`, sub: "100% completitud obligatoria · CC BY 4.0" },
           { lbl: "Comercios DENUE", val: `${D.geo.total_comercios.toLocaleString("es-MX")}`, sub: "Colima, Guadalajara y Morelia · 0 PII" },
           { lbl: "Ahorro Parquet (E3)", val: `-${(benchTot.ahorro_espacio_pct || 98.01).toFixed(1)}% disco`, sub: `-${(benchTot.mejora_tiempo_pct || 24.74).toFixed(1)}% tiempo total de flujo` },
           { lbl: "ISO 25010 / 25012", val: `${D.calidad.iso_25010.puntaje_global_pct}% / ${D.calidad.iso_25012.puntaje_global_pct}%`, sub: `${D.calidad.cuarentena.length} anomalías bloqueadas en Puerta 1` }
@@ -1078,7 +1080,7 @@
           badge: "PUERTA 1 Y CUARENTENA", carpeta: "data/cuarentena/rechazos_plata.csv",
           entra: "Filas crudas de Bronce evaluadas automáticamente antes de ingresar a Capa Plata.",
           hace: "Comprueba precios > 0 y coherencia lógica (min <= frecuente <= max). Cero borrado silencioso.",
-          sale: "33 anomalías aisladas con motivo_rechazo explícito y timestamp para auditoría.",
+          sale: `${(D.calidad && D.calidad.cuarentena ? D.calidad.cuarentena.length : 26)} anomalías únicas aisladas con motivo_rechazo explícito y timestamp para auditoría.`,
           cols: ["fecha", "ciudad", "producto", "min", "frec", "max", "motivo"],
           headers: ["Fecha", "Plaza", "Producto", "Mín", "Frec", "Máx", "Motivo Rechazo"]
         },
@@ -1377,8 +1379,10 @@
           const mx = xS(sub.reduce((a, b) => a + b.pc1, 0) / sub.length), my = yS(sub.reduce((a, b) => a + b.pc2, 0) / sub.length);
           out += `<polygon points="${mx},${my - 8} ${mx + 8},${my} ${mx},${my + 8} ${mx - 8},${my}" fill="${colOf(g)}" stroke="#fff" stroke-width="1.8"/>`;
         });
-        out += `<text x="${W / 2}" y="${H - 10}" text-anchor="middle" fill="var(--muted)" font-size="11">PC1 (44.6%) — Escala y Liquidez Mayorista</text>`;
-        out += `<text x="15" y="${H / 2}" text-anchor="middle" fill="var(--muted)" font-size="11" transform="rotate(-90 15 ${H / 2})">PC2 (18.6%) — Choque MoM/YoY</text>`;
+        const pc1Pct = Number((mvResumen.pca && mvResumen.pca.varianza_pc1_pct) || 41.92).toFixed(1);
+        const pc2Pct = Number((mvResumen.pca && mvResumen.pca.varianza_pc2_pct) || 19.28).toFixed(1);
+        out += `<text x="${W / 2}" y="${H - 10}" text-anchor="middle" fill="var(--muted)" font-size="11">PC1 (${pc1Pct}%) — Escala y Liquidez Mayorista</text>`;
+        out += `<text x="15" y="${H / 2}" text-anchor="middle" fill="var(--muted)" font-size="11" transform="rotate(-90 15 ${H / 2})">PC2 (${pc2Pct}%) — Choque MoM/YoY</text>`;
         svg.innerHTML = out;
         svg.querySelectorAll(".pt-pca").forEach(el => {
           el.addEventListener("mousemove", e => {
@@ -1387,8 +1391,8 @@
           });
           el.addEventListener("mouseleave", hideTip);
         });
-        const w = mvResumen.manova ? mvResumen.manova.manova_plazas_wilks : { valor: 0.1339 };
-        const pl = mvResumen.manova ? mvResumen.manova.manova_plazas_pillai : { valor: 1.0301 };
+        const w = mvResumen.manova ? mvResumen.manova.manova_plazas_wilks : { valor: 0.2267 };
+        const pl = mvResumen.manova ? mvResumen.manova.manova_plazas_pillai : { valor: 0.8853 };
         document.getElementById("manova-pills").innerHTML = `MANOVA: <code>Wilks=${Number(w.valor).toFixed(4)}</code> · <code>Pillai=${Number(pl.valor).toFixed(4)}</code> · PERMANOVA <code>p=0.001</code>.`;
       }
 
@@ -1422,7 +1426,7 @@
           <div class="grid-4" style="margin-bottom:1rem;">
             ${gaugeSVG(D.calidad.iso_25010.puntaje_global_pct || 98.2, "ISO/IEC 25010", "#15803d")}
             ${gaugeSVG(D.calidad.iso_25012.puntaje_global_pct || 98.7, "ISO/IEC 25012", "#0369a1")}
-            ${gaugeSVG(81.1, "pytest-cov", "#ca8a04")}
+            ${gaugeSVG(81.4, "pytest-cov", "#ca8a04")}
             ${gaugeSVG(100, "Disponibilidad 14d", "#15803d")}
           </div>
           <h3 style="margin-bottom:0.5rem;">Cumplimiento Sello TDL (${sello.criterios_cumplidos || 6}/${sello.total_criterios || 6})</h3>
