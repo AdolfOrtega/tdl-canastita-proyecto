@@ -43,23 +43,28 @@ def test_tablero_interaccion_filtros_mapa_y_pca():
         at.sidebar.selectbox[0].set_value(plaza).run()
         assert len(at.exception) == 0
 
-    # Probar los 3 insumos en Laboratorio de Pronosticos (Pestana 2)
-    for prod in ["Jitomate Saladette", "Limon con semilla #5", "Aguacate Hass"]:
+    # Probar los 6 insumos y las 3 plazas en Laboratorio de Pronosticos (Pestana 2)
+    assert len(at.selectbox[0].options) == 6
+    assert set(at.selectbox[1].options) == {"Colima", "Guadalajara", "Morelia"}
+    for prod in ["Jitomate Saladette", "Limon con semilla #5", "Aguacate Hass", "Cebolla Bola", "Chile Serrano", "Papa Alpha"]:
         at.selectbox[0].set_value(prod).run()
+        assert len(at.exception) == 0
+    for plaza_p in ["Colima", "Guadalajara", "Morelia"]:
+        at.selectbox[1].set_value(plaza_p).run()
         assert len(at.exception) == 0
 
     # Probar ciudades y categorias en Mapa Geoespacial DENUE (Pestana 4)
     for ciudad_geo in ["Colima", "Guadalajara", "Morelia"]:
-        at.selectbox[1].set_value(ciudad_geo).run()
+        at.selectbox[2].set_value(ciudad_geo).run()
         assert len(at.exception) == 0
-        for cat in at.selectbox[2].options[:2]:
-            at.selectbox[2].set_value(cat).run()
+        for cat in at.selectbox[3].options[:2]:
+            at.selectbox[3].set_value(cat).run()
             assert len(at.exception) == 0
 
     # Probar selectores del Mapa Multivariado PCA (Pestana 6)
-    at.selectbox[3].set_value("Producto Canastita").run()
+    at.selectbox[4].set_value("Producto Canastita").run()
     assert len(at.exception) == 0
-    at.selectbox[4].set_value("Aguacate Hass").run()
+    at.selectbox[5].set_value("Aguacate Hass").run()
     assert len(at.exception) == 0
 
     # Probar sliders del Simulador ROI (Pestana 7) y boton demo presente

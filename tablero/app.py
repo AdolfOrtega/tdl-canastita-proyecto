@@ -878,43 +878,67 @@ with pestanas[0]:
 with pestanas[1]:
     st.header("Laboratorio Estadístico y Pronósticos a Futuro (2027)")
     st.markdown("""
-    Modelado predictivo sobre hasta 59 meses cerrados (2022-01 a 2026-11) de los 6 insumos base en la Central de Abasto de Colima (Plaza 80).  
+    Modelado predictivo en escala equivalente (`$/kg`) sobre hasta 59 meses cerrados (`2022-01` a `2026-11`) para los 6 insumos base en **Colima, Guadalajara y Morelia**.  
     Se compararon 4 familias de modelos (**SES, Holt, Holt-Winters, ARIMA**) utilizando validación fuera de muestra (8 meses de prueba).
     """)
 
     if df_pron.empty or df_metricas.empty:
         st.info("Ejecuta `python laboratorio/pronostico_series_tiempo.py` para generar los modelos y pronósticos.")
     else:
+        col_lab1, col_lab2 = st.columns([1.3, 1])
         prods_pron_disp = df_pron["producto"].dropna().unique().tolist()
-        prod_lab_sel = st.selectbox(
+        prod_lab_sel = col_lab1.selectbox(
             "Selecciona el insumo a inspeccionar:",
             prods_pron_disp,
             index=0,
         )
+        plazas_orden = ["Colima", "Guadalajara", "Morelia"]
+        if "ciudad" in df_pron.columns:
+            plazas_pron_disp = [c for c in plazas_orden if c in df_pron["ciudad"].dropna().unique().tolist()]
+        else:
+            plazas_pron_disp = ["Colima"]
+        plaza_lab_sel = col_lab2.selectbox(
+            "Selecciona la plaza:",
+            plazas_pron_disp,
+            index=0,
+        )
 
-        sub_pron = df_pron[df_pron["producto"] == prod_lab_sel]
-        sub_met = df_metricas[df_metricas["producto"] == prod_lab_sel]
+        sub_pron = (
+            df_pron[(df_pron["producto"] == prod_lab_sel) & (df_pron["ciudad"] == plaza_lab_sel)]
+            if "ciudad" in df_pron.columns
+            else df_pron[df_pron["producto"] == prod_lab_sel]
+        )
+        sub_met = (
+            df_metricas[(df_metricas["producto"] == prod_lab_sel) & (df_metricas["ciudad"] == plaza_lab_sel)]
+            if "ciudad" in df_metricas.columns
+            else df_metricas[df_metricas["producto"] == prod_lab_sel]
+        )
         ganador_row = sub_met.iloc[0]
 
         # Métricas del Modelo Ganador
         m1, m2, m3, m4 = st.columns(4)
         m1.metric("Modelo Seleccionado", ganador_row["modelo"].split("(")[0].strip())
         m2.metric("MAPE (Error %)", f"{ganador_row['mape']:.2f}%", delta="Menor error relativo")
-        m3.metric("RMSE (Error Cuadrático)", f"${ganador_row['rmse']:.2f} MXN")
-        m4.metric("MAE (Error Absoluto)", f"${ganador_row['mae']:.2f} MXN")
+        m3.metric("RMSE (Error Cuadrático)", f"${ganador_row['rmse']:.2f} MXN/kg")
+        m4.metric("MAE (Error Absoluto)", f"${ganador_row['mae']:.2f} MXN/kg")
 
         st.markdown("---")
 
         # Gráfico de Serie Histórica + Pronóstico a 4 Meses
-        st.subheader(f"Proyección a 4 Meses: {prod_lab_sel} (Colima)")
+        st.subheader(f"Proyección a 4 Meses: {prod_lab_sel} ({plaza_lab_sel}, $/kg equiv.)")
         fechas_p_dt = pd.to_datetime(sub_pron["fecha"])
-        sub_hist = df_oro[(df_oro["plaza_id"] == 80) & (df_oro["producto"] == prod_lab_sel) & (df_oro["fecha_dt"] < fechas_p_dt.min())].sort_values("fecha_dt")
+        sub_hist = df_oro[
+            (df_oro["ciudad"] == plaza_lab_sel)
+            & (df_oro["producto"] == prod_lab_sel)
+            & (df_oro["fecha_dt"] < fechas_p_dt.min())
+        ].sort_values("fecha_dt")
+        col_serie_hist = "precio_equiv_kg_mxn" if "precio_equiv_kg_mxn" in sub_hist.columns else "precio_promedio_mxn"
 
         fig_pron, ax_pron = plt.subplots(figsize=(10, 4.5))
-        ax_pron.plot(sub_hist["fecha_dt"], sub_hist["precio_promedio_mxn"], label="Histórico Observado (2022-2026)", color="#15803d", lw=2.2)
+        ax_pron.plot(sub_hist["fecha_dt"], sub_hist[col_serie_hist], label="Histórico Observado (2022-2026)", color="#15803d", lw=2.2)
 
         fechas_linea = [sub_hist["fecha_dt"].iloc[-1]] + list(fechas_p_dt)
-        precios_linea = [sub_hist["precio_promedio_mxn"].iloc[-1]] + list(sub_pron["precio_pronosticado_mxn"])
+        precios_linea = [sub_hist[col_serie_hist].iloc[-1]] + list(sub_pron["precio_pronosticado_mxn"])
 
         ax_pron.plot(fechas_linea, precios_linea, label=f"Pronóstico ({ganador_row['modelo']})", color="#c2410c", linestyle="--", lw=2.2, marker="o")
         ax_pron.fill_between(
@@ -925,13 +949,17 @@ with pestanas[1]:
             alpha=0.18,
             label="Intervalo de Confianza al 95%",
         )
-        ax_pron.set_ylabel("Precio (MXN / kg)")
+        ax_pron.set_ylabel("Precio equivalente (MXN / kg)")
         _estilizar_figura(fig_pron, ax_pron)
         _formatear_eje_fechas(ax_pron)
         ax_pron.legend(loc="upper left", facecolor="#ffffff", edgecolor="#dfd8ca", labelcolor="#1c1917", fontsize=8.8)
         fig_pron.tight_layout()
         st.pyplot(fig_pron)
         plt.close(fig_pron)
+        if not sub_hist.empty and "presentacion_dominante" in sub_hist.columns:
+            pres_dom_lab = str(sub_hist["presentacion_dominante"].iloc[-1])
+            if pres_dom_lab and pres_dom_lab.lower() != "kilogramo":
+                st.caption(f"Nota de escala: en {plaza_lab_sel} este insumo cotiza habitualmente por `{pres_dom_lab}`; la serie se normalizó a MXN por kilogramo equivalente para compararlo con Colima.")
 
         # Tabla de Pronóstico y Tabla de Modelos
         col_t1, col_t2 = st.columns(2)
@@ -942,7 +970,7 @@ with pestanas[1]:
                 sub_pron[["anio_mes", "precio_pronosticado_mxn", "limite_inferior_95_mxn", "limite_superior_95_mxn"]].rename(
                     columns={
                         "anio_mes": "Período",
-                        "precio_pronosticado_mxn": "Precio Proyectado (MXN)",
+                        "precio_pronosticado_mxn": "Precio Proyectado (MXN/kg)",
                         "limite_inferior_95_mxn": "Límite Mín (95%)",
                         "limite_superior_95_mxn": "Límite Máx (95%)",
                     }
@@ -968,7 +996,10 @@ with pestanas[1]:
 
         with col_adf:
             st.markdown("**Prueba Augmented Dickey-Fuller (ADF):**")
-            adf_prod = [a for a in adf_data if a["producto"] == prod_lab_sel]
+            adf_prod = [
+                a for a in adf_data
+                if a["producto"] == prod_lab_sel and a.get("ciudad", "Colima") == plaza_lab_sel
+            ] or [a for a in adf_data if a["producto"] == prod_lab_sel]
             if adf_prod:
                 res_a = adf_prod[0]
                 es_est_niv = bool(res_a["niveles"]["es_estacionaria"])
@@ -985,7 +1016,11 @@ with pestanas[1]:
 
         with col_corr:
             st.markdown("**Correlaciones con Banxico (Tipo de Cambio FIX e Inflación INPC):**")
-            corr_prod = df_corr[df_corr["producto"] == prod_lab_sel]
+            corr_prod = (
+                df_corr[(df_corr["producto"] == prod_lab_sel) & (df_corr["ciudad"] == plaza_lab_sel)]
+                if "ciudad" in df_corr.columns
+                else df_corr[df_corr["producto"] == prod_lab_sel]
+            )
             if not corr_prod.empty:
                 rc = corr_prod.iloc[0]
                 st.markdown(f"""
@@ -1396,17 +1431,23 @@ with pestanas[6]:
     psp_tot_e4 = psp_e3.get("totales_proyecto_e0_e4", psp_e3.get("totales_acumulados", {})) if psp_e3 else {}
 
     def _info_prod_e4(nombre_prod, mape_def, p_ini_def, p_fin_def, ic_l_def, ic_h_def, r_fix_def, r_inpc_def):
-        """Obtiene metricas E1, pronostico y correlaciones Banxico del insumo con fallback."""
+        """Obtiene metricas E1, pronostico y correlaciones Banxico del insumo en Colima con fallback."""
         mape_v, mod_v = mape_def, "Modelo"
         if not df_metricas.empty:
-            sub_m = df_metricas[df_metricas["producto"] == nombre_prod]
+            mask_m = df_metricas["producto"] == nombre_prod
+            if "ciudad" in df_metricas.columns:
+                mask_m = mask_m & (df_metricas["ciudad"] == "Colima")
+            sub_m = df_metricas[mask_m]
             if not sub_m.empty:
                 top_m = sub_m.sort_values(by=["mape", "rmse"]).iloc[0]
                 mape_v = float(top_m["mape"])
                 mod_v = str(top_m["modelo"]).split("(")[0].strip()
         p_i, p_f, ic_l, ic_h = p_ini_def, p_fin_def, ic_l_def, ic_h_def
         if not df_pron.empty:
-            sub_p = df_pron[df_pron["producto"] == nombre_prod].sort_values("anio_mes")
+            mask_p = df_pron["producto"] == nombre_prod
+            if "ciudad" in df_pron.columns:
+                mask_p = mask_p & (df_pron["ciudad"] == "Colima")
+            sub_p = df_pron[mask_p].sort_values("anio_mes")
             if not sub_p.empty:
                 p_i = float(sub_p.iloc[0]["precio_pronosticado_mxn"])
                 p_f = float(sub_p.iloc[-1]["precio_pronosticado_mxn"])
@@ -1414,7 +1455,10 @@ with pestanas[6]:
                 ic_h = float(sub_p.iloc[-1]["limite_superior_95_mxn"])
         r_f, r_in = r_fix_def, r_inpc_def
         if not df_corr.empty:
-            sub_c = df_corr[df_corr["producto"] == nombre_prod]
+            mask_c = df_corr["producto"] == nombre_prod
+            if "ciudad" in df_corr.columns:
+                mask_c = mask_c & (df_corr["ciudad"] == "Colima")
+            sub_c = df_corr[mask_c]
             if not sub_c.empty:
                 r_f = float(sub_c.iloc[0]["corr_pearson_tc_fix"])
                 r_in = float(sub_c.iloc[0]["corr_pearson_inpc"])

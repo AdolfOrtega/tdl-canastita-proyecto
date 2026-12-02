@@ -160,6 +160,7 @@ def _exportar_e1_pronosticos(raiz: Path) -> Dict[str, Any]:
 
     pron = [
         {
+            "c": str(r.get("ciudad", "Colima")),
             "p": str(r["producto"]),
             "m": str(r["anio_mes"]),
             "f": str(r["fecha"]),
@@ -172,6 +173,7 @@ def _exportar_e1_pronosticos(raiz: Path) -> Dict[str, Any]:
     ]
     metricas = [
         {
+            "c": str(r.get("ciudad", "Colima")),
             "p": str(r["producto"]),
             "mod": str(r["modelo"]),
             "mae": _num_o_none(r["mae"], 2),
@@ -182,6 +184,7 @@ def _exportar_e1_pronosticos(raiz: Path) -> Dict[str, Any]:
     ]
     corr = [
         {
+            "c": str(r.get("ciudad", "Colima")),
             "p": str(r["producto"]),
             "r_fix": _num_o_none(r["corr_pearson_tc_fix"], 3),
             "p_fix": _num_o_none(r["p_valor_tc_fix"], 4),

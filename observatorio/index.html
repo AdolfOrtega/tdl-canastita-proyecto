@@ -526,9 +526,12 @@
           <div>
             <div class="eyebrow">E1 · Validación Fuera de Muestra (51M Train / 8M Test)</div>
             <h1 class="view-title serif">Pronósticos a 4 Meses (Dic 2026 – Mar 2027)</h1>
-            <p class="view-sub">Comparativa de 4 modelos predictivos en Colima con banda honesta del 95%, estacionariedad ADF y correlación Banxico.</p>
+            <p class="view-sub">Comparativa de 4 modelos predictivos en Colima, Guadalajara y Morelia ($/kg equiv.) con banda del 95%, ADF y Banxico.</p>
           </div>
-          <div class="pill-group" id="pron-prod-buttons"></div>
+          <div style="display:flex; flex-direction:column; gap:0.42rem; align-items:flex-end;">
+            <div class="pill-group" id="pron-prod-buttons"></div>
+            <div class="pill-group" id="pron-plaza-buttons"></div>
+          </div>
         </div>
 
         <div class="grid-main">
@@ -728,6 +731,7 @@
         escala: "kg",
         ventana: 999,
         pronProd: "Limon con semilla #5",
+        pronPlaza: "Colima",
         pcaColor: "ciudad",
         pcaProd: "Todos",
         geoPlaza: "Colima",
@@ -1170,17 +1174,34 @@
         pronBtns.appendChild(b);
       });
 
+      const pronPlazaBtns = document.getElementById("pron-plaza-buttons");
+      const plazasPron = [...new Set(D.e1.pronosticos.map(r => r.c || "Colima"))];
+      (plazasPron.length ? plazasPron : ["Colima"]).forEach(pl => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pill-btn" + (pl === state.pronPlaza ? " active-warm" : "");
+        b.textContent = pl;
+        b.addEventListener("click", () => {
+          state.pronPlaza = pl;
+          [...pronPlazaBtns.children].forEach(c => c.classList.remove("active-warm"));
+          b.classList.add("active-warm");
+          renderPronosticos();
+        });
+        pronPlazaBtns.appendChild(b);
+      });
+
       function renderPronosticos() {
         const prod = state.pronProd;
-        const pron = D.e1.pronosticos.filter(r => r.p === prod);
+        const plaza = state.pronPlaza || "Colima";
+        const pron = D.e1.pronosticos.filter(r => r.p === prod && (r.c || "Colima") === plaza);
         const minPronM = pron.length ? pron[0].m : "9999-99";
-        const hist = D.oro.registros.filter(r => r.c === "Colima" && r.p === prod && r.m < minPronM).slice(-24);
-        const met = D.e1.metricas.filter(r => r.p === prod).sort((a, b) => a.mape - b.mape);
-        const corr = D.e1.correlaciones.find(r => r.p === prod) || {};
-        const adf = (D.e1.adf || []).find(a => a.producto === prod);
+        const hist = D.oro.registros.filter(r => r.c === plaza && r.p === prod && r.m < minPronM).slice(-24);
+        const met = D.e1.metricas.filter(r => r.p === prod && (r.c || "Colima") === plaza).sort((a, b) => a.mape - b.mape);
+        const corr = D.e1.correlaciones.find(r => r.p === prod && (r.c || "Colima") === plaza) || {};
+        const adf = (D.e1.adf || []).find(a => a.producto === prod && (a.ciudad || "Colima") === plaza) || (D.e1.adf || []).find(a => a.producto === prod);
         const win = met[0] || { mod: "Modelo", mape: 0 };
 
-        document.getElementById("pron-chart-title").textContent = `${prod} (Colima) · Ganador: ${win.mod}`;
+        document.getElementById("pron-chart-title").textContent = `${prod} (${plaza}, $/kg) · Ganador: ${win.mod}`;
         if (adf) {
           const estNiv = adf.niveles && adf.niveles.es_estacionaria;
           document.getElementById("pron-adf-badge").textContent = estNiv
