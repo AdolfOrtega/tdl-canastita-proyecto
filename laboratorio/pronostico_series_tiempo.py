@@ -25,7 +25,8 @@ import inspect
 import json
 import logging
 from pathlib import Path
-from typing import Dict, List, Tuple
+import re
+from typing import Dict, List, Optional, Tuple
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -40,6 +41,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger("laboratorio")
 
 RAIZ = Path(__file__).resolve().parent.parent
+DIR_PLATA = RAIZ / "data" / "plata"
 DIR_ORO = RAIZ / "data" / "oro"
 DIR_LAB = RAIZ / "laboratorio"
 DIR_GRAFICOS = DIR_LAB / "graficos"
@@ -53,6 +55,41 @@ PRODUCTOS_CLAVE = [
     "Papa Alpha",
 ]
 
+PLAZAS_OCCIDENTE = [
+    (80, "Colima"),
+    (140, "Guadalajara"),
+    (160, "Morelia"),
+]
+
+
+def _cargar_pesos_presentacion() -> Dict[Tuple[str, str, str], float]:
+    """Obtiene el peso mediano en kg de cada presentacion por (anio_mes, ciudad, producto)."""
+    ruta_plata = DIR_PLATA / "canasta_occidente_plata.csv"
+    if not ruta_plata.exists():
+        return {}
+    df_p = pd.read_csv(
+        ruta_plata,
+        usecols=["anio_mes", "ciudad", "producto", "presentacion"],
+        low_memory=False,
+    )
+    df_p = df_p[df_p["producto"].isin(PRODUCTOS_CLAVE)].copy()
+
+    def _kg_val(texto: object) -> float:
+        """Extrae el peso en kg desde la cadena de presentacion SNIIM."""
+        m = re.search(r"(\d+(?:\.\d+)?)\s*kg", str(texto or "").lower())
+        if m:
+            v = float(m.group(1))
+            if v > 0:
+                return v
+        return 1.0
+
+    df_p["peso_kg"] = df_p["presentacion"].map(_kg_val)
+    pesos: Dict[Tuple[str, str, str], float] = {}
+    for clave, grp in df_p.groupby(["anio_mes", "ciudad", "producto"]):
+        med = float(grp["peso_kg"].median()) if not grp["peso_kg"].dropna().empty else 1.0
+        pesos[(str(clave[0]), str(clave[1]), str(clave[2]))] = med if med > 0 else 1.0
+    return pesos
+
 
 def cargar_datos_oro() -> pd.DataFrame:
     """Carga los datos consolidados de Capa Oro."""
@@ -63,23 +100,37 @@ def cargar_datos_oro() -> pd.DataFrame:
     return df
 
 
-def preparar_serie(df_oro: pd.DataFrame, producto: str, plaza_id: int = 80) -> pd.Series:
-    """Extrae y formatea una serie temporal mensual cerrada (<= 2026-11) en Colima."""
+def preparar_serie(
+    df_oro: pd.DataFrame,
+    producto: str,
+    plaza_id: int = 80,
+    pesos_map: Optional[Dict[Tuple[str, str, str], float]] = None,
+) -> pd.Series:
+    """Extrae y normaliza ($/kg) una serie temporal mensual cerrada (<= 2026-11) por plaza."""
     sub = df_oro[(df_oro["plaza_id"] == plaza_id) & (df_oro["producto"] == producto)].copy()
     sub = sub[sub["anio_mes"] <= "2026-11"].copy()
     if sub.empty:
         raise ValueError(f"No se encontraron datos para {producto} en plaza {plaza_id}")
 
+    if pesos_map:
+        pesos = sub.apply(
+            lambda r: pesos_map.get((str(r["anio_mes"]), str(r["ciudad"]), str(r["producto"])), 1.0),
+            axis=1,
+        )
+        sub["precio_serie_kg"] = sub["precio_promedio_mxn"] / pesos.replace(0, 1.0)
+    else:
+        sub["precio_serie_kg"] = sub["precio_promedio_mxn"]
+
     sub["fecha_dt"] = pd.to_datetime(sub["anio_mes"] + "-01")
     sub = sub.sort_values("fecha_dt").drop_duplicates(subset=["fecha_dt"])
     sub = sub.set_index("fecha_dt")
-    serie = sub["precio_promedio_mxn"].asfreq("MS")
+    serie = sub["precio_serie_kg"].asfreq("MS")
     # Imputar si hubiera algún mes faltante
     serie = serie.interpolate(method="linear")
     return serie
 
 
-def ejecutar_prueba_adf(serie: pd.Series, nombre: str) -> Dict:
+def ejecutar_prueba_adf(serie: pd.Series, nombre: str, ciudad: str = "Colima", plaza_id: int = 80) -> Dict:
     """Ejecuta la prueba de Augmented Dickey-Fuller en niveles y primera diferencia."""
     kw_adf: Dict = {"autolag": "AIC"}
     if "result_object" in inspect.signature(adfuller).parameters:
@@ -102,6 +153,8 @@ def ejecutar_prueba_adf(serie: pd.Series, nombre: str) -> Dict:
     orden_integracion = 0 if es_estacionaria_niveles else (1 if es_estacionaria_diff else 2)
 
     return {
+        "plaza_id": plaza_id,
+        "ciudad": ciudad,
         "producto": nombre,
         "longitud_serie": len(serie),
         "niveles": {
@@ -180,7 +233,13 @@ def calcular_metricas_error(y_real: np.ndarray, y_pred: np.ndarray) -> Dict[str,
     return {"mae": round(mae, 2), "rmse": round(rmse, 2), "mape": round(mape, 2)}
 
 
-def entrenar_y_evaluar_modelos(serie: pd.Series, producto: str, meses_test: int = 8) -> Tuple[pd.DataFrame, str, Dict, pd.DataFrame]:
+def entrenar_y_evaluar_modelos(
+    serie: pd.Series,
+    producto: str,
+    meses_test: int = 8,
+    ciudad: str = "Colima",
+    plaza_id: int = 80,
+) -> Tuple[pd.DataFrame, str, Dict, pd.DataFrame]:
     """
     Evalúa 4 familias de modelos con split Train/Test, selecciona el ganador y
     calcula el pronóstico a 4 meses hacia adelante con intervalos de confianza al 95%.
@@ -199,10 +258,12 @@ def entrenar_y_evaluar_modelos(serie: pd.Series, producto: str, meses_test: int 
         m_ses = calcular_metricas_error(test.values, pred_ses.values)
         m_ses["modelo"] = "Suavizamiento Exponencial Simple (SES)"
         m_ses["producto"] = producto
+        m_ses["ciudad"] = ciudad
+        m_ses["plaza_id"] = plaza_id
         resultados_modelos.append(m_ses)
         predicciones_test["pred_ses"] = pred_ses.values
     except Exception as e:
-        logger.warning("Error en SES para %s: %s", producto, e)
+        logger.warning("Error en SES para %s (%s): %s", producto, ciudad, e)
 
     # 2. Modelo de Holt (Tendencia Lineal)
     try:
@@ -211,10 +272,12 @@ def entrenar_y_evaluar_modelos(serie: pd.Series, producto: str, meses_test: int 
         m_holt = calcular_metricas_error(test.values, pred_holt.values)
         m_holt["modelo"] = "Modelo de Holt (Doble Suavizamiento)"
         m_holt["producto"] = producto
+        m_holt["ciudad"] = ciudad
+        m_holt["plaza_id"] = plaza_id
         resultados_modelos.append(m_holt)
         predicciones_test["pred_holt"] = pred_holt.values
     except Exception as e:
-        logger.warning("Error en Holt para %s: %s", producto, e)
+        logger.warning("Error en Holt para %s (%s): %s", producto, ciudad, e)
 
     # 3. Modelo de Holt-Winters (Tendencia + Estacionalidad 12m)
     try:
@@ -229,10 +292,12 @@ def entrenar_y_evaluar_modelos(serie: pd.Series, producto: str, meses_test: int 
         m_hw = calcular_metricas_error(test.values, pred_hw.values)
         m_hw["modelo"] = "Holt-Winters (Triple Suavizamiento)"
         m_hw["producto"] = producto
+        m_hw["ciudad"] = ciudad
+        m_hw["plaza_id"] = plaza_id
         resultados_modelos.append(m_hw)
         predicciones_test["pred_hw"] = pred_hw.values
     except Exception as e:
-        logger.warning("Error en Holt-Winters para %s: %s", producto, e)
+        logger.warning("Error en Holt-Winters para %s (%s): %s", producto, ciudad, e)
 
     # 4. Modelo ARIMA Box-Jenkins
     try:
@@ -241,17 +306,19 @@ def entrenar_y_evaluar_modelos(serie: pd.Series, producto: str, meses_test: int 
         m_arima = calcular_metricas_error(test.values, pred_arima.values)
         m_arima["modelo"] = "ARIMA (1,1,1)"
         m_arima["producto"] = producto
+        m_arima["ciudad"] = ciudad
+        m_arima["plaza_id"] = plaza_id
         resultados_modelos.append(m_arima)
         predicciones_test["pred_arima"] = pred_arima.values
     except Exception as e:
-        logger.warning("Error en ARIMA para %s: %s", producto, e)
+        logger.warning("Error en ARIMA para %s (%s): %s", producto, ciudad, e)
 
     df_res = pd.DataFrame(resultados_modelos)
     df_res = df_res.sort_values(by=["mape", "rmse"]).reset_index(drop=True)
 
     # Modelo ganador: menor MAPE
     modelo_ganador = df_res.iloc[0]["modelo"]
-    logger.info("Producto: %s | Modelo Ganador: %s (MAPE: %.2f%%, RMSE: $%.2f)", producto, modelo_ganador, df_res.iloc[0]["mape"], df_res.iloc[0]["rmse"])
+    logger.info("[%s] %s | Ganador: %s (MAPE: %.2f%%, RMSE: $%.2f)", ciudad, producto, modelo_ganador, df_res.iloc[0]["mape"], df_res.iloc[0]["rmse"])
 
     # Reentrenar modelo ganador con 100% de la serie para pronosticar los próximos 4 meses
     meses_futuro = 4
@@ -295,6 +362,8 @@ def entrenar_y_evaluar_modelos(serie: pd.Series, producto: str, meses_test: int 
         lim_sup = pred_futuro.values + margen
 
     df_pronostico = pd.DataFrame({
+        "plaza_id": plaza_id,
+        "ciudad": ciudad,
         "producto": producto,
         "anio_mes": [d.strftime("%Y-%m") for d in fechas_futuro],
         "fecha": [d.strftime("%Y-%m-%d") for d in fechas_futuro],
@@ -307,23 +376,39 @@ def entrenar_y_evaluar_modelos(serie: pd.Series, producto: str, meses_test: int 
     return df_res, modelo_ganador, predicciones_test, df_pronostico
 
 
-def analizar_correlacion_macro(df_oro: pd.DataFrame, plaza_id: int = 80) -> pd.DataFrame:
-    """Calcula coeficientes de correlación de Pearson y Spearman con variables exógenas."""
+def analizar_correlacion_macro(
+    df_oro: pd.DataFrame,
+    plaza_id: int = 80,
+    ciudad: str = "Colima",
+    pesos_map: Optional[Dict[Tuple[str, str, str], float]] = None,
+) -> pd.DataFrame:
+    """Calcula coeficientes de correlación de Pearson y Spearman con variables exógenas ($/kg)."""
     filas = []
     for prod in PRODUCTOS_CLAVE:
         sub = df_oro[(df_oro["plaza_id"] == plaza_id) & (df_oro["producto"] == prod) & (df_oro["anio_mes"] <= "2026-11")].dropna(
             subset=["precio_promedio_mxn", "tipo_cambio_fix_promedio", "inpc_mensual"]
-        )
+        ).copy()
         if len(sub) < 10:
             continue
 
-        r_fx, p_fx = stats.pearsonr(sub["precio_promedio_mxn"], sub["tipo_cambio_fix_promedio"])
-        rho_fx, sp_fx = stats.spearmanr(sub["precio_promedio_mxn"], sub["tipo_cambio_fix_promedio"])
+        if pesos_map:
+            pesos = sub.apply(
+                lambda r: pesos_map.get((str(r["anio_mes"]), str(r.get("ciudad", ciudad)), str(r["producto"])), 1.0),
+                axis=1,
+            )
+            serie_precio = sub["precio_promedio_mxn"] / pesos.replace(0, 1.0)
+        else:
+            serie_precio = sub["precio_promedio_mxn"]
 
-        r_inpc, p_inpc = stats.pearsonr(sub["precio_promedio_mxn"], sub["inpc_mensual"])
-        rho_inpc, sp_inpc = stats.spearmanr(sub["precio_promedio_mxn"], sub["inpc_mensual"])
+        r_fx, p_fx = stats.pearsonr(serie_precio, sub["tipo_cambio_fix_promedio"])
+        rho_fx, sp_fx = stats.spearmanr(serie_precio, sub["tipo_cambio_fix_promedio"])
+
+        r_inpc, p_inpc = stats.pearsonr(serie_precio, sub["inpc_mensual"])
+        rho_inpc, sp_inpc = stats.spearmanr(serie_precio, sub["inpc_mensual"])
 
         filas.append({
+            "plaza_id": plaza_id,
+            "ciudad": ciudad,
             "producto": prod,
             "corr_pearson_tc_fix": round(float(r_fx), 3),
             "p_valor_tc_fix": round(float(p_fx), 4),
@@ -388,11 +473,12 @@ def graficar_series_y_pronosticos(
 
 
 def ejecutar_laboratorio_completo() -> Dict:
-    """Función orquestadora principal del laboratorio estadístico."""
+    """Función orquestadora principal del laboratorio estadístico para las 3 plazas."""
     DIR_LAB.mkdir(parents=True, exist_ok=True)
     DIR_GRAFICOS.mkdir(parents=True, exist_ok=True)
 
     df_oro = cargar_datos_oro()
+    pesos_map = _cargar_pesos_presentacion()
 
     slugs = {
         "Jitomate Saladette": "jitomate",
@@ -406,33 +492,41 @@ def ejecutar_laboratorio_completo() -> Dict:
     pruebas_adf = []
     todas_metricas = []
     todos_pronosticos = []
-    series_dict = {}
+    todas_corrs = []
+    series_colima = {}
 
-    for prod in PRODUCTOS_CLAVE:
-        logger.info("--- Analizando insumo: %s ---", prod)
-        serie = preparar_serie(df_oro, prod, plaza_id=80)
-        series_dict[prod] = serie
+    for plaza_id, ciudad in PLAZAS_OCCIDENTE:
+        for prod in PRODUCTOS_CLAVE:
+            logger.info("--- Analizando [%s] insumo: %s ---", ciudad, prod)
+            serie = preparar_serie(df_oro, prod, plaza_id=plaza_id, pesos_map=pesos_map)
+            if plaza_id == 80:
+                series_colima[prod] = serie
 
-        # 1. ADF Test
-        res_adf = ejecutar_prueba_adf(serie, prod)
-        pruebas_adf.append(res_adf)
+            # 1. ADF Test
+            res_adf = ejecutar_prueba_adf(serie, prod, ciudad=ciudad, plaza_id=plaza_id)
+            pruebas_adf.append(res_adf)
 
-        # 2. Descomposición
-        descomponer_serie_temporal(serie, slugs[prod], prod)
+            # 2. Descomposición (gráficos principales de Colima)
+            if plaza_id == 80:
+                descomponer_serie_temporal(serie, slugs[prod], prod)
 
-        # 3. Modelado y Pronóstico
-        df_metricas, ganador, preds, df_pron = entrenar_y_evaluar_modelos(serie, prod, meses_test=8)
-        todas_metricas.append(df_metricas)
-        todos_pronosticos.append(df_pron)
+            # 3. Modelado y Pronóstico
+            df_metricas, ganador, preds, df_pron = entrenar_y_evaluar_modelos(
+                serie, prod, meses_test=8, ciudad=ciudad, plaza_id=plaza_id
+            )
+            todas_metricas.append(df_metricas)
+            todos_pronosticos.append(df_pron)
+
+        df_corr_plaza = analizar_correlacion_macro(df_oro, plaza_id=plaza_id, ciudad=ciudad, pesos_map=pesos_map)
+        todas_corrs.append(df_corr_plaza)
 
     df_metricas_total = pd.concat(todas_metricas, ignore_index=True)
     df_pron_total = pd.concat(todos_pronosticos, ignore_index=True)
+    df_corr = pd.concat(todas_corrs, ignore_index=True)
 
-    # 4. Correlación macro
-    df_corr = analizar_correlacion_macro(df_oro, plaza_id=80)
-
-    # 5. Gráfico consolidado
-    graficar_series_y_pronosticos(series_dict, df_pron_total)
+    # 5. Gráfico consolidado (Colima)
+    df_pron_colima = df_pron_total[df_pron_total["ciudad"] == "Colima"]
+    graficar_series_y_pronosticos(series_colima, df_pron_colima)
 
     # 6. Exportar resultados tabulares
     ruta_metricas_csv = DIR_LAB / "metricas_modelos.csv"
@@ -467,6 +561,10 @@ def generar_informe_estadistico_md(
 ) -> None:
     """Genera el informe técnico de Análisis Estadístico en Markdown."""
     ruta_md = DIR_LAB / "informe_estadistico.md"
+    adf_col = [a for a in pruebas_adf if a.get("ciudad", "Colima") == "Colima"]
+    met_col = df_metricas[df_metricas["ciudad"] == "Colima"] if "ciudad" in df_metricas.columns else df_metricas
+    pron_col = df_pron[df_pron["ciudad"] == "Colima"] if "ciudad" in df_pron.columns else df_pron
+    corr_col = df_corr[df_corr["ciudad"] == "Colima"] if "ciudad" in df_corr.columns else df_corr
 
     md = f"""# Informe Técnico: Laboratorio de Series de Tiempo (TDL Canastita)
 
@@ -474,7 +572,7 @@ def generar_informe_estadistico_md(
 **Docente:** Mtro. Mónico Joel Sánchez Velasco  
 **Equipo:** Adolfo Rodríguez (Ingeniería de Datos) y Andrea Tairi Velázquez Gallardo (Análisis Estadístico)  
 **Fecha:** Diciembre 2026  
-**Alcance:** Hasta 59 meses cerrados de cotizaciones mayoristas continuas (2022-01 a 2026-11) en Central de Abasto de Colima (Plaza 80).  
+**Alcance:** Hasta 59 meses cerrados de cotizaciones mayoristas continuas (2022-01 a 2026-11) en Colima, Guadalajara y Morelia (escala equivalente `$/kg`).  
 **Insumos Analizados (6 insumos base):** Jitomate Saladette, Limón con semilla #5, Aguacate Hass, Cebolla Bola, Chile Serrano y Papa Alpha.
 
 ---
@@ -490,7 +588,7 @@ def generar_informe_estadistico_md(
 
 ---
 
-## 2. Pruebas de Estacionariedad: Augmented Dickey-Fuller (ADF)
+## 2. Pruebas de Estacionariedad: Augmented Dickey-Fuller (ADF, Colima)
 
 Se contrastó la hipótesis nula de raíz unitaria:
 - **H0:** La serie posee raíz unitaria (no es estacionaria).
@@ -499,7 +597,7 @@ Se contrastó la hipótesis nula de raíz unitaria:
 | Insumo | ADF en Niveles (t-stat) | p-valor (Niveles) | Estacionaria en Niveles | ADF 1ra Dif (t-stat) | p-valor (1ra Dif) | Orden de Integración $d$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 """
-    for adf in pruebas_adf:
+    for adf in adf_col:
         prod = adf["producto"]
         stat_niv = adf["niveles"]["estadistico_adf"]
         p_niv = adf["niveles"]["p_valor"]
@@ -509,8 +607,8 @@ Se contrastó la hipótesis nula de raíz unitaria:
         d = adf["orden_integracion_d"]
         md += f"| {prod} | {stat_niv:.4f} | {p_niv:.4f} | {est_niv} | {stat_d1:.4f} | {p_d1:.6f} | **I({d})** |\n"
 
-    prods_i1 = [a["producto"] for a in pruebas_adf if a["orden_integracion_d"] == 1]
-    prods_i0 = [a["producto"] for a in pruebas_adf if a["orden_integracion_d"] == 0]
+    prods_i1 = [a["producto"] for a in adf_col if a["orden_integracion_d"] == 1]
+    prods_i0 = [a["producto"] for a in adf_col if a["orden_integracion_d"] == 0]
     txt_i1 = ", ".join(prods_i1) if prods_i1 else "Ninguno"
     txt_i0 = ", ".join(prods_i0) if prods_i0 else "Ninguno"
 
@@ -540,34 +638,34 @@ $$Y_t = T_t + S_t + R_t$$
 
 ---
 
-## 4. Comparación de Modelos de Pronóstico y Métricas de Error
+## 4. Comparación de Modelos de Pronóstico y Métricas de Error (Colima)
 
 Se utilizó una partición temporal estricta de validación fuera de muestra:
 - **Entrenamiento (Train):** 51 meses (2022-01 a 2026-03; 43 meses en Cebolla Bola por inicio de serie SNIIM en `2022-09`).
 - **Validación (Test):** 8 meses (2026-04 a 2026-11).
 
 Métricas calculadas:
-- **MAE:** Mean Absolute Error (error promedio en pesos).
+- **MAE:** Mean Absolute Error (error promedio en pesos por kg).
 - **RMSE:** Root Mean Squared Error (penaliza desviaciones grandes).
 - **MAPE:** Mean Absolute Percentage Error (error relativo porcentual).
 
 | Insumo | Familia de Modelo | MAE (MXN) | RMSE (MXN) | MAPE (%) | Estatus |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 """
-    for _, row in df_metricas.iterrows():
-        md += f"| {row['producto']} | {row['modelo']} | ${row['mae']:.2f} | ${row['rmse']:.2f} | {row['mape']:.2f}% | {'Ganador' if row['mape'] == df_metricas[df_metricas['producto'] == row['producto']]['mape'].min() else 'Alternativo'} |\n"
+    for _, row in met_col.iterrows():
+        md += f"| {row['producto']} | {row['modelo']} | ${row['mae']:.2f} | ${row['rmse']:.2f} | {row['mape']:.2f}% | {'Ganador' if row['mape'] == met_col[met_col['producto'] == row['producto']]['mape'].min() else 'Alternativo'} |\n"
 
     md += """
 ---
 
-## 5. Pronóstico a 4 Meses hacia Adelante (Diciembre 2026 – Marzo 2027)
+## 5. Pronóstico a 4 Meses hacia Adelante (Diciembre 2026 – Marzo 2027, Colima)
 
 Con el modelo ganador reentrenado sobre los meses cerrados completos (hasta `2026-11`), se proyectaron los precios para el cierre de 2026 e inicio de 2027:
 
 | Insumo | Período | Precio Pronosticado (MXN/kg) | Límite Inferior 95% | Límite Superior 95% | Modelo Seleccionado |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 """
-    for _, r in df_pron.iterrows():
+    for _, r in pron_col.iterrows():
         md += f"| {r['producto']} | {r['anio_mes']} | **${r['precio_pronosticado_mxn']:.2f}** | ${r['limite_inferior_95_mxn']:.2f} | ${r['limite_superior_95_mxn']:.2f} | {r['modelo_utilizado']} |\n"
 
     md += """
@@ -575,21 +673,40 @@ Con el modelo ganador reentrenado sobre los meses cerrados completos (hasta `202
 
 ---
 
-## 6. Correlación Cruzada con Indicadores Macroeconómicos de Banxico
+## 6. Correlación Cruzada con Indicadores Macroeconómicos de Banxico (Colima)
 
 Se calcularon los coeficientes de correlación de Pearson ($r$) y Spearman ($\\rho$) contra el Tipo de Cambio FIX (USD/MXN) y el Índice Nacional de Precios al Consumidor (INPC):
 
 | Insumo | Pearson TC FIX ($r$) | p-valor FIX | Spearman TC FIX ($\\rho$) | Pearson INPC ($r$) | p-valor INPC | Spearman INPC ($\\rho$) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 """
-    for _, rc in df_corr.iterrows():
+    for _, rc in corr_col.iterrows():
         md += f"| {rc['producto']} | {rc['corr_pearson_tc_fix']:+.3f} | {rc['p_valor_tc_fix']:.4f} | {rc['corr_spearman_tc_fix']:+.3f} | {rc['corr_pearson_inpc']:+.3f} | {rc['p_valor_inpc']:.4f} | {rc['corr_spearman_inpc']:+.3f} |\n"
 
     md += """
 ### Interpretación Económica y Estadística:
 1. **Influencia del Tipo de Cambio FIX (`SF43718`):** El **Aguacate Hass** presenta la correlación positiva más fuerte con el dólar (`r = +0.571`, `rho = +0.541`, `p < 0.0001`), reflejando la presión de precios de exportación y costos de agroquímicos importados cuando se deprecia el peso. El **Chile Serrano** muestra relación inversa moderada (`r = -0.300`, `p = 0.0208`) asociada a recomposición de oferta interna.
 2. **Influencia de la Inflación (INPC `SP1`):** El **Jitomate Saladette** encabeza la asociación lineal positiva significativa con el INPC acumulado (`r = +0.437`, `p = 0.0005`), evidenciando transmisión estructural de fletes, energía y empaques en cultivos de ciclo rápido, mientras otros insumos como el **Limón #5** responden con mayor peso a su ciclo estacional de zafra que al nivel general de precios.
+
+---
+
+## 7. Comparativo Regional de Modelos Ganadores en Occidente ($/kg equivalente)
+
+| Plaza | Insumo Base | Modelo Ganador | MAPE (%) | Proy. Dic 2026 -> Mar 2027 | IC 95% Mar 2027 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
 """
+    for _, ciudad in PLAZAS_OCCIDENTE:
+        for prod in PRODUCTOS_CLAVE:
+            m_sub = df_metricas[(df_metricas["ciudad"] == ciudad) & (df_metricas["producto"] == prod)] if "ciudad" in df_metricas.columns else met_col[met_col["producto"] == prod]
+            p_sub = df_pron[(df_pron["ciudad"] == ciudad) & (df_pron["producto"] == prod)].sort_values("anio_mes") if "ciudad" in df_pron.columns else pron_col[pron_col["producto"] == prod]
+            if m_sub.empty or p_sub.empty:
+                continue
+            top_m = m_sub.sort_values(by=["mape", "rmse"]).iloc[0]
+            md += (
+                f"| {ciudad} | {prod} | {top_m['modelo']} | {top_m['mape']:.2f}% | "
+                f"${p_sub.iloc[0]['precio_pronosticado_mxn']:.2f} -> ${p_sub.iloc[-1]['precio_pronosticado_mxn']:.2f} | "
+                f"[${p_sub.iloc[-1]['limite_inferior_95_mxn']:.2f}, ${p_sub.iloc[-1]['limite_superior_95_mxn']:.2f}] |\n"
+            )
 
     with open(ruta_md, "w", encoding="utf-8") as f:
         f.write(md)

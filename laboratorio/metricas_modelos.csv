@@ -1,25 +1,73 @@
-mae,rmse,mape,modelo,producto
-6.94,8.01,23.38,"ARIMA (1,1,1)",Jitomate Saladette
-7.01,7.97,23.91,Suavizamiento Exponencial Simple (SES),Jitomate Saladette
-7.18,7.86,25.4,Modelo de Holt (Doble Suavizamiento),Jitomate Saladette
-8.48,9.38,30.87,Holt-Winters (Triple Suavizamiento),Jitomate Saladette
-6.24,7.19,15.58,Holt-Winters (Triple Suavizamiento),Limon con semilla #5
-6.05,8.45,18.22,Modelo de Holt (Doble Suavizamiento),Limon con semilla #5
-6.39,8.96,19.26,Suavizamiento Exponencial Simple (SES),Limon con semilla #5
-6.5,9.22,19.65,"ARIMA (1,1,1)",Limon con semilla #5
-4.82,5.13,9.35,Modelo de Holt (Doble Suavizamiento),Aguacate Hass
-5.75,6.13,11.17,Suavizamiento Exponencial Simple (SES),Aguacate Hass
-7.63,7.91,14.74,"ARIMA (1,1,1)",Aguacate Hass
-17.88,20.07,34.34,Holt-Winters (Triple Suavizamiento),Aguacate Hass
-4.68,7.85,16.91,Suavizamiento Exponencial Simple (SES),Cebolla Bola
-4.79,7.46,18.41,"ARIMA (1,1,1)",Cebolla Bola
-6.7,9.84,26.79,Modelo de Holt (Doble Suavizamiento),Cebolla Bola
-8.25,10.13,38.41,Holt-Winters (Triple Suavizamiento),Cebolla Bola
-3.57,6.17,9.73,Suavizamiento Exponencial Simple (SES),Chile Serrano
-3.79,6.05,10.71,Modelo de Holt (Doble Suavizamiento),Chile Serrano
-4.26,6.18,12.21,"ARIMA (1,1,1)",Chile Serrano
-5.67,6.78,18.73,Holt-Winters (Triple Suavizamiento),Chile Serrano
-0.58,0.81,2.09,"ARIMA (1,1,1)",Papa Alpha
-0.6,0.81,2.13,Suavizamiento Exponencial Simple (SES),Papa Alpha
-0.94,1.09,3.43,Modelo de Holt (Doble Suavizamiento),Papa Alpha
-4.53,5.14,16.44,Holt-Winters (Triple Suavizamiento),Papa Alpha
+mae,rmse,mape,modelo,producto,ciudad,plaza_id
+6.94,8.01,23.38,"ARIMA (1,1,1)",Jitomate Saladette,Colima,80
+7.01,7.97,23.91,Suavizamiento Exponencial Simple (SES),Jitomate Saladette,Colima,80
+7.18,7.86,25.4,Modelo de Holt (Doble Suavizamiento),Jitomate Saladette,Colima,80
+8.48,9.38,30.87,Holt-Winters (Triple Suavizamiento),Jitomate Saladette,Colima,80
+6.24,7.19,15.58,Holt-Winters (Triple Suavizamiento),Limon con semilla #5,Colima,80
+6.05,8.45,18.22,Modelo de Holt (Doble Suavizamiento),Limon con semilla #5,Colima,80
+6.39,8.96,19.26,Suavizamiento Exponencial Simple (SES),Limon con semilla #5,Colima,80
+6.5,9.22,19.65,"ARIMA (1,1,1)",Limon con semilla #5,Colima,80
+4.82,5.13,9.35,Modelo de Holt (Doble Suavizamiento),Aguacate Hass,Colima,80
+5.75,6.13,11.17,Suavizamiento Exponencial Simple (SES),Aguacate Hass,Colima,80
+7.63,7.91,14.74,"ARIMA (1,1,1)",Aguacate Hass,Colima,80
+17.88,20.07,34.34,Holt-Winters (Triple Suavizamiento),Aguacate Hass,Colima,80
+4.68,7.85,16.91,Suavizamiento Exponencial Simple (SES),Cebolla Bola,Colima,80
+4.79,7.46,18.41,"ARIMA (1,1,1)",Cebolla Bola,Colima,80
+6.7,9.84,26.79,Modelo de Holt (Doble Suavizamiento),Cebolla Bola,Colima,80
+8.25,10.13,38.41,Holt-Winters (Triple Suavizamiento),Cebolla Bola,Colima,80
+3.57,6.17,9.73,Suavizamiento Exponencial Simple (SES),Chile Serrano,Colima,80
+3.79,6.05,10.71,Modelo de Holt (Doble Suavizamiento),Chile Serrano,Colima,80
+4.26,6.18,12.21,"ARIMA (1,1,1)",Chile Serrano,Colima,80
+5.67,6.78,18.73,Holt-Winters (Triple Suavizamiento),Chile Serrano,Colima,80
+0.58,0.81,2.09,"ARIMA (1,1,1)",Papa Alpha,Colima,80
+0.6,0.81,2.13,Suavizamiento Exponencial Simple (SES),Papa Alpha,Colima,80
+0.94,1.09,3.43,Modelo de Holt (Doble Suavizamiento),Papa Alpha,Colima,80
+4.53,5.14,16.44,Holt-Winters (Triple Suavizamiento),Papa Alpha,Colima,80
+8.29,10.13,32.9,"ARIMA (1,1,1)",Jitomate Saladette,Guadalajara,140
+10.53,11.3,55.74,Suavizamiento Exponencial Simple (SES),Jitomate Saladette,Guadalajara,140
+10.95,11.9,59.03,Modelo de Holt (Doble Suavizamiento),Jitomate Saladette,Guadalajara,140
+11.87,13.52,68.98,Holt-Winters (Triple Suavizamiento),Jitomate Saladette,Guadalajara,140
+6.15,7.82,24.64,Holt-Winters (Triple Suavizamiento),Limon con semilla #5,Guadalajara,140
+10.52,11.92,43.2,Modelo de Holt (Doble Suavizamiento),Limon con semilla #5,Guadalajara,140
+11.52,13.05,47.3,"ARIMA (1,1,1)",Limon con semilla #5,Guadalajara,140
+12.0,13.47,49.06,Suavizamiento Exponencial Simple (SES),Limon con semilla #5,Guadalajara,140
+4.75,5.32,11.72,Holt-Winters (Triple Suavizamiento),Aguacate Hass,Guadalajara,140
+10.0,13.71,20.56,Modelo de Holt (Doble Suavizamiento),Aguacate Hass,Guadalajara,140
+10.12,12.96,22.08,Suavizamiento Exponencial Simple (SES),Aguacate Hass,Guadalajara,140
+9.97,12.47,22.26,"ARIMA (1,1,1)",Aguacate Hass,Guadalajara,140
+11.58,14.41,47.86,"ARIMA (1,1,1)",Cebolla Bola,Guadalajara,140
+11.68,14.51,48.27,Suavizamiento Exponencial Simple (SES),Cebolla Bola,Guadalajara,140
+12.76,15.73,52.52,Modelo de Holt (Doble Suavizamiento),Cebolla Bola,Guadalajara,140
+14.53,15.79,71.73,Holt-Winters (Triple Suavizamiento),Cebolla Bola,Guadalajara,140
+5.33,6.01,18.79,Holt-Winters (Triple Suavizamiento),Chile Serrano,Guadalajara,140
+7.42,9.81,19.35,"ARIMA (1,1,1)",Chile Serrano,Guadalajara,140
+7.37,7.87,23.28,Suavizamiento Exponencial Simple (SES),Chile Serrano,Guadalajara,140
+7.59,8.25,25.36,Modelo de Holt (Doble Suavizamiento),Chile Serrano,Guadalajara,140
+6.42,8.01,20.43,Modelo de Holt (Doble Suavizamiento),Papa Alpha,Guadalajara,140
+6.1,7.08,20.46,Holt-Winters (Triple Suavizamiento),Papa Alpha,Guadalajara,140
+6.81,8.27,21.91,"ARIMA (1,1,1)",Papa Alpha,Guadalajara,140
+6.86,8.31,22.08,Suavizamiento Exponencial Simple (SES),Papa Alpha,Guadalajara,140
+7.76,8.58,30.3,"ARIMA (1,1,1)",Jitomate Saladette,Morelia,160
+17.62,20.45,81.29,Suavizamiento Exponencial Simple (SES),Jitomate Saladette,Morelia,160
+19.48,22.6,89.66,Modelo de Holt (Doble Suavizamiento),Jitomate Saladette,Morelia,160
+22.96,25.6,102.97,Holt-Winters (Triple Suavizamiento),Jitomate Saladette,Morelia,160
+5.38,5.82,23.44,Holt-Winters (Triple Suavizamiento),Limon con semilla #5,Morelia,160
+9.71,10.22,44.28,Suavizamiento Exponencial Simple (SES),Limon con semilla #5,Morelia,160
+10.33,10.92,47.22,Modelo de Holt (Doble Suavizamiento),Limon con semilla #5,Morelia,160
+10.67,11.35,48.93,"ARIMA (1,1,1)",Limon con semilla #5,Morelia,160
+6.89,8.18,16.12,Holt-Winters (Triple Suavizamiento),Aguacate Hass,Morelia,160
+7.4,9.06,16.17,Suavizamiento Exponencial Simple (SES),Aguacate Hass,Morelia,160
+7.49,9.15,16.36,"ARIMA (1,1,1)",Aguacate Hass,Morelia,160
+8.19,10.17,17.67,Modelo de Holt (Doble Suavizamiento),Aguacate Hass,Morelia,160
+7.41,11.56,25.2,Suavizamiento Exponencial Simple (SES),Cebolla Bola,Morelia,160
+6.51,9.45,25.51,"ARIMA (1,1,1)",Cebolla Bola,Morelia,160
+7.87,12.18,26.81,Modelo de Holt (Doble Suavizamiento),Cebolla Bola,Morelia,160
+11.95,13.93,53.33,Holt-Winters (Triple Suavizamiento),Cebolla Bola,Morelia,160
+2.65,3.02,9.07,Holt-Winters (Triple Suavizamiento),Chile Serrano,Morelia,160
+6.07,7.04,19.66,"ARIMA (1,1,1)",Chile Serrano,Morelia,160
+6.77,7.66,22.11,Suavizamiento Exponencial Simple (SES),Chile Serrano,Morelia,160
+7.52,8.38,24.74,Modelo de Holt (Doble Suavizamiento),Chile Serrano,Morelia,160
+14.86,16.5,35.11,"ARIMA (1,1,1)",Papa Alpha,Morelia,160
+15.57,17.22,36.88,Modelo de Holt (Doble Suavizamiento),Papa Alpha,Morelia,160
+15.75,17.41,37.32,Suavizamiento Exponencial Simple (SES),Papa Alpha,Morelia,160
+16.6,18.16,39.7,Holt-Winters (Triple Suavizamiento),Papa Alpha,Morelia,160

@@ -1,5 +1,5 @@
 {
-  "fecha_evaluacion_utc": "2026-12-02T06:12:46.984580+00:00",
+  "fecha_evaluacion_utc": "2026-12-02T18:25:26.005549+00:00",
   "norma": "ISO/IEC 25010",
   "seguridad_hallazgos_secretos": 0,
   "seguridad_hallazgos_pii": 0,
@@ -17,9 +17,9 @@
   },
   "mantenibilidad_detalle": {
     "archivos_python_analizados": 20,
-    "total_funciones": 136,
-    "funciones_documentadas_pct": 95.59,
-    "complejidad_ciclomatica_promedio": 4.39,
+    "total_funciones": 138,
+    "funciones_documentadas_pct": 95.65,
+    "complejidad_ciclomatica_promedio": 4.49,
     "complejidad_maxima_funcion": 21,
     "evidencia_cobertura_presente": true
   },
@@ -76,9 +76,9 @@
       "id": 7,
       "caracteristica": "Mantenibilidad",
       "metrica": "Complejidad ciclomatica promedio de McCabe y tasa de docstrings en funciones",
-      "valor_medido": "CC promedio = 4.39, docstrings = 95.59% (136 funciones)",
+      "valor_medido": "CC promedio = 4.49, docstrings = 95.65% (138 funciones)",
       "umbral_objetivo": "CC promedio <= 6 y doc >= 80%",
-      "calificacion_pct": 97.8
+      "calificacion_pct": 97.83
     },
     {
       "id": 8,
@@ -89,5 +89,5 @@
       "calificacion_pct": 100.0
     }
   ],
-  "puntaje_global_pct": 98.22
+  "puntaje_global_pct": 98.23
 }

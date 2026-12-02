@@ -4,7 +4,7 @@
 **Docente:** Mtro. Mónico Joel Sánchez Velasco  
 **Equipo:** Adolfo Rodríguez (Ingeniería de Datos) y Andrea Tairi Velázquez Gallardo (Análisis Estadístico)  
 **Fecha:** Diciembre 2026  
-**Alcance:** Hasta 59 meses cerrados de cotizaciones mayoristas continuas (2022-01 a 2026-11) en Central de Abasto de Colima (Plaza 80).  
+**Alcance:** Hasta 59 meses cerrados de cotizaciones mayoristas continuas (2022-01 a 2026-11) en Colima, Guadalajara y Morelia (escala equivalente `$/kg`).  
 **Insumos Analizados (6 insumos base):** Jitomate Saladette, Limón con semilla #5, Aguacate Hass, Cebolla Bola, Chile Serrano y Papa Alpha.
 
 ---
@@ -20,7 +20,7 @@
 
 ---
 
-## 2. Pruebas de Estacionariedad: Augmented Dickey-Fuller (ADF)
+## 2. Pruebas de Estacionariedad: Augmented Dickey-Fuller (ADF, Colima)
 
 Se contrastó la hipótesis nula de raíz unitaria:
 - **H0:** La serie posee raíz unitaria (no es estacionaria).
@@ -60,14 +60,14 @@ $$Y_t = T_t + S_t + R_t$$
 
 ---
 
-## 4. Comparación de Modelos de Pronóstico y Métricas de Error
+## 4. Comparación de Modelos de Pronóstico y Métricas de Error (Colima)
 
 Se utilizó una partición temporal estricta de validación fuera de muestra:
 - **Entrenamiento (Train):** 51 meses (2022-01 a 2026-03; 43 meses en Cebolla Bola por inicio de serie SNIIM en `2022-09`).
 - **Validación (Test):** 8 meses (2026-04 a 2026-11).
 
 Métricas calculadas:
-- **MAE:** Mean Absolute Error (error promedio en pesos).
+- **MAE:** Mean Absolute Error (error promedio en pesos por kg).
 - **RMSE:** Root Mean Squared Error (penaliza desviaciones grandes).
 - **MAPE:** Mean Absolute Percentage Error (error relativo porcentual).
 
@@ -100,7 +100,7 @@ Métricas calculadas:
 
 ---
 
-## 5. Pronóstico a 4 Meses hacia Adelante (Diciembre 2026 – Marzo 2027)
+## 5. Pronóstico a 4 Meses hacia Adelante (Diciembre 2026 – Marzo 2027, Colima)
 
 Con el modelo ganador reentrenado sobre los meses cerrados completos (hasta `2026-11`), se proyectaron los precios para el cierre de 2026 e inicio de 2027:
 
@@ -135,7 +135,7 @@ Con el modelo ganador reentrenado sobre los meses cerrados completos (hasta `202
 
 ---
 
-## 6. Correlación Cruzada con Indicadores Macroeconómicos de Banxico
+## 6. Correlación Cruzada con Indicadores Macroeconómicos de Banxico (Colima)
 
 Se calcularon los coeficientes de correlación de Pearson ($r$) y Spearman ($\rho$) contra el Tipo de Cambio FIX (USD/MXN) y el Índice Nacional de Precios al Consumidor (INPC):
 
@@ -151,3 +151,28 @@ Se calcularon los coeficientes de correlación de Pearson ($r$) y Spearman ($\rh
 ### Interpretación Económica y Estadística:
 1. **Influencia del Tipo de Cambio FIX (`SF43718`):** El **Aguacate Hass** presenta la correlación positiva más fuerte con el dólar (`r = +0.571`, `rho = +0.541`, `p < 0.0001`), reflejando la presión de precios de exportación y costos de agroquímicos importados cuando se deprecia el peso. El **Chile Serrano** muestra relación inversa moderada (`r = -0.300`, `p = 0.0208`) asociada a recomposición de oferta interna.
 2. **Influencia de la Inflación (INPC `SP1`):** El **Jitomate Saladette** encabeza la asociación lineal positiva significativa con el INPC acumulado (`r = +0.437`, `p = 0.0005`), evidenciando transmisión estructural de fletes, energía y empaques en cultivos de ciclo rápido, mientras otros insumos como el **Limón #5** responden con mayor peso a su ciclo estacional de zafra que al nivel general de precios.
+
+---
+
+## 7. Comparativo Regional de Modelos Ganadores en Occidente ($/kg equivalente)
+
+| Plaza | Insumo Base | Modelo Ganador | MAPE (%) | Proy. Dic 2026 -> Mar 2027 | IC 95% Mar 2027 |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| Colima | Jitomate Saladette | ARIMA (1,1,1) | 23.38% | $30.25 -> $27.37 | [$15.50, $39.25] |
+| Colima | Limon con semilla #5 | Holt-Winters (Triple Suavizamiento) | 15.58% | $28.12 -> $35.04 | [$17.05, $53.03] |
+| Colima | Aguacate Hass | Modelo de Holt (Doble Suavizamiento) | 9.35% | $50.95 -> $50.06 | [$18.57, $81.55] |
+| Colima | Cebolla Bola | Suavizamiento Exponencial Simple (SES) | 16.91% | $32.00 -> $32.00 | [$12.58, $51.42] |
+| Colima | Chile Serrano | Suavizamiento Exponencial Simple (SES) | 9.73% | $48.50 -> $48.50 | [$10.69, $86.31] |
+| Colima | Papa Alpha | ARIMA (1,1,1) | 2.09% | $30.88 -> $31.12 | [$19.90, $42.35] |
+| Guadalajara | Jitomate Saladette | ARIMA (1,1,1) | 32.90% | $27.50 -> $21.62 | [$9.42, $33.81] |
+| Guadalajara | Limon con semilla #5 | Holt-Winters (Triple Suavizamiento) | 24.64% | $17.89 -> $28.94 | [$0.00, $58.99] |
+| Guadalajara | Aguacate Hass | Holt-Winters (Triple Suavizamiento) | 11.72% | $23.89 -> $32.85 | [$8.93, $56.77] |
+| Guadalajara | Cebolla Bola | ARIMA (1,1,1) | 47.86% | $17.58 -> $17.19 | [$1.85, $32.53] |
+| Guadalajara | Chile Serrano | Holt-Winters (Triple Suavizamiento) | 18.79% | $41.37 -> $34.85 | [$7.15, $62.55] |
+| Guadalajara | Papa Alpha | Modelo de Holt (Doble Suavizamiento) | 20.43% | $25.97 -> $26.45 | [$13.18, $39.72] |
+| Morelia | Jitomate Saladette | ARIMA (1,1,1) | 30.30% | $30.26 -> $27.12 | [$11.92, $42.32] |
+| Morelia | Limon con semilla #5 | Holt-Winters (Triple Suavizamiento) | 23.44% | $15.31 -> $26.48 | [$6.84, $46.13] |
+| Morelia | Aguacate Hass | Holt-Winters (Triple Suavizamiento) | 16.12% | $31.97 -> $27.58 | [$6.64, $48.52] |
+| Morelia | Cebolla Bola | Suavizamiento Exponencial Simple (SES) | 25.20% | $40.00 -> $40.00 | [$20.50, $59.50] |
+| Morelia | Chile Serrano | Holt-Winters (Triple Suavizamiento) | 9.07% | $26.62 -> $15.79 | [$0.00, $37.71] |
+| Morelia | Papa Alpha | ARIMA (1,1,1) | 35.11% | $42.00 -> $42.00 | [$28.81, $55.19] |
