@@ -34,6 +34,7 @@ El objetivo es darle a los encargados de compras de **cocinas económicas y rest
 * **Reporte Técnico Final Reproducible:** [docs/E4/reporte_tecnico_final.md](docs/E4/reporte_tecnico_final.md)
 * **Modelo de Negocio y Unit Economics:** [docs/E4/modelo_negocio.md](docs/E4/modelo_negocio.md)
 * **Presentación Interactiva Demo Day (7 slides):** [docs/E4/presentacion_demo_day.html](docs/E4/presentacion_demo_day.html)
+* **Reporte Técnico Ejecutivo (PDF Final E4):** [docs/reporte-final.pdf](docs/reporte-final.pdf)
 * **Guion de Video Portafolio (2 min) y Plan B:** [docs/E4/guion_video_portafolio_2min.md](docs/E4/guion_video_portafolio_2min.md)
 
 ---
