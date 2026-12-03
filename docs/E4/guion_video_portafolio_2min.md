@@ -1,9 +1,8 @@
 # Guion del Video de Portafolio (2 Minutos) y Guía Rápida Demo Day
 
 **Producto:** TDL Canastita (Occidente) - Observatorio Certificado de Precios Mayoristas  
-**Duración exacta del video de portafolio:** **2:00 minutos (120 segundos)** — Ver archivo compilado: [video_portafolio_2min.mp4](video_portafolio_2min.mp4)  
-**Video Plan B (Flujo Completo en Vivo):** [video_plan_b_demo_flujo.mp4](video_plan_b_demo_flujo.mp4) (`2:15 min`)  
-**Herramienta recomendada:** OBS Studio / Xbox Game Bar o compilación automatizada `1080p` con captura en Microsoft Edge, terminal real y narración dual.
+**Duración exacta del video de portafolio:** **2:00 minutos (120 segundos)**  
+**Herramienta recomendada:** OBS Studio o Xbox Game Bar (`Win + Alt + R`) a `1080p`, grabando ventana de navegador + terminal sobre el tablero corriendo en `http://localhost:8501`.
 
 ---
 

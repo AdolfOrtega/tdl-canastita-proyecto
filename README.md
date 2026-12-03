@@ -35,8 +35,7 @@ El objetivo es darle a los encargados de compras de **cocinas económicas y rest
 * **Modelo de Negocio y Unit Economics:** [docs/E4/modelo_negocio.md](docs/E4/modelo_negocio.md)
 * **Presentación Interactiva Demo Day (7 slides):** [docs/E4/presentacion_demo_day.html](docs/E4/presentacion_demo_day.html)
 * **Reporte Técnico Ejecutivo (PDF Final E4):** [docs/reporte-final.pdf](docs/reporte-final.pdf)
-* **Video de Portafolio (2:00 min HD):** [docs/E4/video_portafolio_2min.mp4](docs/E4/video_portafolio_2min.mp4) ([guion](docs/E4/guion_video_portafolio_2min.md))
-* **Video Plan B (Flujo en Vivo Terminal + Observatorio):** [docs/E4/video_plan_b_demo_flujo.mp4](docs/E4/video_plan_b_demo_flujo.mp4)
+* **Guion de Video Portafolio (2 min) y Plan B:** [docs/E4/guion_video_portafolio_2min.md](docs/E4/guion_video_portafolio_2min.md)
 
 ---
 
