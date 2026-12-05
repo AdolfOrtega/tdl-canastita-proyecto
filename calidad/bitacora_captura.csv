@@ -101,3 +101,6 @@ timestamp_inicio_utc,timestamp_fin_utc,fuente,modo,duracion_seg,estado,registros
 2026-12-04T21:24:12.111130+00:00,2026-12-04T21:24:58.717397+00:00,SNIIM_SCRAPER_REC,diario,46.606,EXITO,1775,data/bronce/sniim_canasta/fecha=2026-12-04/sniim_reciente_2026-12-04.csv,
 2026-12-04T21:24:58.717487+00:00,2026-12-04T21:24:59.639154+00:00,BANXICO_SIE_SF43718_USDMXN,diario,0.922,EXITO,1218,data/bronce/macro_api/tipo_cambio/usd_mxn_historico_2022_2026.csv,
 2026-12-04T21:24:59.639228+00:00,2026-12-04T21:25:01.281556+00:00,BANXICO_SIE_SP1_INPC,diario,1.642,EXITO,58,data/bronce/macro_api/inflacion/inpc_inflacion_mexico_historico.csv,
+2026-12-05T21:10:01.930506+00:00,2026-12-05T21:11:17.382774+00:00,SNIIM_SCRAPER_REC,diario,75.452,EXITO,1733,data/bronce/sniim_canasta/fecha=2026-12-05/sniim_reciente_2026-12-05.csv,
+2026-12-05T21:11:17.382887+00:00,2026-12-05T21:11:18.123531+00:00,BANXICO_SIE_SF43718_USDMXN,diario,0.741,EXITO,1218,data/bronce/macro_api/tipo_cambio/usd_mxn_historico_2022_2026.csv,
+2026-12-05T21:11:18.123660+00:00,2026-12-05T21:11:19.718116+00:00,BANXICO_SIE_SP1_INPC,diario,1.594,EXITO,58,data/bronce/macro_api/inflacion/inpc_inflacion_mexico_historico.csv,

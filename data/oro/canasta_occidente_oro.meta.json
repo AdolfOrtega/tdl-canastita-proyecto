@@ -1,8 +1,8 @@
 {
   "capa": "Oro",
   "descripcion": "Tabla analítica dimensional mensual integrada con precios mayoristas SNIIM, indicadores macro Banxico y densidad comercial geoespacial DENUE-INEGI",
-  "fecha_procesamiento_utc": "2026-12-04T21:25:25.155228+00:00",
-  "total_registros_mensuales": 1289,
+  "fecha_procesamiento_utc": "2026-12-05T21:12:00.021302+00:00",
+  "total_registros_mensuales": 1290,
   "total_meses_unicos": 60,
   "rango_periodos": {
     "min": "2022-01",
@@ -61,6 +61,7 @@
     "Uva Globo",
     "Uva Thompson",
     "Zanahoria mediana",
+    "Caña",
     "Cereza",
     "Ciruela Roja",
     "Ciruela huesuda Roja",
@@ -70,15 +71,14 @@
     "Plátano Chiapas",
     "Plátano Dominico",
     "Plátano Tabasco",
-    "Caña",
     "Granada China",
     "Guanabana",
     "Naranja Valencia chica"
   ],
   "fuente_geoespacial_integrada": true,
   "archivo_linaje": "data/oro/linaje_oro.json",
-  "sha256_csv": "add3d89560e407aadff9c61aac2134ba86225cd32f52091e7d17223ecee72284",
-  "sha256_artefacto": "f7386d628bfe8a2ec68bbc442af75796a7b387e3736f2407810067e06870de44",
+  "sha256_csv": "dab6c49a51af1299249c6777e128b10826376e2bee0537a69dfdc37542242ca3",
+  "sha256_artefacto": "a60d1f050346353c6e0df11b9381c97359cfcc35e6195059d84bfe56576c0208",
   "formato_primario": "parquet",
   "archivos_salida": {
     "parquet": "data/oro/canasta_occidente_oro.parquet",
