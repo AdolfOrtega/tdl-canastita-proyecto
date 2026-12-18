@@ -1,10 +1,10 @@
 {
   "esquema_linaje": "TDL-Canastita-Lineage-v2.0",
-  "fecha_generacion_utc": "2026-12-17T18:15:59.982408+00:00",
+  "fecha_generacion_utc": "2026-12-18T18:01:02.264149+00:00",
   "destino_oro": {
     "ruta": "data/oro/canasta_occidente_oro.csv",
     "registros": 1290,
-    "sha256_artefacto_primario": "33231a5e376fe852b5ced56577b9b2666f5ee2caa5f8f77a65b540af60280e40",
+    "sha256_artefacto_primario": "4fb85916d8dedef1b6dd336bf68b0682b9046a201683f7a09c585ce05da0eb67",
     "columnas_linaje_fila": [
       "_linaje_fecha_captura_sniim",
       "_linaje_fuente_precios",
@@ -57,16 +57,16 @@
     {
       "ruta": "data/bronce/macro_api/tipo_cambio/usd_mxn_historico_2022_2026.csv",
       "existe": true,
-      "sha256": "ce9218df670ffe88fd76bd143477742545299b22c73fdcf1ed6732cc425b48f7",
+      "sha256": "10f52e657ee919aba9ca4dc5b7f1af21fb24851feee04f093764987311361f5a",
       "tamano_bytes": 220310,
-      "fecha_captura_utc": "2026-12-17T18:15:29.352789+00:00"
+      "fecha_captura_utc": "2026-12-18T18:00:18.728061+00:00"
     },
     {
       "ruta": "data/bronce/macro_api/inflacion/inpc_inflacion_mexico_historico.csv",
       "existe": true,
-      "sha256": "4a7fd6062f5234ffb87636f00c0dda699a9eac395d037891ff67df35e3347b62",
+      "sha256": "38a9f6c2bedec443247766f53675af3d2bfe76bfb4fe0fdf0f2db4de4eb934b1",
       "tamano_bytes": 12371,
-      "fecha_captura_utc": "2026-12-17T18:15:30.963414+00:00"
+      "fecha_captura_utc": "2026-12-18T18:00:20.352690+00:00"
     },
     {
       "ruta": "data/bronce/denue_inegi/denue_occidente_raw.csv",
@@ -83,28 +83,28 @@
       "fecha_captura_utc": "2026-12-01T22:39:50.299594+00:00"
     },
     {
-      "ruta": "data/bronce/sniim_canasta/fecha=2026-12-17/sniim_reciente_2026-12-17.csv",
+      "ruta": "data/bronce/sniim_canasta/fecha=2026-12-18/sniim_reciente_2026-12-18.csv",
       "existe": true,
-      "sha256": "a21bd549a6c76adaf02f93fd8c593947d274426b7389ce9ddd783ce44e2957e7",
-      "tamano_bytes": 865031,
-      "fecha_captura_utc": "2026-12-17T18:15:28.439744+00:00"
+      "sha256": "a4162ece59bd98ccca046d3dfbd4907a3ea4ebafbe302968c3565e8b9a689bc9",
+      "tamano_bytes": 879824,
+      "fecha_captura_utc": "2026-12-18T18:00:17.719421+00:00"
     }
   ],
-  "capturas_diarias_sniim_totales": 37,
+  "capturas_diarias_sniim_totales": 38,
   "capas_plata_intermedias": [
     {
       "ruta": "data/plata/canasta_occidente_plata.csv",
       "existe": true,
-      "sha256": "b874ca2beed9bb83c4f34bb062f967412826221b2373a2371f6f2a8dbf1a3c0f",
-      "tamano_bytes": 12076167,
-      "fecha_procesamiento_utc": "2026-12-17T18:15:59.904314+00:00"
+      "sha256": "1dbed76f7d2e3c43cfbf4c1d7cbe32870618662e6d07a840a89807d3b66e238d",
+      "tamano_bytes": 12124276,
+      "fecha_procesamiento_utc": "2026-12-18T18:01:02.167388+00:00"
     },
     {
       "ruta": "data/plata/denue_occidente_geo.csv",
       "existe": true,
       "sha256": "f23f543d02600507d815cbf8f236d9a1cc09e6add9750f855af00a98fcef1fd0",
       "tamano_bytes": 7476953,
-      "fecha_procesamiento_utc": "2026-12-17T18:15:42.577593+00:00"
+      "fecha_procesamiento_utc": "2026-12-18T18:00:34.691197+00:00"
     }
   ]
 }
