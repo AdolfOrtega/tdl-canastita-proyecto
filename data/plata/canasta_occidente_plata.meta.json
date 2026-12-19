@@ -1,8 +1,8 @@
 {
   "capa": "Plata",
   "descripcion": "Datos limpios, normalizados y con banderas IQR de la canasta agropecuaria de Occidente",
-  "fecha_procesamiento_utc": "2026-12-18T18:01:02.167388+00:00",
-  "total_registros": 22942,
+  "fecha_procesamiento_utc": "2026-12-19T17:30:15.355683+00:00",
+  "total_registros": 22952,
   "total_en_cuarentena": 72,
   "total_atipicos_iqr": 950,
   "rango_fechas": {
@@ -76,7 +76,7 @@
     "Ciruela Roja",
     "Cereza"
   ],
-  "sha256_artefacto": "44a9001b8c575d6487c69060aa4a038b80b8777e7e2aeddbfd5af15c854b33bc",
+  "sha256_artefacto": "c05018d790ad56d18ee0fd4348a9213c3408b7bbd8fea4bd13347247805f5193",
   "optimizacion_e3": "1_hilo_lxml_parquet",
   "formato_primario": "parquet",
   "archivos_salida": {
