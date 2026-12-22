@@ -1,13 +1,13 @@
 {
   "capa": "Plata",
   "descripcion": "Datos limpios, normalizados y con banderas IQR de la canasta agropecuaria de Occidente",
-  "fecha_procesamiento_utc": "2026-12-21T21:30:28.210787+00:00",
-  "total_registros": 23000,
+  "fecha_procesamiento_utc": "2026-12-22T19:51:47.474006+00:00",
+  "total_registros": 23091,
   "total_en_cuarentena": 72,
-  "total_atipicos_iqr": 955,
+  "total_atipicos_iqr": 963,
   "rango_fechas": {
     "min": "2022-01-03",
-    "max": "2026-12-21"
+    "max": "2026-12-22"
   },
   "plazas_incluidas": [
     "Guadalajara",
@@ -76,7 +76,7 @@
     "Ciruela Roja",
     "Cereza"
   ],
-  "sha256_artefacto": "ba8bbda50b9f9dd646c3038db51a6867c70443cbdaa3a426dbb2986a8b571ac0",
+  "sha256_artefacto": "fd634037cca9d44d9653316e611e9c0cf20d740042a915f0905368d772d457f1",
   "optimizacion_e3": "1_hilo_lxml_parquet",
   "formato_primario": "parquet",
   "archivos_salida": {
