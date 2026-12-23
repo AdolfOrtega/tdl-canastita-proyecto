@@ -1,7 +1,7 @@
 {
   "capa": "Oro",
   "descripcion": "Tabla analítica dimensional mensual integrada con precios mayoristas SNIIM, indicadores macro Banxico y densidad comercial geoespacial DENUE-INEGI",
-  "fecha_procesamiento_utc": "2026-12-22T19:51:47.551602+00:00",
+  "fecha_procesamiento_utc": "2026-12-23T19:30:32.154281+00:00",
   "total_registros_mensuales": 1290,
   "total_meses_unicos": 60,
   "rango_periodos": {
@@ -77,8 +77,8 @@
   ],
   "fuente_geoespacial_integrada": true,
   "archivo_linaje": "data/oro/linaje_oro.json",
-  "sha256_csv": "4f14e0bac8b55305c4b2e47d5ef057b31e213403922c773c415d189a609e55e0",
-  "sha256_artefacto": "b3190b179f6f6b0a052dd176a7bd5c5a8ce266efd6537b7efd1f85ab9b4ad533",
+  "sha256_csv": "6dabd941701bebc2c3d36b80eb3654f3d9b5f6c87f53012989281e1eb08f5adf",
+  "sha256_artefacto": "4f389a43e2484163d3272b6b6ef4313ffdc68d5079ac4df58f39c7bdf27e090b",
   "formato_primario": "parquet",
   "archivos_salida": {
     "parquet": "data/oro/canasta_occidente_oro.parquet",
